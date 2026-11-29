@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#1a1a1a">
-    <meta name="description" content="Software, applied AI, and IoT projects by Muhamad Akhdan Ramadhan: COSTMOSYS, a multi-agent automation platform, the RakitKarier job platform, a calibrated churn model, IoT and networking coursework, and PLC simulations. Open to internships in software, applied AI, and IoT.">
+    <meta name="description" content="Software, applied AI, and IoT projects by Muhamad Akhdan Ramadhan: COSTMOSYS, a multi-agent automation platform, the NotulAgentic desktop summarizer, the RakitKarier job platform, a calibrated churn model, IoT and networking coursework, and PLC simulations. Open to internships in software, applied AI, and IoT.">
     <link rel="canonical" href="https://makhdanramadhan-ui.github.io/projects.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Muhamad Akhdan Ramadhan">
     <meta property="og:title" content="Projects | Muhamad Akhdan Ramadhan">
-    <meta property="og:description" content="Software, applied AI, and IoT projects: COSTMOSYS, a multi-agent automation platform, the RakitKarier job platform, a calibrated churn model, and coursework builds. Open to internships in software, applied AI, and IoT.">
+    <meta property="og:description" content="Software, applied AI, and IoT projects: COSTMOSYS, a multi-agent automation platform, the NotulAgentic desktop summarizer, the RakitKarier job platform, a calibrated churn model, and coursework builds. Open to internships in software, applied AI, and IoT.">
     <meta property="og:url" content="https://makhdanramadhan-ui.github.io/projects.html">
     <meta property="og:image" content="https://makhdanramadhan-ui.github.io/og-image.png">
     <meta property="og:image:width" content="1200">
@@ -415,6 +415,104 @@
                       <img src="assets/projects/lynx-control/riwayat.webp?v=2" width="1600" height="1000" loading="lazy" alt="LyNx Agent Control TradingAgent history tab with timeline preset selector, Spot and Futures split, and closed PnL breakdown in demo mode">
                     </a>
                     <figcaption>Spot/Futures closed position history and timeline selector (demo mode).</figcaption>
+                  </figure>
+                </div>
+              </div>
+            </details>
+          </article>
+
+          <article class="study" id="notulagentic" data-areas="ai software" data-reveal data-spotlight>
+            <div class="study-text">
+              <h3>NotulAgentic</h3>
+              <p class="subtitle">Local-first office summarizer with automation routines</p>
+              <p class="meta"><b>Solo personal project</b> · open source (MIT) · <a href="https://github.com/makhdanramadhan-ui/notulagentic/releases/latest" target="_blank" rel="noopener" style="color:var(--link)">Link: installers for Windows, macOS and Linux</a> · Desktop App · LLM · n8n · Automation</p>
+              <p class="lede">A desktop app that turns documents, spreadsheets, meeting recordings, and exported WhatsApp chats into summaries, task lists, and decisions. Users choose between a deterministic mode that runs fully offline and an LLM mode that uses a local model or any OpenAI-compatible provider. Every point links back to the page, slide, cell, timestamp, or chat line it came from, and numbers are always computed by code.</p>
+            </div>
+            <div class="study-visual">
+              <figure class="figure">
+                <a class="figure-trigger" href="assets/projects/notulagentic/document.webp" data-title="NotulAgentic — Document summary with sources">
+                  <img src="assets/projects/notulagentic/document.webp" width="1440" height="900" loading="lazy" alt="NotulAgentic result for sample-report.pdf in offline mode: four extracted summary points with page chips p1 and p2, keyword chips, and a source panel quoting the page 2 sentence behind the selected point">
+                </a>
+                <figcaption>Offline summary of a PDF: each point has a page chip, and the side panel shows the exact source sentence.</figcaption>
+              </figure>
+              <div class="hw-grid hw-app">
+                <figure class="figure">
+                  <a class="figure-trigger" href="assets/projects/notulagentic/home.webp" data-title="NotulAgentic — Home">
+                    <img src="assets/projects/notulagentic/home.webp" width="1440" height="900" loading="lazy" alt="NotulAgentic home screen with a drop zone for PDF, DOCX, PPTX, TXT, MD, XLSX, CSV and WhatsApp exports, a no-LLM mode badge, and four recent results">
+                  </a>
+                  <figcaption>Home: one drop zone for every input type, with the active mode always visible.</figcaption>
+                </figure>
+                <figure class="figure">
+                  <a class="figure-trigger" href="assets/projects/notulagentic/data-trend.webp" data-title="NotulAgentic — Spreadsheet trend">
+                    <img src="assets/projects/notulagentic/data-trend.webp" width="1440" height="900" loading="lazy" alt="Spreadsheet result for sample-sales.xlsx with Overview, Trend, Columns and Outliers tabs, showing a monthly total line chart from January to March 2026">
+                  </a>
+                  <figcaption>Spreadsheet: statistics, monthly trend, column profile and outliers, all computed by code.</figcaption>
+                </figure>
+                <figure class="figure">
+                  <a class="figure-trigger" href="assets/projects/notulagentic/chat-tasks.webp" data-title="NotulAgentic — WhatsApp tasks and decisions">
+                    <img src="assets/projects/notulagentic/chat-tasks.webp" width="1440" height="900" loading="lazy" alt="WhatsApp export result listing candidate tasks with deadlines and message chips, a decision, and a source panel quoting chat line 2 from Sari">
+                  </a>
+                  <figcaption>WhatsApp export: candidate tasks, deadlines and decisions, each linked to its chat line.</figcaption>
+                </figure>
+                <figure class="figure">
+                  <a class="figure-trigger" href="assets/projects/notulagentic/automation-banner.webp" data-title="NotulAgentic — Self-hosted notice">
+                    <img src="assets/projects/notulagentic/automation-banner.webp" width="1440" height="900" loading="lazy" alt="Automation tab with a self-hosted notice explaining that routines run only while the device is on, the app is open or in the tray, and online sources need internet, beside the chat builder with example requests">
+                  </a>
+                  <figcaption>Automation tab: the self-hosted notice and the chat builder with example requests.</figcaption>
+                </figure>
+                <figure class="figure">
+                  <a class="figure-trigger" href="assets/projects/notulagentic/automation-active.webp" data-title="NotulAgentic — Active routine">
+                    <img src="assets/projects/notulagentic/automation-active.webp" width="1440" height="1000" loading="lazy" alt="Active routine Rangkum laporan harian scheduled daily at 08:00 Asia/Jakarta, with a dry run and a manual run that each processed three files, a block preview from schedule to folder source, dedupe, summary, digest, notification and history, and a permission card">
+                  </a>
+                  <figcaption>An active routine: the block plan, the permission card, and a dry run and a real run over three files.</figcaption>
+                </figure>
+              </div>
+            </div>
+            <details class="more study-more">
+              <summary><span class="toggle" aria-hidden="true"></span>Read the case study</summary>
+              <div class="detail detail-grid">
+                <div>
+                  <h4>Problem</h4>
+                  <p>Office work piles up as meeting notes, long reports, spreadsheets and busy group chats. General AI tools need the files to leave the computer, can invent numbers, and rarely show where a point came from.</p>
+                  <h4>Personal contribution</h4>
+                  <p>Solo project. I defined the product and wrote the requirements, directed AI coding agents for the implementation, and reviewed, tested and released the result. An audit I ran after the first automation release found and fixed five defects: deleted routines kept running in n8n, pause and delete errors were swallowed, routine steps compiled into n8n never ran, the n8n editor opened on a sign-in page nobody could use, and the tray icon was blank.</p>
+                  <h4>What it does</h4>
+                  <ul>
+                    <li>Documents (PDF, DOCX, PPTX, TXT, MD): outline, extractive TextRank summary, keywords, entities, and candidate tasks with page or slide citations.</li>
+                    <li>Spreadsheets (XLSX, CSV): per-column statistics, IQR outliers, duplicates and trend charts. In LLM mode the model only receives computed metrics, and every number it writes is checked against them.</li>
+                    <li>WhatsApp exports: messages per person, busiest hour, unanswered questions, tasks and decisions linked to chat lines.</li>
+                    <li>Meetings: timestamped transcripts through local whisper.cpp and ffmpeg or a provider.</li>
+                    <li>Export to DOCX or Markdown.</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4>Automation routines</h4>
+                  <p>Users describe a routine in a chat, such as “every day at 08:00, summarize new reports in this folder”. The LLM only assembles a plan from a fixed catalog of blocks: triggers, sources, filters, processing, conditions and outputs. The Engine validates the plan, shows a permission card and a dry run, then compiles it into an n8n workflow. Blocks that delete data, call arbitrary URLs or run code do not exist, and email or Telegram recipients must be verified first.</p>
+                  <h4>Key decisions</h4>
+                  <ul>
+                    <li>n8n runs embedded on a bundled Node.js 24, bound to <code>127.0.0.1</code>, so users never install Docker or set up n8n.</li>
+                    <li>API keys and credentials stay in OS-encrypted storage and the Engine. They never enter n8n or its execution logs.</li>
+                    <li>Every mode labels its output, and a failed LLM call never falls back to offline mode silently.</li>
+                    <li>Unofficial WhatsApp libraries are not used, because they can get a user’s number banned. Automatic chat routines use Telegram bots or exported chat files instead.</li>
+                  </ul>
+                  <h4>Results</h4>
+                  <p>The offline baseline cites a valid source for 23 of 23 points and matches 2 of 2 checked numbers on the fixture set. 44 unit and integration tests run in CI on Windows, macOS and Linux. Activating a routine in the embedded n8n took about 0.3 seconds in a live test.</p>
+                  <h4>Stack</h4>
+                  <p class="stack">Electron, React, TypeScript, Vite, Tailwind CSS, Motion, Fastify, zod, SQLite (<code>node:sqlite</code>), n8n, whisper.cpp, ffmpeg, electron-builder, GitHub Actions.</p>
+                  <h4>Links</h4>
+                  <p class="links"><a href="https://github.com/makhdanramadhan-ui/notulagentic" target="_blank" rel="noopener">Repository</a> · <a href="https://github.com/makhdanramadhan-ui/notulagentic/releases/latest" target="_blank" rel="noopener">Latest release</a></p>
+                  <p class="note">The app interface is in Indonesian. The README is in English.</p>
+                </div>
+              </div>
+              <div class="detail hardware">
+                <h4>Architecture: embedded n8n</h4>
+                <p>The Electron main process starts two local services on random ports: a TypeScript Engine that parses files, computes statistics and talks to LLM providers, and n8n, which runs the workflows. Each input type has its own workflow that checks a shared secret, calls the Engine for each stage, and branches between offline and LLM mode.</p>
+                <div class="hw-grid hw-app">
+                  <figure class="figure">
+                    <a class="figure-trigger" href="assets/projects/notulagentic/n8n-workflow.webp" data-title="NotulAgentic — Document workflow in n8n">
+                      <img src="assets/projects/notulagentic/n8n-workflow.webp" width="1310" height="340" loading="lazy" alt="n8n canvas of the NA Dokumen v1 workflow: Webhook, Verify Secret with an unauthorized branch, Parse, Analyze, an Is LLM Mode switch with an optional LLM Chat step, Finalize and Respond OK">
+                    </a>
+                    <figcaption>The bundled document workflow in the embedded n8n editor, opened from the app.</figcaption>
                   </figure>
                 </div>
               </div>
@@ -1246,6 +1344,7 @@
             <ul>
               <li><a href="#costmosys">COSTMOSYS</a></li>
               <li><a href="#agent-platform">Multi-agent platform</a></li>
+              <li><a href="#notulagentic">NotulAgentic</a></li>
               <li><a href="#rakitkarier">RakitKarier</a></li>
               <li><a href="#doorlink">DoorLink</a></li>
               <li><a href="#netwatch-rs">netwatch-rs</a></li>

@@ -129,7 +129,7 @@
           <div class="window">
             <div class="window-bar">
               <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="window-title">Selected work <span>· 10 projects</span></span>
+              <span class="window-title">Selected work <span>· 11 projects</span></span>
               <a class="window-link" href="projects.html">All case studies
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
               </a>
@@ -144,6 +144,11 @@
                 <button class="project-tab" role="tab" id="tab-agents" aria-controls="panel-agents" aria-selected="false" tabindex="-1" style="--tone:var(--lilac)">
                   <span class="project-avatar shape-blob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M2 14h2M20 14h2M9 13v2M15 13v2"/></svg></span>
                   <span class="project-tab-text"><span class="project-tab-name">Multi-agent platform <em>Solo</em></span><span class="project-tab-line">Nine services on one VPS</span></span>
+                  <span class="project-tab-progress" aria-hidden="true"></span>
+                </button>
+                <button class="project-tab" role="tab" id="tab-notulagentic" aria-controls="panel-notulagentic" aria-selected="false" tabindex="-1" style="--tone:var(--coral)">
+                  <span class="project-avatar shape-squircle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+                  <span class="project-tab-text"><span class="project-tab-name">NotulAgentic <em>Solo</em></span><span class="project-tab-line">Local summarizer with n8n</span></span>
                   <span class="project-tab-progress" aria-hidden="true"></span>
                 </button>
                 <button class="project-tab" role="tab" id="tab-rakitkarier" aria-controls="panel-rakitkarier" aria-selected="false" tabindex="-1" style="--tone:var(--sky)">
@@ -205,6 +210,15 @@
                     <h3>Multi-agent automation platform</h3>
                     <p>Nine Node.js services run on one Ubuntu VPS (2 vCPU, 2 GB RAM) under systemd, plus a 9Router model gateway. The services are written in TypeScript. A master tracker watches the other agents, reviews their work, and handles alerts. Telegram and a React web dashboard handle commands and history.</p>
                     <p class="panel-links"><a href="projects.html#agent-platform">Case study</a><a href="https://makhdanramadhan-ui.github.io/lynx-agent-control-demo/" target="_blank" rel="noopener">Demo</a></p>
+                  </div>
+                </article>
+                <article class="project-panel" role="tabpanel" id="panel-notulagentic" aria-labelledby="tab-notulagentic" hidden>
+                  <figure class="panel-media"><img src="assets/projects/notulagentic/document.webp" width="1440" height="900" loading="lazy" alt="NotulAgentic summary of a PDF with page citation chips and a source panel quoting the original sentence"></figure>
+                  <div class="panel-copy">
+                    <p class="panel-meta"><b>Solo personal project</b> · Desktop App · LLM · n8n · Automation</p>
+                    <h3>NotulAgentic</h3>
+                    <p>An open-source desktop app that summarizes documents, spreadsheets, meetings and WhatsApp exports, offline without an LLM or with any OpenAI-compatible model. Every point cites its source. Routines described in a chat are checked against a fixed set of blocks and run as workflows in an embedded n8n.</p>
+                    <p class="panel-links"><a href="projects.html#notulagentic">Case study</a><a href="https://github.com/makhdanramadhan-ui/notulagentic" target="_blank" rel="noopener">Repository</a><a href="https://github.com/makhdanramadhan-ui/notulagentic/releases/latest" target="_blank" rel="noopener">Download</a></p>
                   </div>
                 </article>
                 <article class="project-panel" role="tabpanel" id="panel-rakitkarier" aria-labelledby="tab-rakitkarier" hidden>
@@ -552,6 +566,7 @@
             <ul>
               <li><a href="projects.html#costmosys">COSTMOSYS</a></li>
               <li><a href="projects.html#agent-platform">Multi-agent platform</a></li>
+              <li><a href="projects.html#notulagentic">NotulAgentic</a></li>
               <li><a href="projects.html#rakitkarier">RakitKarier</a></li>
               <li><a href="projects.html#doorlink">DoorLink</a></li>
               <li><a href="projects.html#netwatch-rs">netwatch-rs</a></li>
