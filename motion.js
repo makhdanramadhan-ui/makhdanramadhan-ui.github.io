@@ -71,7 +71,7 @@
       ["networks", "Computer networks"],
       ["embedded", "Embedded & hardware"],
       ["industrial", "Industrial automation"],
-      ["data", "Data & computing"],
+      ["data", "Data & machine learning"],
     ];
     const items = [...document.querySelectorAll("[data-areas]")];
     const tiers = [...document.querySelectorAll("[data-tier]")];
