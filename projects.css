@@ -692,7 +692,8 @@ code {
 
 .hw-video {
   width: min(100%, 320px);
-  margin-top: 16px;
+  margin: 24px auto 0;
+  text-align: center;
 }
 
 .hw-video video {
