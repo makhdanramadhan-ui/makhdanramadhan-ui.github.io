@@ -690,9 +690,17 @@ code {
   object-fit: cover;
 }
 
-.hw-deployed {
-  grid-template-columns: minmax(0, 2.03fr) minmax(0, 0.92fr);
-  gap: 16px;
+.hw-video {
+  width: min(100%, 320px);
+  margin-top: 16px;
+}
+
+.hw-video video {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #121212;
 }
 
 .hw-infra .figure:first-child {

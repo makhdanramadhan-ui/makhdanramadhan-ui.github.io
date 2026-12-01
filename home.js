@@ -94,7 +94,7 @@
   }
 
   const NETWORK = {
-    hub: { id: "owner", name: "Akhdan (me)", initials: "MA", tone: "var(--lilac)" },
+    hub: { id: "owner", name: "Akhdan (me)", initials: "MA", tone: "var(--sky)" },
     agents: [
       { id: "tracker", name: "Tracker", avatar: "tracker", tone: "var(--sky)" },
       { id: "worker", name: "Worker", avatar: "worker", tone: "var(--amber)" },

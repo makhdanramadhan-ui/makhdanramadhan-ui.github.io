@@ -257,26 +257,16 @@
                     <figcaption>Installation: the right node above the barn’s water pump and pipework.</figcaption>
                   </figure>
                   <figure class="figure">
-                    <a class="figure-trigger" href="assets/projects/costmosys/installation-enclosure-valve.webp" data-title="COSTMOSYS — Solenoid valve installation">
-                      <img src="assets/projects/costmosys/installation-enclosure-valve.webp" style="object-position:50% 30%" width="900" height="1450" loading="lazy" alt="Close view of the open right node enclosure above a pipe junction with a black solenoid valve and a blue ball valve; cows stand in the barn behind">
-                    </a>
-                    <figcaption>Installation: the enclosure and the solenoid valve on the pipe below it.</figcaption>
-                  </figure>
-                </div>
-                <div class="hw-grid hw-deployed">
-                  <figure class="figure">
-                    <a class="figure-trigger" href="assets/projects/costmosys/deployed-barn.webp" data-title="COSTMOSYS — Right node (main node) in the barn">
-                      <img src="assets/projects/costmosys/deployed-barn.webp" width="947" height="467" loading="lazy" alt="The right node, the main node, in a black enclosure with a lit blue LCD mounted on a red barn post at night, with Holstein cows feeding in the stalls behind it">
-                    </a>
-                    <figcaption>Right node (main node) in operation on a barn post at night, next to the stalls.</figcaption>
-                  </figure>
-                  <figure class="figure">
-                    <a class="figure-trigger" href="assets/projects/costmosys/lcd-readout.webp" data-title="COSTMOSYS — Right node LCD readout">
-                      <img src="assets/projects/costmosys/lcd-readout.webp" width="410" height="446" loading="lazy" alt="Front of the right node enclosure with a 16x2 LCD reading T:27.3C RH:100% on the first line and THI:81.20 on the second">
+                    <a class="figure-trigger" href="assets/projects/costmosys/lcd-closeup.webp" data-title="COSTMOSYS — Right node LCD readout">
+                      <img src="assets/projects/costmosys/lcd-closeup.webp" style="object-position:36% 50%" width="1600" height="900" loading="lazy" alt="Front of the right node enclosure at night with a lit 16x2 I2C LCD reading T:26.6C RH:100% on the first line and THI:79.92 on the second">
                     </a>
                     <figcaption>Right node (main node) LCD: temperature, humidity and THI.</figcaption>
                   </figure>
                 </div>
+                <figure class="figure hw-video">
+                  <video src="assets/projects/costmosys/demo.mp4" poster="assets/projects/costmosys/demo-poster.webp" width="480" height="856" controls muted playsinline preload="none" aria-label="Short COSTMOSYS demo video recorded in the barn at night"></video>
+                  <figcaption>Short demo from the barn at night: the right node’s LCD readout, then the stalls it monitors.</figcaption>
+                </figure>
               </div>
             </details>
           </article>
@@ -517,12 +507,12 @@
             </details>
           </article>
 
-          <article class="study" id="rakitkarier" data-areas="software" data-reveal data-spotlight>
+          <article class="study" id="rakitkarier" data-areas="software ai" data-reveal data-spotlight>
             <div class="study-text">
               <h3>RakitKarier</h3>
               <p class="subtitle">SEVENT X Job Platform</p>
-              <p class="meta"><b>Competition project</b> · SEVENT X Software Development, SDG 8 · team of 4 · backend and integration lead · <a href="https://rakitkarier.vercel.app/" target="_blank" rel="noopener" style="color:var(--link)">Link: live site</a> · Web · Next.js · Supabase</p>
-              <p class="lede">A job search website for Indonesia. Users fill in a profile, browse listings collected from official sources, see which requirements they meet and which are missing, build or import a CV, and apply on the employer’s own page. The site never submits applications for the user.</p>
+              <p class="meta"><b>Competition project</b> · SEVENT X Software Development, SDG 8 · team of 4 · backend and integration lead · <a href="https://rakitkarier.vercel.app/" target="_blank" rel="noopener" style="color:var(--link)">Link: live site</a> · Web · AI · Next.js · Supabase</p>
+              <p class="lede">A job search website for Indonesia. Users fill in a profile, browse listings collected from official sources, see which requirements they meet and which are missing, build or import a CV, ask an AI CV consultant how to improve it, and apply on the employer’s own page. The site never submits applications for the user.</p>
             </div>
             <div class="study-visual">
               <figure class="figure">
@@ -580,6 +570,7 @@
                     <li>Account settings to change email, change password, or delete the account, each confirmed with a one-time email code.</li>
                     <li>Profile API with avatar upload, a 571-skill catalog with autocomplete, and a 366-entry job position catalog.</li>
                     <li>Scheduled email alerts for new listings that match a profile by 70% or more and for saved listings whose deadline is three days or one day away.</li>
+                    <li>An AI CV consultant in the CV editor, built on the Gemini API with the Groq API as fallback. It reads the CV with name, contacts, photo and links left out, answers briefly in the user’s language, and writes placeholders such as [jumlah] instead of inventing numbers or experience. If Gemini errors or takes over 25 seconds, Groq answers. Each user gets 30 messages an hour.</li>
                   </ul>
                 </div>
                 <div>
@@ -589,14 +580,14 @@
                   <p>A score from 0 to 100: skills 40, position 20, experience level 15, education 10, work mode and location 10, contract type 5. Missing data is listed as unknown instead of counted for or against. The score is a fit index, not a hiring probability.</p>
                   <h4>Key decisions</h4>
                   <ul>
-                    <li>Recommendations use transparent rules, not an LLM, so every score comes with the reasons a listing fits or does not.</li>
+                    <li>Recommendations use transparent rules, not an LLM, so every score comes with the reasons a listing fits or does not. The LLM is used only in the CV consultant, where the user asks for advice.</li>
                     <li>Row-level security in Supabase keeps each user’s profile, CV, and bookmarks private. Job listings are written only through a server-side function.</li>
                     <li>If the rate-limit store fails, sign-up is refused, while sign-in stays open so existing users are not locked out.</li>
                   </ul>
                   <h4>Status</h4>
                   <p>Live on Vercel. The competition result has not been announced yet.</p>
                   <h4>Stack</h4>
-                  <p class="stack">Next.js, React, TypeScript, Supabase (Postgres, Auth, Storage, row-level security), Nodemailer, Vercel Cron, GitHub Actions, Docker; Python for the job scraper.</p>
+                  <p class="stack">Next.js, React, TypeScript, Supabase (Postgres, Auth, Storage, row-level security), Gemini API, Groq API, Nodemailer, Vercel Cron, GitHub Actions, Docker; Python for the job scraper.</p>
                   <h4>Links</h4>
                   <p class="links"><a href="https://rakitkarier.vercel.app/" target="_blank" rel="noopener">Live site</a> · <a href="https://github.com/makhdanramadhan-ui/sevent-x-job-platform" target="_blank" rel="noopener">Repository</a></p>
                 </div>
