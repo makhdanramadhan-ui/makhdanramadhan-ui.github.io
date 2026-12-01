@@ -708,10 +708,6 @@ code {
   grid-row: span 2;
 }
 
-.hw-app .figure:last-child {
-  grid-column: 1 / -1;
-}
-
 .proto-visual {
   grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
   align-items: start;
