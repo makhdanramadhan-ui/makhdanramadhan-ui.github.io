@@ -222,12 +222,12 @@ void main() {
 
   float psi = ax * (outline + 1.0);
   float lifted = max(rise - 17.9 * flare, 0.0);
-  float skirtAmp = 16.6 * (exp(-sq(lifted / (11.8 * flare))) + 0.3 * exp(-lifted / (60.0 * flare)));
+  float skirtAmp = 11.0 * (exp(-sq(lifted / (11.8 * flare))) + 0.3 * exp(-lifted / (60.0 * flare)));
   float skirtSpread = mix(134.0, 155.0, side) * breathe * flare * flare * mix(0.35, 1.0, bloomOn) * max(bloom, 1.0);
   float skirt = skirtAmp * exp(-psi / skirtSpread) * exp(-sq(ax / (max(layerLength, 60.0 * sqrt(uShape.z)) * 1.48))) * hug;
   col += sideTint * skirt * flowMask * overTop * bloomOn;
 
-  float layer = 12.0 * exp(-ax / layerLength) * exp(-outline / (0.19 * layerLength)) * (1.0 + 0.4 * bead);
+  float layer = 4.5 * exp(-ax / layerLength) * exp(-outline / (0.19 * layerLength)) * (1.0 + 0.4 * bead);
   col += sideTint * layer * hug * flowMask * overTop * bloomOn;
   float washMask = smoothstep(rect.x - 60.0, rect.x + 6.0, p.x) * (1.0 - smoothstep(rect.z - 6.0, rect.z + 45.0, p.x));
   float wash = 1.4 * exp(-ax / 100.0) * exp(-outline / 30.0);
@@ -255,8 +255,11 @@ void main() {
 
   float edgeGlow = 22.8 * exp(-sq(ax / (0.6 * reachHere))) * edgeMask * (1.0 + 0.9 * bead);
   float onTop = exp(-sq(below / 50.0));
-  float edgeLine = (0.5 * exp(-sq(outline / 3.0)) + 0.25 * exp(-outline / 10.0)) * edgeGlow * onTop;
+  float stream = smoothstep(0.4, 0.95, noise(vec2(ax / 60.0 - t * 1.4, sideId * 17.0)));
+  float edgeLine = (0.5 * exp(-sq(outline / 3.0)) * (0.15 + 0.85 * stream) + 0.25 * exp(-outline / 10.0) * (0.35 + 0.65 * stream)) * edgeGlow * onTop;
   col += mix(sideTint, WHITE, 0.6) * edgeLine * bloomOn;
+  float streamLine = stream * exp(-sq(outline / 1.6)) * onTop * runMask * overTop;
+  col += mix(sideTint, WHITE, 0.6) * streamLine * 5.0 * (0.4 + exp(-ax / reachHere)) * bloomOn;
 
   float baseline = exp(-sq(130.0 / 150.0));
   float pourWidth = 150.0 * uShape.z;
@@ -288,7 +291,7 @@ void main() {
     float cloud = smokeFbm(q + uSmoke.w * warp, uSmoke.y);
     float density = smoothstep(mix(0.4, 0.52, uSmoke.z), mix(0.95, 0.66, uSmoke.z), cloud);
     float reached = smoothstep(front + 80.0, front - 40.0, p.y);
-    vec3 fog = (HAZE * 0.45 + CORE * 6.0 * exp(-ax / 50.0) * reached) * density * envelope * fadeBelow;
+    vec3 fog = (HAZE * 0.45 + CORE * 3.5 * exp(-ax / 50.0) * reached) * density * envelope * fadeBelow;
     float surfaceLit = exp(-ax / (layerLength * 1.3)) * exp(-outline / 28.0) * hugWide * flowMask * washMask * bloomOn;
     fog += sideTint * 2.2 * surfaceLit * (smoothstep(0.3, 0.85, cloud) - 0.35) * fadeBelow;
     fog += CORE * 0.35 * exp(-ax / (22.0 * beamWidth)) * (0.35 + 0.9 * smoothstep(0.2, 0.9, cloud)) * column;
@@ -356,8 +359,8 @@ void main() {
     blue: { ...BASE_LOOK, color: "#3847ff" },
   };
   const BLENDED_RANGES = {
-    intensity: [1.5, 2], beamWidth: [3.4, 5.5], flare: [2.4, 3.6], spread: [5.4, 6.5], spill: [1, 1.4],
-    fall: [1.4, 2.8], fog: [0.3, 1], dust: [0.4, 2.2], streaks: [0.3, 1.8], dots: [0.4, 1.4],
+    intensity: [1.5, 2], beamWidth: [3.4, 5.5], flare: [2.4, 2.9], spread: [5.4, 6.5], spill: [1, 1.4],
+    fall: [1.4, 2.8], fog: [0.3, 0.6], dust: [0.4, 2.2], streaks: [0.3, 1.8], dots: [0.4, 1.4],
     pulse: [0.7, 1.8], speed: [1.1, 2.4],
   };
   const SMOKE_RANGES = {
