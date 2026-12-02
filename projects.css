@@ -285,6 +285,10 @@ code {
   gap: 16px;
 }
 
+.proto:nth-of-type(even) {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
 .proto:nth-of-type(even) .proto-visual {
   order: -1;
 }
@@ -736,6 +740,28 @@ code {
   object-fit: cover;
 }
 
+.proto-visual.even-gallery {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+}
+
+.proto-visual.trio-gallery {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.even-gallery .figure.is-photo img,
+.trio-gallery .figure img {
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.even-gallery .figure.is-diagram img,
+.trio-gallery .figure.is-diagram img {
+  object-fit: contain;
+  background: #fff;
+}
+
 .clips {
   display: grid;
 }
@@ -979,6 +1005,7 @@ dialog.lightbox::backdrop {
 @media (max-width: 900px) {
   .study,
   .proto,
+  .proto:nth-of-type(even),
   .clip,
   .detail-grid {
     grid-template-columns: 1fr;
@@ -997,7 +1024,8 @@ dialog.lightbox::backdrop {
   .proto-visual,
   .hw-grid,
   .clip-shots,
-  .proto-visual.scafi-gallery {
+  .proto-visual.scafi-gallery,
+  .proto-visual.trio-gallery {
     grid-template-columns: 1fr;
   }
 
