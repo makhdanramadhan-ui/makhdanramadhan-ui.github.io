@@ -58,6 +58,7 @@
     return { ds, dht, avgDs, avgRh, thi: thiOf(avgDs, avgRh) };
   }
   function activeThreshold() { return state.settings.controlBasis === 'thi' ? state.settings.thresholdThi : state.settings.thresholdTemp; }
+  function thresholdActive(basis) { return state.mode === 'auto' && state.settings.controlBasis === basis; }
   function activeMetric(r) { return state.settings.controlBasis === 'thi' ? r.thi : r.avgDs; }
   function statusFor(value, threshold, basis) {
     if (value == null) return { key: 'unknown', text: 'DATA BELUM TERSEDIA', cls: 'neutral', detail: 'Data belum tersedia.' };
@@ -98,7 +99,7 @@
      'btnAuto','btnManual','btnSprayOn','btnSprayOff',
      'avgTemp','avgStatus','zoneTemp','zoneLo','zoneHi','zoneOkText','zoneWarnText','zoneHotText','zoneNote','minTemp','maxTemp','thresholdLabel','dsSummary','btnTemperatureDetails',
      'avgHumidity','humidityStatus','minHumidity','maxHumidity','rhSummary','btnHumidityDetails','rulerRh',
-     'thiValue','thiStatus','thiThresholdLabel','thiSummary','rulerThi',
+     'thiValue','thiStatus','thiThresholdLabel','thiSummary','rulerThi','thiInputTemp','thiInputRh',
      'condHeatPill','condHeatDetail','condPosturePill','condPostureDetail','condPersonPill','condPersonDetail','condSprayPill','condSprayDetail',
      'chart','chartMetric','showAvg','legend','chartEmpty','btnClearChart','thresholdKey',
      'inThreshold','rangeThreshold','inMaxDur','inCooldown','inMaxCycles','btnSaveCfg','settingsStatus',
@@ -193,10 +194,10 @@
     return { text: 'MATI', cls: 'off', reason: 'Siklus sedang tidak menyiram. Syarat mulai diperiksa perangkat.', phase: 'Status siklus: siap dievaluasi.', timer: '' };
   }
 
-  function placeZones(avgDs, active) {
+  function placeZones(avgDs) {
     const box = el.zoneTemp;
     const threshold = state.settings.thresholdTemp;
-    const on = active && state.settings.controlBasis === 'temperature';
+    const on = thresholdActive('temperature');
     const mark = box.querySelector('.ruler-mark');
     box.dataset.state = on ? 'on' : 'off';
     const zone = on && avgDs != null ? (avgDs >= threshold ? 'hot' : avgDs >= threshold - 1 ? 'warn' : 'ok') : '';
@@ -211,15 +212,17 @@
       ok.style.width = at(low) + '%';
       warn.style.left = at(low) + '%'; warn.style.width = Math.max(0, at(threshold) - at(low)) + '%';
       hot.style.left = at(threshold) + '%'; hot.style.width = Math.max(0, 100 - at(threshold)) + '%';
+      el.zoneOkText.textContent = `< ${f(low)} °C`;
+      el.zoneWarnText.textContent = `${f(low)} ≤ T < ${f(threshold)} °C`;
+      el.zoneHotText.textContent = `≥ ${f(threshold)} °C`;
     } else {
       ok.style.width = ''; warn.style.left = ''; warn.style.width = ''; hot.style.left = ''; hot.style.width = '';
     }
-    el.zoneOkText.textContent = on ? `< ${f(low)} °C` : 'Belum aktif';
-    el.zoneWarnText.textContent = on ? `${f(low)} ≤ T < ${f(threshold)} °C` : 'Belum aktif';
-    el.zoneHotText.textContent = on ? `≥ ${f(threshold)} °C` : 'Belum aktif';
     el.zoneNote.textContent = on
       ? `Oranye menandai 1 °C sebelum threshold ${f(threshold)} °C, hanya untuk tampilan. Warna bukan diagnosis sapi, batas mati, atau status sprinkler. Threshold hanya memulai siklus; durasi, cooldown, kuota, sensor, dan jadwal dijalankan perangkat.`
-      : 'Indikator threshold suhu belum aktif. Pilih dasar Suhu lalu simpan untuk melihat indikator. Pembacaan sensor tetap tersedia.';
+      : state.mode === 'manual'
+        ? 'Mode manual: threshold tidak dipakai dan sprinkler hanya mengikuti tombol. Pembacaan sensor tetap tersedia.'
+        : 'Indikator threshold suhu belum aktif. Pilih dasar Suhu lalu simpan untuk melihat indikator. Pembacaan sensor tetap tersedia.';
     ['ok','warn','hot'].forEach(name => box.querySelector('.zone-legend .zone-' + name).classList.toggle('active', zone === name));
     mark.hidden = !zone;
     if (zone) mark.style.left = at(avgDs) + '%';
@@ -245,7 +248,7 @@
     const basis = s.controlBasis;
     const metric = activeMetric(r);
     const st = statusFor(metric, threshold, basis);
-    const tempSt = statusFor(r.avgDs, s.thresholdTemp, 'temperature');
+    const tempSt = thresholdActive('temperature') ? statusFor(r.avgDs, s.thresholdTemp, 'temperature') : { text: r.avgDs == null ? 'DATA BELUM TERSEDIA' : 'MONITORING SUHU', cls: 'neutral' };
 
     el.clock.textContent = fmtClock(state.now);
     el.dateLine.textContent = fmtDateWib(state.now);
@@ -259,8 +262,8 @@
     el.maxTemp.textContent = r.avgDs == null ? '—' : fmt1(Math.max(...r.ds)) + ' °C';
     el.thresholdLabel.textContent = fmt1(s.thresholdTemp) + ' °C';
     el.dsSummary.textContent = `${r.ds.filter(Number.isFinite).length}/6 sensor valid`;
-    placeZones(r.avgDs, true);
-    el.thresholdLabel.closest('[data-threshold-basis]').hidden = basis !== 'temperature';
+    placeZones(r.avgDs);
+    el.thresholdLabel.closest('[data-threshold-basis]').hidden = !thresholdActive('temperature');
 
     // Humidity
     el.avgHumidity.textContent = r.avgRh == null ? '—' : fmt1(r.avgRh);
@@ -278,12 +281,14 @@
     el.thiValue.textContent = r.thi == null ? '—' : fmt1(r.thi);
     el.thiValue.parentElement.classList.toggle('no-data', r.thi == null);
     const thiSt = statusFor(r.thi, s.thresholdThi, 'thi');
-    el.thiStatus.textContent = basis === 'thi' ? thiSt.text : 'MONITORING THI';
-    el.thiStatus.className = `status-pill ${basis === 'thi' ? thiSt.cls : 'neutral'}`;
+    el.thiStatus.textContent = thresholdActive('thi') ? thiSt.text : 'MONITORING THI';
+    el.thiStatus.className = `status-pill ${thresholdActive('thi') ? thiSt.cls : 'neutral'}`;
     el.thiThresholdLabel.textContent = fmt1(s.thresholdThi) + ' THI';
-    el.thiThresholdLabel.closest('[data-threshold-basis]').hidden = basis !== 'thi';
+    el.thiThresholdLabel.closest('[data-threshold-basis]').hidden = !thresholdActive('thi');
+    el.thiInputTemp.textContent = r.avgDs == null ? '—' : fmt1(r.avgDs) + ' °C';
+    el.thiInputRh.textContent = r.avgRh == null ? '—' : fmt1(r.avgRh) + ' %RH';
     el.thiSummary.textContent = `Rata-rata 6 DS + RH rata-rata 4 DHT`;
-    placeRuler('rulerThi', r.thi, 60, 95, basis === 'thi' ? s.thresholdThi : null);
+    placeRuler('rulerThi', r.thi, 60, 95, thresholdActive('thi') ? s.thresholdThi : null);
 
     // Sprinkler
     const ph = sprinklerPhase();
@@ -301,9 +306,13 @@
     el.btnSprayOff.disabled = state.mode !== 'manual' || !isSprinklerOn();
 
     // Condition cards
-    el.condHeatPill.textContent = tempSt.text;
-    el.condHeatPill.className = `status-pill ${tempSt.cls}`;
-    el.condHeatDetail.textContent = r.avgDs == null ? 'Data suhu belum tersedia.' : `Suhu rata-rata ${fmt1(r.avgDs)} °C dibanding threshold ${fmt1(s.thresholdTemp)} °C. Ini sinyal lingkungan, bukan diagnosis kondisi sapi.`;
+    const heat = state.mode === 'manual' ? { text: 'MODE MANUAL', cls: 'neutral' } : st;
+    el.condHeatPill.textContent = heat.text;
+    el.condHeatPill.className = `status-pill ${heat.cls}`;
+    el.condHeatDetail.textContent = metric == null ? 'Data belum tersedia.'
+      : state.mode === 'manual' ? `Suhu rata-rata ${fmt1(r.avgDs)} °C · THI ${fmt1(r.thi)}. Mode manual: threshold tidak dipakai.`
+      : basis === 'thi' ? `THI ${fmt1(r.thi)} dibanding threshold ${fmt1(threshold)}. Ini sinyal lingkungan, bukan diagnosis kondisi sapi.`
+      : `Suhu rata-rata ${fmt1(r.avgDs)} °C dibanding threshold ${fmt1(threshold)} °C. Ini sinyal lingkungan, bukan diagnosis kondisi sapi.`;
     el.condPosturePill.textContent = 'TERAMATI';
     el.condPosturePill.className = 'status-pill neutral';
     el.condPostureDetail.textContent = 'Contoh sintetis: sebagian sapi terdeteksi berdiri, sebagian berbaring. Umpan pengamatan terpisah dari dashboard kontrol.';
@@ -370,7 +379,7 @@
     if (metric === 'temperature') {
       series = [0,1,2,3,4,5].map(i => ({ color: COLORS[i], values: data.map(r => r.ds[i]), width: 1.8 }));
       if (showAvg) series.push({ color: txt, values: data.map(r => r.avgDs), width: 2.4, dash: [6,4] });
-      yMin = 24; yMax = 38; thresholdVal = s.controlBasis === 'temperature' ? s.thresholdTemp : null;
+      yMin = 24; yMax = 38; thresholdVal = thresholdActive('temperature') ? s.thresholdTemp : null;
     } else if (metric === 'humidity') {
       series = [0,1,2,3].map(i => ({ color: COLORS[i], values: data.map(r => r.dht[i]), width: 1.8 }));
       if (showAvg) series.push({ color: txt, values: data.map(r => r.avgRh), width: 2.4, dash: [6,4] });
@@ -378,7 +387,7 @@
     } else {
       series = [{ color: style.getPropertyValue('--green').trim() || '#328b70', values: data.map(r => r.thi), width: 2.4 }];
       if (showAvg) series.push({ color: txt, values: data.map(r => r.thi), width: 2, dash: [6,4] });
-      yMin = 60; yMax = 95; thresholdVal = s.controlBasis === 'thi' ? s.thresholdThi : null;
+      yMin = 60; yMax = 95; thresholdVal = thresholdActive('thi') ? s.thresholdThi : null;
     }
     const yFor = v => padT + H - ((v - yMin) / (yMax - yMin)) * H;
     const xFor = i => padL + (i / Math.max(1, data.length - 1)) * W;
@@ -629,8 +638,8 @@
     $$('.side-link[data-page]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.page)));
     $$('[data-goto]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.goto)));
 
-    el.btnAuto.addEventListener('click', () => { state.mode = 'auto'; addEvent('Mode operasi diubah ke Otomatis'); renderOverview(); });
-    el.btnManual.addEventListener('click', () => { state.mode = 'manual'; addEvent('Mode operasi diubah ke Manual'); renderOverview(); });
+    el.btnAuto.addEventListener('click', () => { state.mode = 'auto'; addEvent('Mode operasi diubah ke Otomatis'); renderOverview(); drawChart(); });
+    el.btnManual.addEventListener('click', () => { state.mode = 'manual'; addEvent('Mode operasi diubah ke Manual'); renderOverview(); drawChart(); });
     el.btnSprayOn.addEventListener('click', () => { if (state.mode !== 'manual') return; state.manualOn = true; addEvent('Sprinkler dinyalakan manual'); renderOverview(); if (state.view === 'event') renderEvents(); });
     el.btnSprayOff.addEventListener('click', () => { if (state.mode !== 'manual') return; const wasOn = state.manualOn; state.manualOn = false; if (wasOn) addEvent('Sprinkler dimatikan manual'); renderOverview(); if (state.view === 'event') renderEvents(); });
 

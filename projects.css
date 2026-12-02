@@ -694,10 +694,12 @@ code {
   object-fit: cover;
 }
 
-.hw-video {
-  width: min(100%, 320px);
-  margin: 24px auto 0;
-  text-align: center;
+.hw-showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  margin-top: 24px;
 }
 
 .hw-video video {
@@ -1038,6 +1040,15 @@ dialog.lightbox::backdrop {
 
   .hw-photos {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hw-showcase {
+    grid-template-columns: 1fr;
+  }
+
+  .hw-video {
+    width: min(100%, 320px);
+    margin: 0 auto;
   }
 
   .entry-body {
