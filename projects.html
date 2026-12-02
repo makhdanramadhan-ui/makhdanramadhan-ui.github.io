@@ -992,29 +992,6 @@
               <h3>VitaLoop</h3>
               <p class="meta"><b>Coursework</b> · Semester 4, Cloud Technology · group of 3 · IoT · Embedded · Cloud · Data</p>
               <p class="lede">A wristband prototype that streams heart-rate and blood-oxygen (SpO2) readings from a MAX30102 sensor to ThingsBoard over MQTT. It was built for coursework, not medical use.</p>
-              <details class="more">
-                <summary><span class="toggle" aria-hidden="true"></span>How it works</summary>
-                <div class="detail">
-                  <h4>Personal contribution</h4>
-                  <p>Group project (three people). I assembled the wristband, connected it to ThingsBoard running on Ubuntu in an AWS EC2 instance, and processed and analysed the sensor data in RStudio.</p>
-                  <h4>Signal path</h4>
-                  <ol class="flow"><li>MAX30102 and microcontroller</li><li>MQTT telemetry</li><li>ThingsBoard on EC2</li><li>RStudio analysis</li></ol>
-                  <p class="flow-note">Hardware list from the pitch deck: ESP32-C3 SuperMini, MAX30102, TP4056 charger, 0.96-inch OLED, 1S Li-Po.</p>
-                  <h4>Key decisions</h4>
-                  <ul>
-                    <li>Heart rate is a 4-sample average and accepted only between 40 and 180 BPM.</li>
-                    <li>SpO2 is computed over 200 samples, with a fixed value of 80 when no finger is detected.</li>
-                    <li>Telemetry goes out every 2 s as JSON with <code>bpm</code> and <code>spo2</code>.</li>
-                    <li>ThingsBoard sits behind an Nginx reverse proxy with a self-signed certificate.</li>
-                  </ul>
-                  <h4>Results</h4>
-                  <p>The telemetry topic was tested with <code>mosquitto_pub</code>. ThingsBoard ran on Ubuntu 22.04 on an EC2 t2.medium instance. No sensor accuracy figures are available.</p>
-                  <h4>Stack</h4>
-                  <p class="stack">MAX30102, ESP32-C3 SuperMini, OLED, TP4056, MQTT, AWS EC2, Ubuntu 22.04, ThingsBoard 4.3.1, PostgreSQL 16, Nginx, RStudio.</p>
-                  <h4>Links</h4>
-                  <p class="links"><a href="demos/vitaloop/index.html">Link Demo(synthetic data)</a></p>
-                </div>
-              </details>
             </div>
             <div class="proto-visual trio-gallery">
               <figure class="figure">
@@ -1036,6 +1013,33 @@
                 <figcaption>Circuit schematic.</figcaption>
               </figure>
             </div>
+            <details class="more study-more">
+              <summary><span class="toggle" aria-hidden="true"></span>How it works</summary>
+              <div class="detail detail-grid">
+                <div>
+                  <h4>Personal contribution</h4>
+                  <p>Group project (three people). I assembled the wristband, connected it to ThingsBoard running on Ubuntu in an AWS EC2 instance, and processed and analysed the sensor data in RStudio.</p>
+                  <h4>Signal path</h4>
+                  <ol class="flow"><li>MAX30102 and microcontroller</li><li>MQTT telemetry</li><li>ThingsBoard on EC2</li><li>RStudio analysis</li></ol>
+                  <p class="flow-note">Hardware list from the pitch deck: ESP32-C3 SuperMini, MAX30102, TP4056 charger, 0.96-inch OLED, 1S Li-Po.</p>
+                  <h4>Key decisions</h4>
+                  <ul>
+                    <li>Heart rate is a 4-sample average and accepted only between 40 and 180 BPM.</li>
+                    <li>SpO2 is computed over 200 samples, with a fixed value of 80 when no finger is detected.</li>
+                    <li>Telemetry goes out every 2 s as JSON with <code>bpm</code> and <code>spo2</code>.</li>
+                    <li>ThingsBoard sits behind an Nginx reverse proxy with a self-signed certificate.</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4>Results</h4>
+                  <p>The telemetry topic was tested with <code>mosquitto_pub</code>. ThingsBoard ran on Ubuntu 22.04 on an EC2 t2.medium instance. No sensor accuracy figures are available.</p>
+                  <h4>Stack</h4>
+                  <p class="stack">MAX30102, ESP32-C3 SuperMini, OLED, TP4056, MQTT, AWS EC2, Ubuntu 22.04, ThingsBoard 4.3.1, PostgreSQL 16, Nginx, RStudio.</p>
+                  <h4>Links</h4>
+                  <p class="links"><a href="demos/vitaloop/index.html">Link Demo(synthetic data)</a></p>
+                </div>
+              </div>
+            </details>
           </article>
         </div>
       </section>
