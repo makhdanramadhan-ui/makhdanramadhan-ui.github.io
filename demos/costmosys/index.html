@@ -160,6 +160,28 @@
       <section data-page="event" hidden><div class="card event-card"><div class="card-head"><div><h2>Aktivitas sprinkler</h2><p class="hint">Catatan perangkat dan pengelola, diurutkan dari yang terbaru.</p></div><button id="btnClearEvents" class="btn red small" type="button">Hapus lokal</button></div><ul id="eventList" class="events"><li class="hint">Belum ada aktivitas.</li></ul></div></section>
 
       <section class="page-heading" data-page="herd" hidden><div><h1>Aktivitas Sapi</h1><p>Durasi postur yang teramati per zona kamera, dengan cakupan pengamatan.</p></div><span class="page-tag"><svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg> Pengamatan, bukan 24 jam penuh</span></section>
+      <section class="live-cam-section" data-page="herd" aria-labelledby="liveCamTitle" hidden>
+        <article class="card live-cam-card">
+          <div class="card-head live-cam-head">
+            <div class="panel-title">
+              <span class="metric-icon cool"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></span>
+              <div>
+                <h2 id="liveCamTitle">Kamera kandang</h2>
+                <p class="hint">Rekaman CCTV kandang dengan deteksi postur YOLO26n.</p>
+                <span class="synthetic-label">REKAMAN ASLI · diputar berulang, bukan siaran langsung</span>
+              </div>
+            </div>
+            <span class="status-pill neutral">REKAMAN</span>
+          </div>
+          <div class="live-cam-stage">
+            <img class="live-cam-img" src="../../assets/projects/costmosys/detections-live.webp" width="1280" height="718" alt="Rekaman CCTV kandang dengan kotak deteksi postur sapi dari YOLO26n" loading="lazy" decoding="async" />
+          </div>
+          <div class="live-cam-status">
+            <span>Klip 10 detik</span>
+            <span>Kotak deteksi dari model, bukan anotasi manual</span>
+          </div>
+        </article>
+      </section>
       <section class="card herd-status" data-page="herd" aria-labelledby="herdStatusTitle" hidden>
         <h2 id="herdStatusTitle">Status umpan pengamatan</h2>
         <div id="herdPill" class="status-pill neutral">DATA SINTETIS</div><span id="herdSynthetic" class="synthetic-label">DATA SINTETIS · bukan pembacaan kandang</span>

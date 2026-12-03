@@ -468,7 +468,7 @@
   function renderHerd() {
     el.herdPill.textContent = 'DATA SINTETIS';
     el.herdPill.className = 'status-pill neutral';
-    el.herdMessage.textContent = 'Umpan sintetis dimuat untuk demo portofolio. Tidak ada data kamera nyata.';
+    el.herdMessage.textContent = 'Durasi zona di bawah adalah data sintetis untuk demo portofolio. Klip kamera di atas adalah rekaman asli.';
     el.herdMeta.innerHTML = `<span>Rentang pengamatan: <b>08:00–16:00 WIB</b></span><span>Cakupan: <b>66%</b></span><span>Sampel: <b>960</b></span>`;
     el.herdDay.innerHTML = `<option value="2026-11-14">2026-11-14</option>`;
     const zones = [
