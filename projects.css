@@ -717,6 +717,45 @@ code {
   aspect-ratio: 9 / 16;
 }
 
+.video-shell:fullscreen {
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+
+.video-shell:fullscreen iframe {
+  width: auto;
+  height: 100dvh;
+  max-width: 100vw;
+  border: 0;
+  border-radius: 0;
+}
+
+.video-exit {
+  display: none;
+}
+
+.video-shell:fullscreen .video-exit {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  display: block;
+  padding: 10px 18px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 999px;
+  background: rgb(20 20 20 / 0.85);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.video-shell:fullscreen .video-exit:hover,
+.video-shell:fullscreen .video-exit:focus-visible {
+  background: rgb(45 45 45 / 0.95);
+}
+
 .video-expand {
   display: flex;
   align-items: center;
@@ -947,10 +986,6 @@ dialog.lightbox:modal {
   overscroll-behavior: contain;
 }
 
-dialog.lightbox:has(.lightbox-video:not([hidden])) {
-  width: fit-content;
-}
-
 dialog.lightbox::backdrop {
   background: rgb(10 10 10 / 0.78);
   -webkit-backdrop-filter: blur(10px);
@@ -1010,16 +1045,6 @@ dialog.lightbox::backdrop {
   width: auto;
   max-height: calc(88dvh - 8.5rem);
   border-radius: 8px;
-}
-
-.lightbox-video {
-  height: calc(88dvh - 8.5rem);
-  width: auto;
-  max-width: 100%;
-  aspect-ratio: 9 / 16;
-  border: 0;
-  border-radius: 8px;
-  background: #000;
 }
 
 .lightbox-foot {

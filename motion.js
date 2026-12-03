@@ -137,57 +137,36 @@
     render(areas.some(([key]) => key === wanted) ? wanted : "all", false);
   }
 
-  // Native <dialog closedby="any"> Lightbox on hardware/screenshot figures and portrait videos
+  // Native <dialog closedby="any"> Lightbox on hardware/screenshot figures
   const lightbox = document.getElementById("lightbox");
   if (lightbox instanceof HTMLDialogElement) {
     const lbImg = document.getElementById("lightbox-img");
-    const lbVideo = document.getElementById("lightbox-video");
     const lbTitle = document.getElementById("lightbox-title");
     const lbCaption = document.getElementById("lightbox-caption");
     const lbRaw = document.getElementById("lightbox-raw");
     const lbClose = document.getElementById("lightbox-close");
 
-    const show = ({ title, caption, link, linkLabel, imgSrc = "", imgAlt = "", videoSrc = "" }) => {
-      if (lbImg instanceof HTMLImageElement) {
-        lbImg.hidden = !imgSrc;
-        lbImg.src = imgSrc || "data:,";
-        lbImg.alt = imgAlt;
-      }
-      if (lbVideo instanceof HTMLIFrameElement) {
-        lbVideo.hidden = !videoSrc;
-        lbVideo.src = videoSrc || "about:blank";
-      }
-      if (lbTitle) lbTitle.textContent = title;
-      if (lbCaption) lbCaption.textContent = caption;
-      if (lbRaw instanceof HTMLAnchorElement) {
-        lbRaw.href = link;
-        lbRaw.textContent = linkLabel;
-      }
-      lightbox.showModal();
-    };
-
     lbClose?.addEventListener("click", () => lightbox.close());
 
     document.addEventListener("click", (event) => {
-      const trigger = event.target.closest("a.figure-trigger, a[data-video]");
+      const trigger = event.target.closest("a.figure-trigger");
       if (!trigger) return;
       event.preventDefault();
       const figure = trigger.closest("figure");
-      const caption = figure?.querySelector("figcaption")?.textContent?.trim() || "";
-      const title = trigger.dataset.title || "Figure";
-      if (trigger.dataset.video) {
-        show({ title, caption, link: trigger.href, linkLabel: "Open on YouTube ↗", videoSrc: trigger.dataset.video });
-        return;
-      }
-      const src = trigger.getAttribute("href");
-      if (!src) return;
       const thumb = trigger.querySelector("img");
-      show({ title, caption, link: src, linkLabel: "Open original image ↗", imgSrc: src, imgAlt: thumb?.getAttribute("alt") || caption });
+      const caption = figure?.querySelector("figcaption")?.textContent?.trim() || "";
+      const src = trigger.getAttribute("href");
+      if (!src || !(lbImg instanceof HTMLImageElement)) return;
+      lbImg.src = src;
+      lbImg.alt = thumb?.getAttribute("alt") || caption;
+      if (lbTitle) lbTitle.textContent = trigger.dataset.title || "Figure";
+      if (lbCaption) lbCaption.textContent = caption;
+      if (lbRaw instanceof HTMLAnchorElement) lbRaw.href = src;
+      lightbox.showModal();
     });
 
     lightbox.addEventListener("close", () => {
       lightbox.returnValue = "";
-      if (lbVideo instanceof HTMLIFrameElement) lbVideo.src = "about:blank";
     });
 
     if (!("closedBy" in HTMLDialogElement.prototype)) {
@@ -204,6 +183,18 @@
       });
     }
   }
+
+  document.addEventListener("click", (event) => {
+    const trigger = event.target.closest("a[data-fullscreen]");
+    const shell = trigger?.closest("figure")?.querySelector(".video-shell");
+    if (!shell?.requestFullscreen) return;
+    event.preventDefault();
+    shell.requestFullscreen().catch(() => window.open(trigger.href, "_blank", "noopener"));
+  });
+
+  document.addEventListener("click", (event) => {
+    if (event.target.closest("[data-exit-fullscreen]") && document.fullscreenElement) document.exitFullscreen();
+  });
 
   if (location.hash) {
     const target = document.getElementById(location.hash.slice(1));
