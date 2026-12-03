@@ -103,7 +103,7 @@
       { id: "dex", name: "DEX", avatar: "dex", tone: "var(--sky)" },
       { id: "campaign", name: "Campaign", avatar: "campaign", tone: "var(--coral)" },
       { id: "affiliate", name: "Affiliate", avatar: "affiliate", tone: "var(--amber)" },
-      { id: "internship", name: "InternshipAgent", avatar: "internship", tone: "var(--lilac)" },
+      { id: "internship", name: "JobScrapeAgent", avatar: "internship", tone: "var(--lilac)" },
     ],
     script: [
       { from: "owner", to: "*", text: "Morning. Run today’s checks." },

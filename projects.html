@@ -289,7 +289,7 @@
               <div class="diagram-wrap">
                 <svg class="diagram" viewBox="0 0 640 300" role="img" aria-labelledby="d2t d2d">
                   <title id="d2t">Multi-agent platform layout</title>
-                  <desc id="d2d">Telegram and the control dashboard connect to the master tracker. Inside one Ubuntu VPS the tracker connects to worker, researcher, trading, content, and internship agent groups. Nine Node.js services run under systemd plus a 9Router model gateway.</desc>
+                  <desc id="d2d">Telegram and the control dashboard connect to the master tracker. Inside one Ubuntu VPS the tracker connects to worker, researcher, trading, content, and job-scraping agent groups. Nine Node.js services run under systemd plus a 9Router model gateway.</desc>
                   <rect class="box" x="20" y="8" width="164" height="48" rx="4"/>
                   <text x="102" y="29" text-anchor="middle">Telegram + Control UI</text>
                   <text class="dim" x="102" y="44" text-anchor="middle">commands, history, alerts</text>
@@ -318,7 +318,7 @@
                   <text class="dim" x="441" y="258" text-anchor="middle">campaign, affiliate</text>
                   <text class="dim" x="441" y="274" text-anchor="middle">audit before upload</text>
                   <rect class="box" x="506" y="218" width="118" height="68" rx="4"/>
-                  <text x="565" y="240" text-anchor="middle">InternshipAgent</text>
+                  <text x="565" y="240" text-anchor="middle">JobScrapeAgent</text>
                   <text class="dim" x="565" y="258" text-anchor="middle">job boards</text>
                   <text class="dim" x="565" y="274" text-anchor="middle">Telegram digest</text>
                 </svg>
@@ -369,7 +369,7 @@
                     <li>DEX: on-chain trading on Base following smart-money wallets, with the same daily entry limit and safety checks.</li>
                     <li>Campaign content (ContentRewards and TryBuzzer): video clip pipeline with local quality gates. The tracker audits every video before upload.</li>
                     <li>Affiliate content (Shopee): product video pipeline. The tracker audits every video before upload.</li>
-                    <li>InternshipAgent: scrapes public job boards, filters by field, Jabodetabek location and period, removes duplicates, and sends a Telegram digest without LLMs.</li>
+                    <li>JobScrapeAgent: scrapes public job boards with configurable dashboard filters (field, job type, work mode, experience, location, platform, keywords, and listing age), removes duplicates, and sends a Telegram digest without LLMs.</li>
                     <li>LyNx Agent Control: React, TypeScript, and Express web dashboard with session and CSRF auth, service controls, and history views.</li>
                   </ul>
                 </div>
