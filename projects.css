@@ -702,13 +702,19 @@ code {
   margin-top: 24px;
 }
 
-.hw-video video,
-.walkthrough video {
+.hw-video iframe,
+.walkthrough iframe {
+  display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 16 / 9;
   border: 1px solid var(--border);
   border-radius: 16px;
   background: #121212;
+}
+
+.hw-video iframe {
+  aspect-ratio: 9 / 16;
 }
 
 .hw-infra .figure:first-child {
