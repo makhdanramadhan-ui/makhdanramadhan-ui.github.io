@@ -947,6 +947,10 @@ dialog.lightbox:modal {
   overscroll-behavior: contain;
 }
 
+dialog.lightbox:has(.lightbox-video:not([hidden])) {
+  width: fit-content;
+}
+
 dialog.lightbox::backdrop {
   background: rgb(10 10 10 / 0.78);
   -webkit-backdrop-filter: blur(10px);
@@ -1006,6 +1010,16 @@ dialog.lightbox::backdrop {
   width: auto;
   max-height: calc(88dvh - 8.5rem);
   border-radius: 8px;
+}
+
+.lightbox-video {
+  height: calc(88dvh - 8.5rem);
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  border: 0;
+  border-radius: 8px;
+  background: #000;
 }
 
 .lightbox-foot {
