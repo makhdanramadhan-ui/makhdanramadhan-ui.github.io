@@ -134,13 +134,13 @@
               <h3>COSTMOSYS</h3>
               <p class="subtitle">Cow Stress Monitoring System</p>
               <p class="meta"><b>Coursework</b> · group project · public repositories · pilot stage · IoT · Machine Learning · Computer Vision · Firebase</p>
-              <p class="lede">Cow Stress Monitoring System. Two ESP32 boards read temperature and humidity in a cow barn, a relay switches the sprinkler valve and water pump, and a web dashboard shows the data. Separately, a YOLO26n model detects standing cows, lying cows and people in CCTV frames.</p>
+              <p class="lede">Cow Stress Monitoring System. Two ESP32 boards read temperature and humidity in a cow barn, a relay switches the sprinkler valve and water pump, and a web dashboard shows the data. A YOLO26n model on a barn PC detects standing cows, lying cows and people from CCTV, streams the annotated feed to the dashboard and writes 60-second aggregates to Firebase.</p>
             </div>
             <div class="study-visual">
               <div class="diagram-wrap">
-                <svg class="diagram" viewBox="0 0 640 276" role="img" aria-labelledby="d1t d1d">
+                <svg class="diagram" viewBox="0 0 640 284" role="img" aria-labelledby="d1t d1d">
                   <title id="d1t">COSTMOSYS data flow</title>
-                  <desc id="d1d">The left ESP32 sends sensor readings by ESP-NOW to the right ESP32. The right ESP32 merges them with its own sensors, runs the control policy, drives the relay and talks to Firebase Realtime Database. The web dashboard reads telemetry and sends configuration and commands through Firebase. The CCTV model runs on a computer and is not connected to the dashboard.</desc>
+                  <desc id="d1d">The left ESP32 sends sensor readings by ESP-NOW to the right ESP32. The right ESP32 merges them with its own sensors, runs the control policy, drives the relay and talks to Firebase Realtime Database. On a barn PC, the YOLO26n CCTV model writes 60-second aggregates to Firebase herd/days and streams the live annotated feed to the web dashboard. The web dashboard reads telemetry and sends configuration and commands through Firebase.</desc>
                   <rect class="box" x="8" y="24" width="128" height="72" rx="4"/>
                   <text x="72" y="50" text-anchor="middle">Left ESP32</text>
                   <text class="dim" x="72" y="67" text-anchor="middle">sensors</text>
@@ -168,10 +168,14 @@
                   <text class="dim" x="551" y="219" text-anchor="middle">telemetry out,</text>
                   <text class="dim" x="551" y="233" text-anchor="middle">config and commands in</text>
                   <path class="wire" d="M551 96V176"/><circle class="dot" cx="551" cy="96" r="3.5"/><circle class="dot" cx="551" cy="176" r="3.5"/>
-                  <rect class="box" x="8" y="176" width="190" height="72" rx="4" stroke-dasharray="3 4"/>
+                  <rect class="box" x="8" y="176" width="190" height="72" rx="4"/>
                   <text x="103" y="202" text-anchor="middle">CCTV model, YOLO26n</text>
-                  <text class="dim" x="103" y="219" text-anchor="middle">runs on a computer,</text>
-                  <text class="dim" x="103" y="233" text-anchor="middle">not linked to the dashboard</text>
+                  <text class="dim" x="103" y="219" text-anchor="middle">runs on a barn PC,</text>
+                  <text class="dim" x="103" y="233" text-anchor="middle">live stream + 60s aggregates</text>
+                  <path class="wire" d="M103 176V136H496V96"/><circle class="dot" cx="103" cy="176" r="3.5"/><circle class="dot" cx="496" cy="96" r="3.5"/>
+                  <text class="dim" x="206" y="129" text-anchor="middle">60s herd/days</text>
+                  <path class="wire" d="M103 248V264H551V248"/><circle class="dot" cx="103" cy="248" r="3.5"/><circle class="dot" cx="551" cy="248" r="3.5"/>
+                  <text class="dim" x="327" y="279" text-anchor="middle">live annotated stream</text>
                 </svg>
               </div>
               <figure class="figure">
@@ -179,6 +183,10 @@
                   <img src="assets/projects/costmosys/detections.webp" width="1400" height="788" alt="CCTV frame of a cow barn with boxes labelled cow_standing and cow_lying and confidence scores such as 0.90 and 0.85">
                 </a>
                 <figcaption>A test-session CCTV frame with YOLO26n predictions, from the ML repository.</figcaption>
+              </figure>
+              <figure class="figure figure-video">
+                <video src="assets/projects/costmosys/demo-ml.mp4" poster="assets/projects/costmosys/demo-ml-poster.webp" width="1918" height="1090" controls muted playsinline preload="none" aria-label="Live COSTMOSYS Aktivitas Sapi dashboard video showing the Kamera live panel receiving the barn CCTV feed with YOLO26n detections and ByteTrack tracking IDs"></video>
+                <figcaption>Live detection in the dashboard’s Kamera live panel (3 Dec 2026, ~18:02 WIB): barn CCTV feed with YOLO26n boxes, confidence scores and ByteTrack IDs for <code>cow_standing</code> and <code>cow_lying</code>. Tracking IDs are not validated as persistent per-cow identity, and lying does not mean sleeping.</figcaption>
               </figure>
             </div>
             <details class="more study-more">
@@ -212,7 +220,7 @@
                     <li>It is still a pilot. Physical-device tests, sensor accuracy, radio range and installation safety need on-site checks.</li>
                     <li>Labels are automatic (Roboflow) and not fully human-verified, so the scores measure agreement with those labels at one location and one camera type, not operational accuracy.</li>
                     <li>Firmware TLS uses <code>setInsecure()</code>, device auth uses a legacy Database Secret, ESP-NOW is not encrypted, and settings do not persist after a reboot.</li>
-                    <li>The CCTV path runs on a computer and is not connected to Firebase or the dashboard.</li>
+                    <li>The CCTV path runs on a barn PC, sending 60-second aggregates to Firebase <code>herd/days</code> and a live annotated stream to the dashboard. ByteTrack tracking IDs are not validated as persistent per-cow identity, and <code>cow_lying</code> does not mean sleeping.</li>
                   </ul>
                   <h4>Stack</h4>
                   <p class="stack">ESP32 (Arduino-ESP32 2.0.17), DS18B20, DHT22, SSR, ESP-NOW, Firebase Realtime Database and Auth, plain HTML/CSS/JS, YOLO26n, Ultralytics, PyTorch, OpenCV, Roboflow.</p>
