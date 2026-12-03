@@ -702,8 +702,7 @@ code {
   margin-top: 24px;
 }
 
-.hw-video video,
-.figure-video video {
+.hw-video video {
   width: 100%;
   height: auto;
   border: 1px solid var(--border);
