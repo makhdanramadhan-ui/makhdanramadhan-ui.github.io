@@ -184,6 +184,14 @@
     }
   }
 
+  document.addEventListener("click", (event) => {
+    const trigger = event.target.closest("a[data-fullscreen]");
+    const frame = trigger?.closest("figure")?.querySelector("iframe");
+    if (!frame?.requestFullscreen) return;
+    event.preventDefault();
+    frame.requestFullscreen().catch(() => window.open(trigger.href, "_blank", "noopener"));
+  });
+
   if (location.hash) {
     const target = document.getElementById(location.hash.slice(1));
     if (target instanceof HTMLDetailsElement) target.open = true;
