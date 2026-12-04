@@ -497,6 +497,7 @@
 .network-node {
   position: absolute;
   display: grid;
+  justify-content: center;
   justify-items: center;
   gap: 8px;
   width: 0;
