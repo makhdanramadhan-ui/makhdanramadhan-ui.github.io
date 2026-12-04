@@ -374,6 +374,22 @@ code {
   transform: scale(1.02);
 }
 
+.figure-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-frame);
+  object-fit: contain;
+}
+
+.figure-video:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+
 .chart {
   width: 100%;
   height: auto;
