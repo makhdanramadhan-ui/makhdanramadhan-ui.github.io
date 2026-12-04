@@ -782,6 +782,60 @@
             </details>
           </article>
 
+          <article class="study" id="netlab-as-code" data-areas="networks software" data-reveal data-spotlight>
+            <div class="study-text">
+              <h3>netlab-as-code</h3>
+              <p class="subtitle">Reproducible OSPF network lab, CI verification, and chaos dashboard</p>
+              <p class="meta"><b>Personal project</b> · Containerlab · FRRouting · Ansible · pytest · FastAPI · React</p>
+              <p class="lede">Defines a four-router FRRouting OSPF lab and two hosts in Containerlab from YAML inventory and Jinja2 templates, applies configuration idempotently with Ansible, verifies forwarding and failover with <code>pytest</code> in GitHub Actions, and exposes a localhost FastAPI and React/Cytoscape dashboard.</p>
+            </div>
+            <div class="study-visual">
+              <figure class="figure">
+                <a class="figure-trigger" href="assets/projects/netlab-as-code/demo.gif" data-title="netlab-as-code — Dashboard demo">
+                  <img src="assets/projects/netlab-as-code/demo.gif" width="960" height="600" loading="lazy" alt="netlab-as-code dashboard demo showing live topology, routing tables, test runs, and failover measurement">
+                </a>
+                <figcaption>Recorded dashboard session: live Cytoscape topology, routing inspection, test execution, and OSPF failover measurement.</figcaption>
+              </figure>
+              <figure class="figure">
+                <a class="figure-trigger" href="assets/projects/netlab-as-code/dashboard.webp" data-title="netlab-as-code — Topology view">
+                  <img src="assets/projects/netlab-as-code/dashboard.webp" width="1440" height="900" loading="lazy" alt="Topology view of the four FRR routers r1 through r4 and hosts h1 and h2 with link and neighbor status">
+                </a>
+                <figcaption>Topology page showing the four-router square (r1–r4), edge hosts (h1, h2), and live link states.</figcaption>
+              </figure>
+            </div>
+            <details class="more study-more">
+              <summary><span class="toggle" aria-hidden="true"></span>Read the case study</summary>
+              <div class="detail detail-grid">
+                <div>
+                  <h4>Problem</h4>
+                  <p>Manual router CLI edits drift from documented intent and are hard to reproduce across environments. I wanted a single command sequence that builds a multi-router OSPF lab, renders and applies configuration from structured data, and proves forwarding and failover automatically on every push.</p>
+                  <h4>Architecture</h4>
+                  <p><code>topology/topology.clab.yml</code> runs four FRR 10.7.1 containers (<code>r1</code>–<code>r4</code>) in a square with two <code>network-multitool</code> hosts (<code>h1</code>, <code>h2</code>). Per-router interfaces, <code>/31</code> links, loopbacks, and OSPF area 0 costs (10 via <code>r2</code>, 100 via <code>r3</code>) live in <code>inventory/host_vars/*.yml</code>. Ansible renders <code>templates/frr.conf.j2</code>, compares SHA-256 checksums inside each container, and reloads FRR only on change. On every push to <code>main</code>, GitHub Actions installs Containerlab, lints, deploys, asserts zero changes on a second Ansible run, runs <code>pytest</code>, and tears down the lab.</p>
+                  <h4>Dashboard &amp; chaos testing</h4>
+                  <p>A FastAPI backend (<code>netlab.dashboard</code>) bound to <code>127.0.0.1:8080</code> and a React/TypeScript UI with Cytoscape expose five pages: Topology, Routing, Tests, Control, and Chaos. Live state updates over <code>WS /ws/state</code>, job logs stream over <code>WS /ws/jobs/{id}</code>, and run history persists in SQLite. The Chaos page takes down a primary-path link, polls routing and <code>h1</code>-to-<code>h2</code> reachability to measure OSPF convergence, compares old and new paths, and restores the link.</p>
+                </div>
+                <div>
+                  <h4>Verified checks &amp; convergence</h4>
+                  <ul>
+                    <li><code>test_ospf_adjacencies_full</code>: verifies every expected neighbor pair from YAML reaches <code>Full</code>.</li>
+                    <li><code>test_routing_table_reachability</code>: checks selected routes to all loopbacks and edge LANs.</li>
+                    <li><code>test_h1_pings_h2</code>, <code>test_primary_path_via_r2</code>, and <code>test_failover_via_r3</code>: confirm end-to-end ping, primary path via <code>r2</code>, and reconvergence via <code>r3</code> when <code>r1:eth1</code> goes down.</li>
+                    <li>CI convergence measurement on <code>r1-eth1--r2-eth1</code>: 129.49 ms on a freshly converged lab and 5422.41 ms immediately after the failover test suite.</li>
+                  </ul>
+                  <h4>Known limitations</h4>
+                  <ul>
+                    <li>Requires Linux (or WSL2) with Docker Engine and Containerlab to run the live topology.</li>
+                    <li>The dashboard binds strictly to <code>127.0.0.1</code> because it executes Docker, Containerlab, and <code>ip link</code> commands on the host.</li>
+                  </ul>
+                  <h4>Stack</h4>
+                  <p class="stack">Containerlab, FRRouting 10.7.1, Ansible, Jinja2, Python, pytest, FastAPI, WebSockets, SQLite, React, TypeScript, Cytoscape, GitHub Actions.</p>
+                  <h4>Links</h4>
+                  <p class="links"><a href="https://github.com/makhdanramadhan-ui/netlab-as-code" target="_blank" rel="noopener">Repository</a></p>
+                </div>
+              </div>
+            </details>
+          </article>
+
           <article class="study" id="wishnote" data-areas="software" data-reveal data-spotlight>
             <div class="study-text">
               <h3>WishNotes</h3>
@@ -1375,6 +1429,7 @@
               <li><a href="#rakitkarier">RakitKarier</a></li>
               <li><a href="#doorlink">DoorLink</a></li>
               <li><a href="#netwatch-rs">netwatch-rs</a></li>
+              <li><a href="#netlab-as-code">netlab-as-code</a></li>
             </ul>
           </div>
           <div>

@@ -129,7 +129,7 @@
           <div class="window">
             <div class="window-bar">
               <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="window-title">Selected work <span>· 11 projects</span></span>
+              <span class="window-title">Selected work <span>· 12 projects</span></span>
               <a class="window-link" href="projects.html">All case studies
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
               </a>
@@ -189,6 +189,11 @@
                 <button class="project-tab" role="tab" id="tab-netwatch" aria-controls="panel-netwatch" aria-selected="false" tabindex="-1" style="--tone:var(--sky)">
                   <span class="project-avatar shape-blob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="M7.5 12.5h2.5l1-2 2 4 1-2h2.5"/></svg></span>
                   <span class="project-tab-text"><span class="project-tab-name">netwatch-rs <em>Rust</em></span><span class="project-tab-line">Packet monitor and mini-IDS</span></span>
+                  <span class="project-tab-progress" aria-hidden="true"></span>
+                </button>
+                <button class="project-tab" role="tab" id="tab-netlab" aria-controls="panel-netlab" aria-selected="false" tabindex="-1" style="--tone:var(--mint)">
+                  <span class="project-avatar shape-diamond" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6h7M8.5 18h7M6 8.5v7M18 8.5v7"/></svg></span>
+                  <span class="project-tab-text"><span class="project-tab-name">netlab-as-code <em>FRR · Ansible</em></span><span class="project-tab-line">Containerlab OSPF lab and CI</span></span>
                   <span class="project-tab-progress" aria-hidden="true"></span>
                 </button>
               </div>
@@ -291,6 +296,15 @@
                     <h3>netwatch-rs</h3>
                     <p>Live packet monitor and mini-IDS in the terminal. Parses Layer 2–4 and DNS, tracks bandwidth and top talkers, and alerts on port scans, SYN spikes and DNS bursts.</p>
                     <p class="panel-links"><a href="projects.html#netwatch-rs">Case study</a><a href="https://github.com/makhdanramadhan-ui/netwatch-rs" target="_blank" rel="noopener">Repository</a></p>
+                  </div>
+                </article>
+                <article class="project-panel" role="tabpanel" id="panel-netlab" aria-labelledby="tab-netlab" hidden>
+                  <figure class="panel-media"><img src="assets/projects/netlab-as-code/dashboard.webp" width="1440" height="900" loading="lazy" alt="netlab-as-code web dashboard showing the four-router OSPF topology, link states, and router details"></figure>
+                  <div class="panel-copy">
+                    <p class="panel-meta"><b>Solo personal project</b> · Containerlab · FRRouting · Ansible · Python</p>
+                    <h3>netlab-as-code</h3>
+                    <p>Four-router FRR OSPF lab in Containerlab configured from YAML and Jinja2 via Ansible, verified by pytest failover checks in GitHub Actions, and controlled from a FastAPI and React dashboard.</p>
+                    <p class="panel-links"><a href="projects.html#netlab-as-code">Case study</a><a href="https://github.com/makhdanramadhan-ui/netlab-as-code" target="_blank" rel="noopener">Repository</a></p>
                   </div>
                 </article>
               </div>
@@ -570,6 +584,7 @@
               <li><a href="projects.html#rakitkarier">RakitKarier</a></li>
               <li><a href="projects.html#doorlink">DoorLink</a></li>
               <li><a href="projects.html#netwatch-rs">netwatch-rs</a></li>
+              <li><a href="projects.html#netlab-as-code">netlab-as-code</a></li>
             </ul>
           </div>
           <div>
