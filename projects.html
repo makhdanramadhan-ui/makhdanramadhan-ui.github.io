@@ -1132,285 +1132,9 @@
         <div class="wrap">
           <div class="section-heading" data-reveal>
             <h2 id="t-ind">PLC automations</h2>
-            <p>Omron CP1H ladder logic in CX-Programmer linked through CX-Server OPC to 3D scenes in Factory I/O, covering both solo builds and Semester 4 group coursework.</p>
+            <p>Omron CP1H ladder logic in CX-Programmer linked through CX-Server OPC to 3D scenes in Factory I/O. Starts with two Semester 4 group coursework builds, followed by solo sorting conveyors built out of an interest in logic control.</p>
           </div>
           <div class="clips">
-            <article class="clip" id="plc-height-sorting" data-areas="industrial" data-reveal data-spotlight>
-              <div class="clip-text">
-                <h3>Height Sorting Conveyor</h3>
-                <p class="meta"><b>Solo personal project</b> · Industrial Automation · PLC</p>
-                <p>I built this on my own because I enjoy turning a physical process into clear, step-by-step control logic. It sorts medium and tall boxes on a simulated line using Omron CP1H ladder logic in CX-Programmer, linked to Factory I/O over CX-Server OPC (<code>OMRON.OpenDataServer</code>). A seal-in circuit (<code>I:0.00</code> START, normally closed <code>I:0.01</code> STOP, <code>Q:100.00</code> STARTMACHINE) runs the conveyors while timers <code>TIM0000</code> to <code>TIM0003</code> pace the emitter, Roller Stop 1, and pivot arm. A light-array height sensor checks each held box so the pivot arm diverts medium boxes to the side lane while tall boxes continue straight.</p>
-                <ul class="tech-chips" aria-label="Technologies used">
-                  <li>Omron CP1H</li>
-                  <li>CX-Programmer</li>
-                  <li>CX-Server OPC</li>
-                  <li>Factory IO</li>
-                  <li>Ladder Logic</li>
-                </ul>
-              </div>
-              <div class="clip-shots">
-                <figure class="figure wide" id="plc-height-sorting-demo">
-                  <video class="figure-video" controls preload="metadata" playsinline poster="assets/projects/plc/height-sorting-poster.jpg">
-                    <source src="assets/projects/plc/height-sorting-demo.mp4" type="video/mp4">
-                  </video>
-                  <figcaption>
-                    Demo walkthrough (2:25): CX-Programmer live ladder monitor alongside the Factory I/O height sorting run.
-                    <span class="video-credit">Music: "Study And Relax" Kevin MacLeod (<a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900030" target="_blank" rel="noopener">incompetech.com</a>), Licensed under Creative Commons: By Attribution 4.0 License (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">creativecommons.org/licenses/by/4.0/</a>).</span>
-                  </figcaption>
-                </figure>
-                <figure class="figure">
-                  <a class="figure-trigger" href="assets/projects/plc/height-scene-overview.webp" data-title="Height Sorting Conveyor — Factory I/O scene">
-                    <img src="assets/projects/plc/height-scene-overview.webp" width="1400" height="670" loading="lazy" alt="Factory I/O overview of the Height Sorting Conveyor: emitter, vertical light-array height sensor, Roller Stop 1, pivot arm sorter, straight conveyor lane, and side conveyor chute">
-                  </a>
-                  <figcaption>Factory I/O scene: emitter, height sensor, Roller Stop 1, and pivot arm branch.</figcaption>
-                </figure>
-                <figure class="figure">
-                  <a class="figure-trigger" href="assets/projects/plc/height-opc-points.webp" data-title="Height Sorting Conveyor — CX-Server OPC points">
-                    <img src="assets/projects/plc/height-opc-points.webp" width="844" height="512" loading="lazy" alt="CX-Server OPC Project Editor listing 15 points in group HeightSortingConveyor on New PLC 1, including CONV1 to CONV3 at 100.2, EMITTER at 10.0, KETINGGIAN1DAN2 at 0.2, KETINGGIAN3 at 0.9, ROLLERSTOP at 0.6, START at 0.0, STOP at 0.1, and STARTPIVOT at 0.4">
-                  </a>
-                  <figcaption>CX-Server OPC: 15 points in HeightSortingConveyor and their PLC addresses.</figcaption>
-                </figure>
-                <figure class="figure">
-                  <a class="figure-trigger" href="assets/projects/plc/height-driver-mapping.webp" data-title="Height Sorting Conveyor — Factory I/O OPC driver">
-                    <img src="assets/projects/plc/height-driver-mapping.webp" width="710" height="535" loading="lazy" alt="Factory I/O OPC Client driver mapping on OMRON.OpenDataServer.1 binding light array beams 6 to 8, height sensor, START and STOP inputs to Belt Conveyors, Emitter 1, Roller Stop 1, Alarm Siren 1, Warning Light 1, and Pivot Arm Sorter 1">
-                  </a>
-                  <figcaption>Factory I/O OPC driver: light-array beams and buttons mapped to conveyors, stop, and pivot arm.</figcaption>
-                </figure>
-                <figure class="figure is-ladder">
-                  <a class="figure-trigger" href="assets/projects/plc/height-ladder-full.webp" data-title="Height Sorting Conveyor — Complete ladder program (12 rungs)" data-scrollable="true">
-                    <img src="assets/projects/plc/height-ladder-thumb.webp" width="960" height="720" loading="lazy" alt="Complete 12-rung CX-Programmer ladder diagram for Height Sorting Conveyor showing START/STOP seal-in on Q:100.00, conveyors on Q:100.02, emitter cycle timers TIM0000 (#200) and TIM0001 (#20), pivot sorter timer TIM0002 (#100), tall-box block KETINGGIAN3 (I:0.09), and roller stop timer TIM0003 (#100)">
-                  </a>
-                  <figcaption>Complete ladder program (12 rungs): click to open scrollable full-width viewer.</figcaption>
-                </figure>
-              </div>
-              <details class="more study-more">
-                <summary><span class="toggle" aria-hidden="true"></span>Read the ladder logic &amp; I/O map</summary>
-                <div class="detail detail-grid">
-                  <div>
-                    <table class="data io-map">
-                      <caption>I/O addresses, timers, and tags used in the ladder</caption>
-                      <thead><tr><th scope="col">Address</th><th scope="col">Tag</th><th scope="col">Role</th></tr></thead>
-                      <tbody>
-                        <tr><th scope="row">I:0.00</th><td>START</td><td>Start button</td></tr>
-                        <tr><th scope="row">I:0.01</th><td>STOP</td><td>Stop button, normally closed</td></tr>
-                        <tr><th scope="row">I:0.02</th><td>KETINGGIAN 1 DAN 2</td><td>Light array beams 7–8 (medium box)</td></tr>
-                        <tr><th scope="row">I:0.09</th><td>KETINGGIAN3</td><td>Light array beam 6 (tall box)</td></tr>
-                        <tr><th scope="row">Q:100.00</th><td>STARTMACHINE</td><td>System run seal-in bit</td></tr>
-                        <tr><th scope="row">Q:100.02</th><td>MULAI MESIN</td><td>CONV1–CONV3, alarm siren, warning light</td></tr>
-                        <tr><th scope="row">10.00</th><td>EMITTER</td><td>Box emitter pulse</td></tr>
-                        <tr><th scope="row">I:0.04</th><td>STARTPIVOT</td><td>Pivot arm sorter belt and turn</td></tr>
-                        <tr><th scope="row">I:0.06</th><td>ROLLERSTOP</td><td>Roller Stop 1 actuator</td></tr>
-                        <tr><th scope="row">TIM0000</th><td>#200 (20 s)</td><td>Wait between emitted boxes</td></tr>
-                        <tr><th scope="row">TIM0001</th><td>#20 (2 s)</td><td>Emitter pulse reset (<code>EMITERDELAY</code>, <code>I:0.03</code>)</td></tr>
-                        <tr><th scope="row">TIM0002</th><td>#100 (10 s)</td><td>Pivot arm divert duration (<code>STOPPIVOT</code>, <code>I:0.05</code>)</td></tr>
-                        <tr><th scope="row">TIM0003</th><td>#100 (10 s)</td><td>Roller Stop 1 hold time (<code>STOPROLLERSTOP</code>, <code>I:0.07</code>)</td></tr>
-                      </tbody>
-                    </table>
-                  </div>
-                  <div>
-                    <h4>How it runs</h4>
-                    <ul>
-                      <li>Pressing <code>START</code> (<code>I:0.00</code>) latches <code>STARTMACHINE</code> (<code>Q:100.00</code>) through normally closed <code>STOP</code> (<code>I:0.01</code>), starting all three conveyors and the warning outputs on <code>Q:100.02</code>.</li>
-                      <li><code>START</code> fires <code>EMITTER</code> (<code>10.00</code>) immediately; after that, <code>TIM0000</code> (20 s) spawns a new box and <code>TIM0001</code> (2 s) sets <code>EMITERDELAY</code> (<code>I:0.03</code>) to reset the cycle.</li>
-                      <li>Each emitter pulse latches <code>ROLLERSTOP</code> (<code>I:0.06</code>) for 10 s via <code>TIM0003</code> so the box settles under the light-array height sensor before release.</li>
-                      <li>A medium box triggers <code>KETINGGIAN 1 DAN 2</code> (<code>I:0.02</code>), latching <code>STARTPIVOT</code> (<code>I:0.04</code>) for 10 s via <code>TIM0002</code> to divert it into the side lane. A tall box also hits <code>KETINGGIAN3</code> (<code>I:0.09</code>), setting <code>STOPPIVOT2</code> (<code>I:0.11</code>) to block the pivot arm so it stays on the straight lane.</li>
-                    </ul>
-                    <figure class="figure">
-                      <a class="figure-trigger" href="assets/projects/plc/height-scene-sorter.webp" data-title="Height Sorting Conveyor — Pivot arm sorter close-up">
-                        <img src="assets/projects/plc/height-scene-sorter.webp" width="1400" height="670" loading="lazy" alt="Close-up of the Factory I/O pivot arm sorter junction between Belt Conveyor (4m) 2, Roller Stop 1, and the side exit conveyor chute">
-                      </a>
-                      <figcaption>Close-up of the pivot arm sorter junction and side lane chute.</figcaption>
-                    </figure>
-                  </div>
-                </div>
-              </details>
-            </article>
-
-            <article class="clip" id="plc-color-sorting" data-areas="industrial" data-reveal data-spotlight>
-              <div class="clip-text">
-                <h3>Color Sorting Conveyor</h3>
-                <p class="meta"><b>Solo personal project</b> · Industrial Automation · PLC</p>
-                <p>I took this on independently out of a pull toward logical systems and sequencing sensors and actuators cleanly. It sorts blue and green parts across three output lanes using Omron CP1H ladder logic in CX-Programmer, linked to Factory I/O through CX-Server OPC (<code>OMRON.OpenDataServer</code>). The start/stop seal-in (<code>I:0.00</code> ON, normally closed <code>I:0.01</code> OFF, <code>Q:100.00</code> STARTMACHINE) drives all five conveyors (<code>CONV1</code>–<code>CONV5</code>) and the wheel sorter forward belt from <code>Q:100.01</code>, while timers pace the emitter and Roller Stop 0. Two vision sensors (<code>VISIONBIRU</code> at <code>I:0.06</code> and <code>VISIONHIJAU</code> at <code>I:0.07</code>) latch the pop-up wheel sorter right (<code>20.01</code>) or left (<code>21.00</code>) on timed divert cycles.</p>
-                <ul class="tech-chips" aria-label="Technologies used">
-                  <li>Omron CP1H</li>
-                  <li>CX-Programmer</li>
-                  <li>CX-Server OPC</li>
-                  <li>Factory IO</li>
-                  <li>Ladder Logic</li>
-                </ul>
-              </div>
-              <div class="clip-shots">
-                <figure class="figure wide" id="plc-color-sorting-demo">
-                  <video class="figure-video is-32-17" width="1280" height="680" controls preload="metadata" playsinline poster="assets/projects/plc/color-sorting-poster.jpg">
-                    <source src="assets/projects/plc/color-sorting-demo.mp4" type="video/mp4">
-                  </video>
-                  <figcaption>
-                    Demo walkthrough (2:40): CX-Programmer live ladder monitor alongside the Factory I/O color sorting run.
-                    <span class="video-credit">Music: "Vibing Over Venus" Kevin MacLeod (<a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN2300005" target="_blank" rel="noopener">incompetech.com</a>), Licensed under Creative Commons: By Attribution 4.0 License (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">creativecommons.org/licenses/by/4.0/</a>).</span>
-                  </figcaption>
-                </figure>
-                <figure class="figure">
-                  <a class="figure-trigger" href="assets/projects/plc/color-scene-overview.webp" data-title="Color Sorting Conveyor — Factory I/O scene">
-                    <img src="assets/projects/plc/color-scene-overview.webp" width="1400" height="670" loading="lazy" alt="Factory I/O overview of the Color Sorting Conveyor: emitter on the entry conveyor, Roller Stop 0, fenced Pop Up Wheel Sorter junction, and three output conveyors (Left, Front, and Right) each ending at a remover">
-                  </a>
-                  <figcaption>Factory I/O scene: entry conveyor, Roller Stop 0, Pop Up Wheel Sorter, and three output lanes.</figcaption>
-                </figure>
-                <figure class="figure">
-                  <a class="figure-trigger" href="assets/projects/plc/color-opc-points.webp" data-title="Color Sorting Conveyor — CX-Server OPC points">
-                    <img src="assets/projects/plc/color-opc-points.webp" width="844" height="512" loading="lazy" alt="CX-Server OPC Project Editor listing 14 points in group ColorSortingConveyor on New PLC 1: CONV1 to CONV5 and WHEEL+ at 100.1, EMITTER at 10.0, ON at 0.0, OFF at 0.1, ROLLERSTOP at 0.3, VISIONBIRU at 0.6, VISIONHIJAU at 0.7, WHEELLEFT at 21.0, and WHEELRIGHT at 20.1">
-                  </a>
-                  <figcaption>CX-Server OPC: 14 points in ColorSortingConveyor and their PLC addresses.</figcaption>
-                </figure>
-                <figure class="figure">
-                  <a class="figure-trigger" href="assets/projects/plc/color-driver-mapping.webp" data-title="Color Sorting Conveyor — Factory I/O OPC driver">
-                    <img src="assets/projects/plc/color-driver-mapping.webp" width="752" height="496" loading="lazy" alt="Factory I/O OPC Client DA/UA driver connected to OMRON.OpenDataServer.1 with green checkmark, mapping Start, STOP, VISION BIRU, and VISION HIJAU sensors to Entry, Front, Left, and Right conveyors, Emitter 1, Roller Stop 0, and Pop Up Wheel Sorter 1 actuators">
-                  </a>
-                  <figcaption>Factory I/O OPC driver connected to OMRON.OpenDataServer.1 with all 14 tags bound.</figcaption>
-                </figure>
-                <figure class="figure is-ladder">
-                  <a class="figure-trigger" href="assets/projects/plc/color-ladder-full.webp" data-title="Color Sorting Conveyor — Complete ladder program (14 rungs)" data-scrollable="true">
-                    <img src="assets/projects/plc/color-ladder-thumb.webp" width="960" height="720" loading="lazy" alt="Complete 14-rung CX-Programmer ladder diagram for Color Sorting Conveyor showing ON/OFF seal-in on Q:100.00, conveyors on Q:100.01, emitter timers TIM0000 (#200) and TIM0008 (#30), roller stop timer TIM0002 (#70), blue vision right-divert latch 20.01 with TIM0003 (#150), and green vision left-divert latch 21.00 with TIM0004 (#150)">
-                  </a>
-                  <figcaption>Complete ladder program (14 rungs): click to open scrollable full-width viewer.</figcaption>
-                </figure>
-              </div>
-              <details class="more study-more">
-                <summary><span class="toggle" aria-hidden="true"></span>Read the ladder logic &amp; I/O map</summary>
-                <div class="detail detail-grid">
-                  <div>
-                    <table class="data io-map">
-                      <caption>I/O addresses, timers, and tags used in the ladder</caption>
-                      <thead><tr><th scope="col">Address</th><th scope="col">Tag</th><th scope="col">Role</th></tr></thead>
-                      <tbody>
-                        <tr><th scope="row">I:0.00</th><td>ON</td><td>Start button</td></tr>
-                        <tr><th scope="row">I:0.01</th><td>OFF</td><td>Stop button, normally closed</td></tr>
-                        <tr><th scope="row">I:0.06</th><td>VISIONBIRU</td><td>Blue color vision sensor</td></tr>
-                        <tr><th scope="row">I:0.07</th><td>VISIONHIJAU</td><td>Green color vision sensor</td></tr>
-                        <tr><th scope="row">Q:100.00</th><td>STARTMACHINE</td><td>System run seal-in bit</td></tr>
-                        <tr><th scope="row">Q:100.01</th><td>MULAIMESIN</td><td>CONV1–CONV5 and Pop Up Wheel Sorter (+)</td></tr>
-                        <tr><th scope="row">10.00</th><td>EMITTER</td><td>Part emitter pulse</td></tr>
-                        <tr><th scope="row">I:0.03</th><td>ROLLERSTOP</td><td>Roller Stop 0 actuator</td></tr>
-                        <tr><th scope="row">20.01</th><td>WHEELSORTERRIGHT</td><td>Pop Up Wheel Sorter turn right (blue)</td></tr>
-                        <tr><th scope="row">21.00</th><td>WHEELSORTERLEFT</td><td>Pop Up Wheel Sorter turn left (green)</td></tr>
-                        <tr><th scope="row">TIM0000 / TIM0008</th><td>#200 / #30</td><td>20 s emitter wait and 3 s pulse reset (<code>I:0.05</code>)</td></tr>
-                        <tr><th scope="row">TIM0002</th><td>#70 (7 s)</td><td>Roller Stop 0 hold time (<code>I:0.04</code>)</td></tr>
-                        <tr><th scope="row">TIM0003 / TIM0004</th><td>#150 / #150</td><td>15 s right (<code>20.02</code>) and left (<code>21.01</code>) sorter timers</td></tr>
-                      </tbody>
-                    </table>
-                  </div>
-                  <div>
-                    <h4>How it runs</h4>
-                    <ul>
-                      <li>Pressing <code>ON</code> (<code>I:0.00</code>) seals in <code>STARTMACHINE</code> (<code>Q:100.00</code>) through normally closed <code>OFF</code> (<code>I:0.01</code>), energizing <code>MULAIMESIN</code> (<code>Q:100.01</code>) to run all five conveyors (<code>CONV1</code>–<code>CONV5</code>) and the wheel sorter forward drive (<code>WHEEL+</code>).</li>
-                      <li><code>ON</code> fires <code>EMITTER</code> (<code>10.00</code>) immediately; <code>TIM0000</code> (20 s) and <code>TIM0008</code> (3 s, setting <code>EMITERDELAY</code> at <code>I:0.05</code>) repeat the spawn cycle.</li>
-                      <li>Each emitter pulse latches <code>ROLLERSTOP</code> (<code>I:0.03</code>) for 7 s via <code>TIM0002</code> before <code>STOPROLLERSTOP</code> (<code>I:0.04</code>) releases the part toward the sorting junction.</li>
-                      <li><code>VISIONBIRU</code> (<code>I:0.06</code>) latches <code>WHEELSORTERRIGHT</code> (<code>20.01</code>) for 15 s via <code>TIM0003</code> to route blue parts right; <code>VISIONHIJAU</code> (<code>I:0.07</code>) latches <code>WHEELSORTERLEFT</code> (<code>21.00</code>) for 15 s via <code>TIM0004</code> to route green parts left.</li>
-                    </ul>
-                  </div>
-                </div>
-              </details>
-            </article>
-
-            <article class="clip" id="plc-tank" data-areas="industrial" data-reveal data-spotlight>
-              <div class="clip-text">
-                <h3>Water-tank control</h3>
-                <p class="meta"><b>Coursework</b> · Semester 4, PLC course · group project · Industrial Automation · PLC</p>
-                <p>For Tugas 6, our group controlled a water tank in Factory I/O. KEEP instructions latch the system state, the fill pump, the drain pump and the auto-fill mode. Level sensors stop each pump, and the two pumps lock each other out. I wrote the ladder logic and built the Factory I/O 3D scene.</p>
-                <p class="stack">CX-Programmer (Omron CP1H), Omron OPC server, Factory I/O.</p>
-                <a class="yt-link" href="https://www.youtube.com/watch?v=fr9WfGdHkas" target="_blank" rel="noopener">Watch the run on YouTube<svg viewBox="0 0 40 14" aria-hidden="true"><path d="M1 7h37m-5-5 5 5-5 5"/></svg></a>
-              </div>
-              <div class="clip-shots">
-                <figure class="figure wide">
-                  <a class="figure-trigger" href="assets/projects/plc/tank-scene-3d.webp" data-title="Water-tank control — Factory I/O scene">
-                    <img src="assets/projects/plc/tank-scene-3d.webp" width="900" height="671" loading="lazy" alt="Factory I/O scene: an empty transparent tank in a steel frame with a level gauge, a fill valve on top, a discharge valve at the bottom, and a control box on a post beside it">
-                  </a>
-                  <figcaption>Factory I/O: the tank with its fill valve, discharge valve, level gauge and control box.</figcaption>
-                </figure>
-                <figure class="figure">
-                  <a class="figure-trigger" href="assets/projects/plc/tank-ladder.webp" data-title="Water-tank control — CX-Programmer">
-                    <img src="assets/projects/plc/tank-ladder.webp" width="717" height="538" loading="lazy" alt="CX-Programmer in monitor mode: project tangki_air with ladder rungs using KEEP instructions, one highlighted green">
-                  </a>
-                  <figcaption>CX-Programmer, project tangki_air in monitor mode.</figcaption>
-                </figure>
-                <figure class="figure">
-                  <a class="figure-trigger" href="assets/projects/plc/tank-scene.webp" data-title="Water-tank control — Factory I/O run">
-                    <img src="assets/projects/plc/tank-scene.webp" width="717" height="538" loading="lazy" alt="Factory I/O scene: a tank filled with blue water beside a grey control panel with green and red push buttons and amber lamps">
-                  </a>
-                  <figcaption>The tank during a run, next to its control panel.</figcaption>
-                </figure>
-              </div>
-              <details class="more study-more">
-                <summary><span class="toggle" aria-hidden="true"></span>Read the ladder logic</summary>
-                <div class="detail detail-grid">
-                  <div>
-                    <table class="data io-map">
-                      <caption>I/O addresses, with the tag names used in the ladder</caption>
-                      <thead><tr><th scope="col">Address</th><th scope="col">Tag</th><th scope="col">Role</th></tr></thead>
-                      <tbody>
-                        <tr><th scope="row">I:0.00</th><td>start</td><td>Start button</td></tr>
-                        <tr><th scope="row">I:0.01</th><td>stop</td><td>Stop button, normally closed</td></tr>
-                        <tr><th scope="row">I:0.02</th><td>sensor bawah</td><td>Low-level sensor</td></tr>
-                        <tr><th scope="row">I:0.03</th><td>sensor atas</td><td>High-level sensor</td></tr>
-                        <tr><th scope="row">I:0.04</th><td>kuras</td><td>Drain button</td></tr>
-                        <tr><th scope="row">I:0.05</th><td>start_autofill</td><td>Auto-fill on</td></tr>
-                        <tr><th scope="row">I:0.06</th><td>stop_autofill</td><td>Auto-fill off, normally closed</td></tr>
-                        <tr><th scope="row">200.00</th><td>master</td><td>System on (work bit)</td></tr>
-                        <tr><th scope="row">Q:100.00</th><td>pompa isi</td><td>Fill pump</td></tr>
-                        <tr><th scope="row">Q:100.01</th><td>pompa kuras</td><td>Drain pump</td></tr>
-                        <tr><th scope="row">Q:100.02</th><td>autofill</td><td>Auto-fill mode</td></tr>
-                        <tr><th scope="row">Q:100.05–07</th><td>indikator_*</td><td>Fill, drain and auto-fill lamps</td></tr>
-                      </tbody>
-                    </table>
-                  </div>
-                  <div>
-                    <h4>How it runs</h4>
-                    <ul>
-                      <li>Start sets the <code>master</code> bit and Stop resets it. Every pump rung needs it, so Stop halts both pumps.</li>
-                      <li>The fill pump starts when auto-fill is on, the tank is below the high-level sensor and the drain pump is off. It stops at the high-level sensor.</li>
-                      <li>The drain pump starts on the drain button while the low-level sensor still sees water and the fill pump is off. It stops when the level drops below that sensor.</li>
-                      <li>Each pump’s rung checks that the other pump is off, so the tank never fills and drains at once. Three lamps mirror the fill pump, the drain pump and auto-fill.</li>
-                      <li>Factory I/O reaches the PLC through its OPC Client driver and Omron’s <code>OMRON.OpenDataServer</code>. Each button, level sensor, valve and lamp is bound to a <code>TANGKI</code> tag.</li>
-                    </ul>
-                    <figure class="figure">
-                      <a class="figure-trigger" href="assets/projects/plc/tank-opc.webp" data-title="Water-tank control — CX-Server OPC points">
-                        <img src="assets/projects/plc/tank-opc.webp" width="1135" height="563" loading="lazy" alt="CX-Server OPC Project Editor for Tangki Air_Kelompok 5.cdm listing 12 points in group TANGKI, such as Kuras at tangki_air/0.4, Pompa_isi at tangki_air/100.0 and indikator_kuras at tangki_air/100.6">
-                      </a>
-                      <figcaption>CX-Server OPC: the 12 TANGKI points and their PLC addresses.</figcaption>
-                    </figure>
-                  </div>
-                </div>
-                <div class="detail hardware">
-                  <h4>Ladder program</h4>
-                  <div class="hw-grid hw-ladder">
-                    <figure class="figure">
-                      <a class="figure-trigger" href="assets/projects/plc/tank-ladder-pumps.webp" data-title="Water-tank control — master, fill and drain rungs">
-                        <img src="assets/projects/plc/tank-ladder-pumps.webp" width="632" height="373" loading="lazy" alt="Ladder rungs 0 to 2: a KEEP for the master bit set by start and reset by stop, a KEEP for the fill pump, and a KEEP for the drain pump with level-sensor and interlock contacts">
-                      </a>
-                      <figcaption>Rungs 0–2: master bit, fill pump and drain pump.</figcaption>
-                    </figure>
-                    <figure class="figure">
-                      <a class="figure-trigger" href="assets/projects/plc/tank-ladder-autofill.webp" data-title="Water-tank control — auto-fill and lamp rungs">
-                        <img src="assets/projects/plc/tank-ladder-autofill.webp" width="691" height="242" loading="lazy" alt="Ladder rungs 3 to 6: a KEEP for auto-fill set by start_autofill and reset by stop_autofill, then three rungs driving the fill, drain and auto-fill indicator lamps">
-                      </a>
-                      <figcaption>Rungs 3–6: auto-fill mode and the three indicator lamps.</figcaption>
-                    </figure>
-                  </div>
-                </div>
-                <div class="detail hardware">
-                  <h4>OPC link: CX-Server OPC and Factory I/O</h4>
-                  <p>The CX-Server OPC project <code>Tangki Air_Kelompok 5</code> exposes the 12 ladder addresses as points in the <code>TANGKI</code> group on the device <code>tangki_air</code>. Factory I/O’s OPC Client driver binds the buttons and level sensors to the input points, and the output points to the fill valve, the discharge valve and the panel lamps.</p>
-                  <div class="hw-grid hw-opc">
-                    <figure class="figure wide">
-                      <a class="figure-trigger" href="assets/projects/plc/tank-driver.webp" data-title="Water-tank control — Factory I/O OPC driver">
-                        <img src="assets/projects/plc/tank-driver.webp" width="1532" height="398" loading="lazy" alt="Factory I/O driver set to OPC Client DA/UA on OMRON.OpenDataServer.1: the Kuras, Sensor_atas, Sensor_bawah, Start, Stop and autofill sensors bound to TANGKI tags, and Pompa_isi, Pompa_kuras and the three indicator tags bound to the fill valve, discharge valve, Start Autofill, Startind and Kurasind">
-                      </a>
-                      <figcaption>Factory I/O driver: sensors on the left and actuators on the right, bound to the TANGKI tags.</figcaption>
-                    </figure>
-                  </div>
-                </div>
-              </details>
-            </article>
-
             <article class="clip" id="plc-conveyor" data-areas="industrial" data-reveal data-spotlight>
               <div class="clip-text">
                 <h3>Conveyor control</h3>
@@ -1522,6 +1246,282 @@
                       </a>
                       <figcaption>Factory I/O tag list for the bases and lids lines.</figcaption>
                     </figure>
+                  </div>
+                </div>
+              </details>
+            </article>
+
+            <article class="clip" id="plc-tank" data-areas="industrial" data-reveal data-spotlight>
+              <div class="clip-text">
+                <h3>Water-tank control</h3>
+                <p class="meta"><b>Coursework</b> · Semester 4, PLC course · group project · Industrial Automation · PLC</p>
+                <p>For Tugas 6, our group controlled a water tank in Factory I/O. KEEP instructions latch the system state, the fill pump, the drain pump and the auto-fill mode. Level sensors stop each pump, and the two pumps lock each other out. I wrote the ladder logic and built the Factory I/O 3D scene.</p>
+                <p class="stack">CX-Programmer (Omron CP1H), Omron OPC server, Factory I/O.</p>
+                <a class="yt-link" href="https://www.youtube.com/watch?v=fr9WfGdHkas" target="_blank" rel="noopener">Watch the run on YouTube<svg viewBox="0 0 40 14" aria-hidden="true"><path d="M1 7h37m-5-5 5 5-5 5"/></svg></a>
+              </div>
+              <div class="clip-shots">
+                <figure class="figure wide">
+                  <a class="figure-trigger" href="assets/projects/plc/tank-scene-3d.webp" data-title="Water-tank control — Factory I/O scene">
+                    <img src="assets/projects/plc/tank-scene-3d.webp" width="900" height="671" loading="lazy" alt="Factory I/O scene: an empty transparent tank in a steel frame with a level gauge, a fill valve on top, a discharge valve at the bottom, and a control box on a post beside it">
+                  </a>
+                  <figcaption>Factory I/O: the tank with its fill valve, discharge valve, level gauge and control box.</figcaption>
+                </figure>
+                <figure class="figure">
+                  <a class="figure-trigger" href="assets/projects/plc/tank-ladder.webp" data-title="Water-tank control — CX-Programmer">
+                    <img src="assets/projects/plc/tank-ladder.webp" width="717" height="538" loading="lazy" alt="CX-Programmer in monitor mode: project tangki_air with ladder rungs using KEEP instructions, one highlighted green">
+                  </a>
+                  <figcaption>CX-Programmer, project tangki_air in monitor mode.</figcaption>
+                </figure>
+                <figure class="figure">
+                  <a class="figure-trigger" href="assets/projects/plc/tank-scene.webp" data-title="Water-tank control — Factory I/O run">
+                    <img src="assets/projects/plc/tank-scene.webp" width="717" height="538" loading="lazy" alt="Factory I/O scene: a tank filled with blue water beside a grey control panel with green and red push buttons and amber lamps">
+                  </a>
+                  <figcaption>The tank during a run, next to its control panel.</figcaption>
+                </figure>
+              </div>
+              <details class="more study-more">
+                <summary><span class="toggle" aria-hidden="true"></span>Read the ladder logic</summary>
+                <div class="detail detail-grid">
+                  <div>
+                    <table class="data io-map">
+                      <caption>I/O addresses, with the tag names used in the ladder</caption>
+                      <thead><tr><th scope="col">Address</th><th scope="col">Tag</th><th scope="col">Role</th></tr></thead>
+                      <tbody>
+                        <tr><th scope="row">I:0.00</th><td>start</td><td>Start button</td></tr>
+                        <tr><th scope="row">I:0.01</th><td>stop</td><td>Stop button, normally closed</td></tr>
+                        <tr><th scope="row">I:0.02</th><td>sensor bawah</td><td>Low-level sensor</td></tr>
+                        <tr><th scope="row">I:0.03</th><td>sensor atas</td><td>High-level sensor</td></tr>
+                        <tr><th scope="row">I:0.04</th><td>kuras</td><td>Drain button</td></tr>
+                        <tr><th scope="row">I:0.05</th><td>start_autofill</td><td>Auto-fill on</td></tr>
+                        <tr><th scope="row">I:0.06</th><td>stop_autofill</td><td>Auto-fill off, normally closed</td></tr>
+                        <tr><th scope="row">200.00</th><td>master</td><td>System on (work bit)</td></tr>
+                        <tr><th scope="row">Q:100.00</th><td>pompa isi</td><td>Fill pump</td></tr>
+                        <tr><th scope="row">Q:100.01</th><td>pompa kuras</td><td>Drain pump</td></tr>
+                        <tr><th scope="row">Q:100.02</th><td>autofill</td><td>Auto-fill mode</td></tr>
+                        <tr><th scope="row">Q:100.05–07</th><td>indikator_*</td><td>Fill, drain and auto-fill lamps</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div>
+                    <h4>How it runs</h4>
+                    <ul>
+                      <li>Start sets the <code>master</code> bit and Stop resets it. Every pump rung needs it, so Stop halts both pumps.</li>
+                      <li>The fill pump starts when auto-fill is on, the tank is below the high-level sensor and the drain pump is off. It stops at the high-level sensor.</li>
+                      <li>The drain pump starts on the drain button while the low-level sensor still sees water and the fill pump is off. It stops when the level drops below that sensor.</li>
+                      <li>Each pump’s rung checks that the other pump is off, so the tank never fills and drains at once. Three lamps mirror the fill pump, the drain pump and auto-fill.</li>
+                      <li>Factory I/O reaches the PLC through its OPC Client driver and Omron’s <code>OMRON.OpenDataServer</code>. Each button, level sensor, valve and lamp is bound to a <code>TANGKI</code> tag.</li>
+                    </ul>
+                    <figure class="figure">
+                      <a class="figure-trigger" href="assets/projects/plc/tank-opc.webp" data-title="Water-tank control — CX-Server OPC points">
+                        <img src="assets/projects/plc/tank-opc.webp" width="1135" height="563" loading="lazy" alt="CX-Server OPC Project Editor for Tangki Air_Kelompok 5.cdm listing 12 points in group TANGKI, such as Kuras at tangki_air/0.4, Pompa_isi at tangki_air/100.0 and indikator_kuras at tangki_air/100.6">
+                      </a>
+                      <figcaption>CX-Server OPC: the 12 TANGKI points and their PLC addresses.</figcaption>
+                    </figure>
+                  </div>
+                </div>
+                <div class="detail hardware">
+                  <h4>Ladder program</h4>
+                  <div class="hw-grid hw-ladder">
+                    <figure class="figure">
+                      <a class="figure-trigger" href="assets/projects/plc/tank-ladder-pumps.webp" data-title="Water-tank control — master, fill and drain rungs">
+                        <img src="assets/projects/plc/tank-ladder-pumps.webp" width="632" height="373" loading="lazy" alt="Ladder rungs 0 to 2: a KEEP for the master bit set by start and reset by stop, a KEEP for the fill pump, and a KEEP for the drain pump with level-sensor and interlock contacts">
+                      </a>
+                      <figcaption>Rungs 0–2: master bit, fill pump and drain pump.</figcaption>
+                    </figure>
+                    <figure class="figure">
+                      <a class="figure-trigger" href="assets/projects/plc/tank-ladder-autofill.webp" data-title="Water-tank control — auto-fill and lamp rungs">
+                        <img src="assets/projects/plc/tank-ladder-autofill.webp" width="691" height="242" loading="lazy" alt="Ladder rungs 3 to 6: a KEEP for auto-fill set by start_autofill and reset by stop_autofill, then three rungs driving the fill, drain and auto-fill indicator lamps">
+                      </a>
+                      <figcaption>Rungs 3–6: auto-fill mode and the three indicator lamps.</figcaption>
+                    </figure>
+                  </div>
+                </div>
+                <div class="detail hardware">
+                  <h4>OPC link: CX-Server OPC and Factory I/O</h4>
+                  <p>The CX-Server OPC project <code>Tangki Air_Kelompok 5</code> exposes the 12 ladder addresses as points in the <code>TANGKI</code> group on the device <code>tangki_air</code>. Factory I/O’s OPC Client driver binds the buttons and level sensors to the input points, and the output points to the fill valve, the discharge valve and the panel lamps.</p>
+                  <div class="hw-grid hw-opc">
+                    <figure class="figure wide">
+                      <a class="figure-trigger" href="assets/projects/plc/tank-driver.webp" data-title="Water-tank control — Factory I/O OPC driver">
+                        <img src="assets/projects/plc/tank-driver.webp" width="1532" height="398" loading="lazy" alt="Factory I/O driver set to OPC Client DA/UA on OMRON.OpenDataServer.1: the Kuras, Sensor_atas, Sensor_bawah, Start, Stop and autofill sensors bound to TANGKI tags, and Pompa_isi, Pompa_kuras and the three indicator tags bound to the fill valve, discharge valve, Start Autofill, Startind and Kurasind">
+                      </a>
+                      <figcaption>Factory I/O driver: sensors on the left and actuators on the right, bound to the TANGKI tags.</figcaption>
+                    </figure>
+                  </div>
+                </div>
+              </details>
+            </article>
+
+            <article class="clip" id="plc-height-sorting" data-areas="industrial" data-reveal data-spotlight>
+              <div class="clip-text">
+                <h3>Height Sorting Conveyor</h3>
+                <p class="meta"><b>Solo personal project</b> · Industrial Automation · PLC</p>
+                <p>I built this on my own because I enjoy turning a physical process into clear, step-by-step control logic. It sorts medium and tall boxes on a simulated line using Omron CP1H ladder logic in CX-Programmer, linked to Factory I/O over CX-Server OPC (<code>OMRON.OpenDataServer</code>). A seal-in circuit (<code>I:0.00</code> START, normally closed <code>I:0.01</code> STOP, <code>Q:100.00</code> STARTMACHINE) runs the conveyors while timers <code>TIM0000</code> to <code>TIM0003</code> pace the emitter, Roller Stop 1, and pivot arm. A light-array height sensor checks each held box so the pivot arm diverts medium boxes to the side lane while tall boxes continue straight.</p>
+                <ul class="tech-chips" aria-label="Technologies used">
+                  <li>Omron CP1H</li>
+                  <li>CX-Programmer</li>
+                  <li>CX-Server OPC</li>
+                  <li>Factory IO</li>
+                  <li>Ladder Logic</li>
+                </ul>
+              </div>
+              <div class="clip-shots">
+                <figure class="figure wide" id="plc-height-sorting-demo">
+                  <video class="figure-video" controls preload="metadata" playsinline poster="assets/projects/plc/height-sorting-poster.jpg">
+                    <source src="assets/projects/plc/height-sorting-demo.mp4" type="video/mp4">
+                  </video>
+                  <figcaption>
+                    Demo walkthrough (2:25): CX-Programmer live ladder monitor alongside the Factory I/O height sorting run.
+                    <span class="video-credit">Music: "Study And Relax" Kevin MacLeod (<a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900030" target="_blank" rel="noopener">incompetech.com</a>), Licensed under Creative Commons: By Attribution 4.0 License (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">creativecommons.org/licenses/by/4.0/</a>).</span>
+                  </figcaption>
+                </figure>
+                <figure class="figure">
+                  <a class="figure-trigger" href="assets/projects/plc/height-scene-overview.webp" data-title="Height Sorting Conveyor — Factory I/O scene">
+                    <img src="assets/projects/plc/height-scene-overview.webp" width="1400" height="670" loading="lazy" alt="Factory I/O overview of the Height Sorting Conveyor: emitter, vertical light-array height sensor, Roller Stop 1, pivot arm sorter, straight conveyor lane, and side conveyor chute">
+                  </a>
+                  <figcaption>Factory I/O scene: emitter, height sensor, Roller Stop 1, and pivot arm branch.</figcaption>
+                </figure>
+                <figure class="figure">
+                  <a class="figure-trigger" href="assets/projects/plc/height-opc-points.webp" data-title="Height Sorting Conveyor — CX-Server OPC points">
+                    <img src="assets/projects/plc/height-opc-points.webp" width="844" height="512" loading="lazy" alt="CX-Server OPC Project Editor listing 15 points in group HeightSortingConveyor on New PLC 1, including CONV1 to CONV3 at 100.2, EMITTER at 10.0, KETINGGIAN1DAN2 at 0.2, KETINGGIAN3 at 0.9, ROLLERSTOP at 0.6, START at 0.0, STOP at 0.1, and STARTPIVOT at 0.4">
+                  </a>
+                  <figcaption>CX-Server OPC: 15 points in HeightSortingConveyor and their PLC addresses.</figcaption>
+                </figure>
+                <figure class="figure">
+                  <a class="figure-trigger" href="assets/projects/plc/height-driver-mapping.webp" data-title="Height Sorting Conveyor — Factory I/O OPC driver">
+                    <img src="assets/projects/plc/height-driver-mapping.webp" width="710" height="535" loading="lazy" alt="Factory I/O OPC Client driver mapping on OMRON.OpenDataServer.1 binding light array beams 6 to 8, height sensor, START and STOP inputs to Belt Conveyors, Emitter 1, Roller Stop 1, Alarm Siren 1, Warning Light 1, and Pivot Arm Sorter 1">
+                  </a>
+                  <figcaption>Factory I/O OPC driver: light-array beams and buttons mapped to conveyors, stop, and pivot arm.</figcaption>
+                </figure>
+                <figure class="figure is-ladder">
+                  <a class="figure-trigger" href="assets/projects/plc/height-ladder-full.webp" data-title="Height Sorting Conveyor — Complete ladder program (12 rungs)" data-scrollable="true">
+                    <img src="assets/projects/plc/height-ladder-thumb.webp" width="960" height="720" loading="lazy" alt="Complete 12-rung CX-Programmer ladder diagram for Height Sorting Conveyor showing START/STOP seal-in on Q:100.00, conveyors on Q:100.02, emitter cycle timers TIM0000 (#200) and TIM0001 (#20), pivot sorter timer TIM0002 (#100), tall-box block KETINGGIAN3 (I:0.09), and roller stop timer TIM0003 (#100)">
+                  </a>
+                  <figcaption>Complete ladder program (12 rungs): click to open scrollable full-width viewer.</figcaption>
+                </figure>
+              </div>
+              <details class="more study-more">
+                <summary><span class="toggle" aria-hidden="true"></span>Read the ladder logic &amp; I/O map</summary>
+                <div class="detail detail-grid">
+                  <div>
+                    <table class="data io-map">
+                      <caption>I/O addresses, timers, and tags used in the ladder</caption>
+                      <thead><tr><th scope="col">Address</th><th scope="col">Tag</th><th scope="col">Role</th></tr></thead>
+                      <tbody>
+                        <tr><th scope="row">I:0.00</th><td>START</td><td>Start button</td></tr>
+                        <tr><th scope="row">I:0.01</th><td>STOP</td><td>Stop button, normally closed</td></tr>
+                        <tr><th scope="row">I:0.02</th><td>KETINGGIAN 1 DAN 2</td><td>Light array beams 7–8 (medium box)</td></tr>
+                        <tr><th scope="row">I:0.09</th><td>KETINGGIAN3</td><td>Light array beam 6 (tall box)</td></tr>
+                        <tr><th scope="row">Q:100.00</th><td>STARTMACHINE</td><td>System run seal-in bit</td></tr>
+                        <tr><th scope="row">Q:100.02</th><td>MULAI MESIN</td><td>CONV1–CONV3, alarm siren, warning light</td></tr>
+                        <tr><th scope="row">10.00</th><td>EMITTER</td><td>Box emitter pulse</td></tr>
+                        <tr><th scope="row">I:0.04</th><td>STARTPIVOT</td><td>Pivot arm sorter belt and turn</td></tr>
+                        <tr><th scope="row">I:0.06</th><td>ROLLERSTOP</td><td>Roller Stop 1 actuator</td></tr>
+                        <tr><th scope="row">TIM0000</th><td>#200 (20 s)</td><td>Wait between emitted boxes</td></tr>
+                        <tr><th scope="row">TIM0001</th><td>#20 (2 s)</td><td>Emitter pulse reset (<code>EMITERDELAY</code>, <code>I:0.03</code>)</td></tr>
+                        <tr><th scope="row">TIM0002</th><td>#100 (10 s)</td><td>Pivot arm divert duration (<code>STOPPIVOT</code>, <code>I:0.05</code>)</td></tr>
+                        <tr><th scope="row">TIM0003</th><td>#100 (10 s)</td><td>Roller Stop 1 hold time (<code>STOPROLLERSTOP</code>, <code>I:0.07</code>)</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div>
+                    <h4>How it runs</h4>
+                    <ul>
+                      <li>Pressing <code>START</code> (<code>I:0.00</code>) latches <code>STARTMACHINE</code> (<code>Q:100.00</code>) through normally closed <code>STOP</code> (<code>I:0.01</code>), starting all three conveyors and the warning outputs on <code>Q:100.02</code>.</li>
+                      <li><code>START</code> fires <code>EMITTER</code> (<code>10.00</code>) immediately; after that, <code>TIM0000</code> (20 s) spawns a new box and <code>TIM0001</code> (2 s) sets <code>EMITERDELAY</code> (<code>I:0.03</code>) to reset the cycle.</li>
+                      <li>Each emitter pulse latches <code>ROLLERSTOP</code> (<code>I:0.06</code>) for 10 s via <code>TIM0003</code> so the box settles under the light-array height sensor before release.</li>
+                      <li>A medium box triggers <code>KETINGGIAN 1 DAN 2</code> (<code>I:0.02</code>), latching <code>STARTPIVOT</code> (<code>I:0.04</code>) for 10 s via <code>TIM0002</code> to divert it into the side lane. A tall box also hits <code>KETINGGIAN3</code> (<code>I:0.09</code>), setting <code>STOPPIVOT2</code> (<code>I:0.11</code>) to block the pivot arm so it stays on the straight lane.</li>
+                    </ul>
+                    <figure class="figure">
+                      <a class="figure-trigger" href="assets/projects/plc/height-scene-sorter.webp" data-title="Height Sorting Conveyor — Pivot arm sorter close-up">
+                        <img src="assets/projects/plc/height-scene-sorter.webp" width="1400" height="670" loading="lazy" alt="Close-up of the Factory I/O pivot arm sorter junction between Belt Conveyor (4m) 2, Roller Stop 1, and the side exit conveyor chute">
+                      </a>
+                      <figcaption>Close-up of the pivot arm sorter junction and side lane chute.</figcaption>
+                    </figure>
+                  </div>
+                </div>
+              </details>
+            </article>
+
+            <article class="clip" id="plc-color-sorting" data-areas="industrial" data-reveal data-spotlight>
+              <div class="clip-text">
+                <h3>Color Sorting Conveyor</h3>
+                <p class="meta"><b>Solo personal project</b> · Industrial Automation · PLC</p>
+                <p>I built this one myself because logical systems are what I enjoy most: getting sensors and actuators to work in the right order. It sorts blue and green parts across three output lanes using Omron CP1H ladder logic in CX-Programmer, linked to Factory I/O through CX-Server OPC (<code>OMRON.OpenDataServer</code>). The start/stop seal-in (<code>I:0.00</code> ON, normally closed <code>I:0.01</code> OFF, <code>Q:100.00</code> STARTMACHINE) drives all five conveyors (<code>CONV1</code>–<code>CONV5</code>) and the wheel sorter forward belt from <code>Q:100.01</code>, while timers pace the emitter and Roller Stop 0. Two vision sensors (<code>VISIONBIRU</code> at <code>I:0.06</code> and <code>VISIONHIJAU</code> at <code>I:0.07</code>) latch the pop-up wheel sorter right (<code>20.01</code>) or left (<code>21.00</code>) on timed divert cycles.</p>
+                <ul class="tech-chips" aria-label="Technologies used">
+                  <li>Omron CP1H</li>
+                  <li>CX-Programmer</li>
+                  <li>CX-Server OPC</li>
+                  <li>Factory IO</li>
+                  <li>Ladder Logic</li>
+                </ul>
+              </div>
+              <div class="clip-shots">
+                <figure class="figure wide" id="plc-color-sorting-demo">
+                  <video class="figure-video is-32-17" width="1280" height="680" controls preload="metadata" playsinline poster="assets/projects/plc/color-sorting-poster.jpg">
+                    <source src="assets/projects/plc/color-sorting-demo.mp4" type="video/mp4">
+                  </video>
+                  <figcaption>
+                    Demo walkthrough (2:40): CX-Programmer live ladder monitor alongside the Factory I/O color sorting run.
+                    <span class="video-credit">Music: "Vibing Over Venus" Kevin MacLeod (<a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN2300005" target="_blank" rel="noopener">incompetech.com</a>), Licensed under Creative Commons: By Attribution 4.0 License (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">creativecommons.org/licenses/by/4.0/</a>).</span>
+                  </figcaption>
+                </figure>
+                <figure class="figure">
+                  <a class="figure-trigger" href="assets/projects/plc/color-scene-overview.webp" data-title="Color Sorting Conveyor — Factory I/O scene">
+                    <img src="assets/projects/plc/color-scene-overview.webp" width="1400" height="670" loading="lazy" alt="Factory I/O overview of the Color Sorting Conveyor: emitter on the entry conveyor, Roller Stop 0, fenced Pop Up Wheel Sorter junction, and three output conveyors (Left, Front, and Right) each ending at a remover">
+                  </a>
+                  <figcaption>Factory I/O scene: entry conveyor, Roller Stop 0, Pop Up Wheel Sorter, and three output lanes.</figcaption>
+                </figure>
+                <figure class="figure">
+                  <a class="figure-trigger" href="assets/projects/plc/color-opc-points.webp" data-title="Color Sorting Conveyor — CX-Server OPC points">
+                    <img src="assets/projects/plc/color-opc-points.webp" width="844" height="512" loading="lazy" alt="CX-Server OPC Project Editor listing 14 points in group ColorSortingConveyor on New PLC 1: CONV1 to CONV5 and WHEEL+ at 100.1, EMITTER at 10.0, ON at 0.0, OFF at 0.1, ROLLERSTOP at 0.3, VISIONBIRU at 0.6, VISIONHIJAU at 0.7, WHEELLEFT at 21.0, and WHEELRIGHT at 20.1">
+                  </a>
+                  <figcaption>CX-Server OPC: 14 points in ColorSortingConveyor and their PLC addresses.</figcaption>
+                </figure>
+                <figure class="figure">
+                  <a class="figure-trigger" href="assets/projects/plc/color-driver-mapping.webp" data-title="Color Sorting Conveyor — Factory I/O OPC driver">
+                    <img src="assets/projects/plc/color-driver-mapping.webp" width="752" height="496" loading="lazy" alt="Factory I/O OPC Client DA/UA driver connected to OMRON.OpenDataServer.1 with green checkmark, mapping Start, STOP, VISION BIRU, and VISION HIJAU sensors to Entry, Front, Left, and Right conveyors, Emitter 1, Roller Stop 0, and Pop Up Wheel Sorter 1 actuators">
+                  </a>
+                  <figcaption>Factory I/O OPC driver connected to OMRON.OpenDataServer.1 with all 14 tags bound.</figcaption>
+                </figure>
+                <figure class="figure is-ladder">
+                  <a class="figure-trigger" href="assets/projects/plc/color-ladder-full.webp" data-title="Color Sorting Conveyor — Complete ladder program (14 rungs)" data-scrollable="true">
+                    <img src="assets/projects/plc/color-ladder-thumb.webp" width="960" height="720" loading="lazy" alt="Complete 14-rung CX-Programmer ladder diagram for Color Sorting Conveyor showing ON/OFF seal-in on Q:100.00, conveyors on Q:100.01, emitter timers TIM0000 (#200) and TIM0008 (#30), roller stop timer TIM0002 (#70), blue vision right-divert latch 20.01 with TIM0003 (#150), and green vision left-divert latch 21.00 with TIM0004 (#150)">
+                  </a>
+                  <figcaption>Complete ladder program (14 rungs): click to open scrollable full-width viewer.</figcaption>
+                </figure>
+              </div>
+              <details class="more study-more">
+                <summary><span class="toggle" aria-hidden="true"></span>Read the ladder logic &amp; I/O map</summary>
+                <div class="detail detail-grid">
+                  <div>
+                    <table class="data io-map">
+                      <caption>I/O addresses, timers, and tags used in the ladder</caption>
+                      <thead><tr><th scope="col">Address</th><th scope="col">Tag</th><th scope="col">Role</th></tr></thead>
+                      <tbody>
+                        <tr><th scope="row">I:0.00</th><td>ON</td><td>Start button</td></tr>
+                        <tr><th scope="row">I:0.01</th><td>OFF</td><td>Stop button, normally closed</td></tr>
+                        <tr><th scope="row">I:0.06</th><td>VISIONBIRU</td><td>Blue color vision sensor</td></tr>
+                        <tr><th scope="row">I:0.07</th><td>VISIONHIJAU</td><td>Green color vision sensor</td></tr>
+                        <tr><th scope="row">Q:100.00</th><td>STARTMACHINE</td><td>System run seal-in bit</td></tr>
+                        <tr><th scope="row">Q:100.01</th><td>MULAIMESIN</td><td>CONV1–CONV5 and Pop Up Wheel Sorter (+)</td></tr>
+                        <tr><th scope="row">10.00</th><td>EMITTER</td><td>Part emitter pulse</td></tr>
+                        <tr><th scope="row">I:0.03</th><td>ROLLERSTOP</td><td>Roller Stop 0 actuator</td></tr>
+                        <tr><th scope="row">20.01</th><td>WHEELSORTERRIGHT</td><td>Pop Up Wheel Sorter turn right (blue)</td></tr>
+                        <tr><th scope="row">21.00</th><td>WHEELSORTERLEFT</td><td>Pop Up Wheel Sorter turn left (green)</td></tr>
+                        <tr><th scope="row">TIM0000 / TIM0008</th><td>#200 / #30</td><td>20 s emitter wait and 3 s pulse reset (<code>I:0.05</code>)</td></tr>
+                        <tr><th scope="row">TIM0002</th><td>#70 (7 s)</td><td>Roller Stop 0 hold time (<code>I:0.04</code>)</td></tr>
+                        <tr><th scope="row">TIM0003 / TIM0004</th><td>#150 / #150</td><td>15 s right (<code>20.02</code>) and left (<code>21.01</code>) sorter timers</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div>
+                    <h4>How it runs</h4>
+                    <ul>
+                      <li>Pressing <code>ON</code> (<code>I:0.00</code>) seals in <code>STARTMACHINE</code> (<code>Q:100.00</code>) through normally closed <code>OFF</code> (<code>I:0.01</code>), energizing <code>MULAIMESIN</code> (<code>Q:100.01</code>) to run all five conveyors (<code>CONV1</code>–<code>CONV5</code>) and the wheel sorter forward drive (<code>WHEEL+</code>).</li>
+                      <li><code>ON</code> fires <code>EMITTER</code> (<code>10.00</code>) immediately; <code>TIM0000</code> (20 s) and <code>TIM0008</code> (3 s, setting <code>EMITERDELAY</code> at <code>I:0.05</code>) repeat the spawn cycle.</li>
+                      <li>Each emitter pulse latches <code>ROLLERSTOP</code> (<code>I:0.03</code>) for 7 s via <code>TIM0002</code> before <code>STOPROLLERSTOP</code> (<code>I:0.04</code>) releases the part toward the sorting junction.</li>
+                      <li><code>VISIONBIRU</code> (<code>I:0.06</code>) latches <code>WHEELSORTERRIGHT</code> (<code>20.01</code>) for 15 s via <code>TIM0003</code> to route blue parts right; <code>VISIONHIJAU</code> (<code>I:0.07</code>) latches <code>WHEELSORTERLEFT</code> (<code>21.00</code>) for 15 s via <code>TIM0004</code> to route green parts left.</li>
+                    </ul>
                   </div>
                 </div>
               </details>
