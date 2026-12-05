@@ -149,11 +149,15 @@ button {
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
+  opacity: 0;
+  pointer-events: none;
   transform: translateY(-160%);
-  transition: transform 0.2s var(--ease-out);
+  transition: transform 0.2s var(--ease-out), opacity 0.2s var(--ease-out);
 }
 
 .skip-link:focus {
+  opacity: 1;
+  pointer-events: auto;
   transform: none;
 }
 
