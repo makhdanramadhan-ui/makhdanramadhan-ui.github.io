@@ -137,16 +137,23 @@
     render(areas.some(([key]) => key === wanted) ? wanted : "all", false);
   }
 
-  // Native <dialog closedby="any"> Lightbox on hardware/screenshot figures
   const lightbox = document.getElementById("lightbox");
   if (lightbox instanceof HTMLDialogElement) {
     const lbImg = document.getElementById("lightbox-img");
+    const lbStage = lightbox.querySelector(".lightbox-stage");
     const lbTitle = document.getElementById("lightbox-title");
     const lbCaption = document.getElementById("lightbox-caption");
     const lbRaw = document.getElementById("lightbox-raw");
+    const lbZoom = document.getElementById("lightbox-zoom");
     const lbClose = document.getElementById("lightbox-close");
 
     lbClose?.addEventListener("click", () => lightbox.close());
+    lbZoom?.addEventListener("click", () => {
+      if (!lbStage) return;
+      const zoomed = lbStage.classList.toggle("is-zoomed");
+      lbZoom.setAttribute("aria-pressed", String(zoomed));
+      lbZoom.textContent = zoomed ? "Fit width" : "Actual size (100%)";
+    });
 
     document.addEventListener("click", (event) => {
       const trigger = event.target.closest("a.figure-trigger");
@@ -156,9 +163,21 @@
       const thumb = trigger.querySelector("img");
       const caption = figure?.querySelector("figcaption")?.textContent?.trim() || "";
       const src = trigger.getAttribute("href");
+      const scrollable = trigger.dataset.scrollable === "true";
       if (!src || !(lbImg instanceof HTMLImageElement)) return;
       lbImg.src = src;
       lbImg.alt = thumb?.getAttribute("alt") || caption;
+      if (lbStage) {
+        lbStage.classList.toggle("is-scrollable", scrollable);
+        lbStage.classList.remove("is-zoomed");
+        lbStage.scrollTop = 0;
+        lbStage.scrollLeft = 0;
+      }
+      if (lbZoom) {
+        lbZoom.hidden = !scrollable;
+        lbZoom.setAttribute("aria-pressed", "false");
+        lbZoom.textContent = "Actual size (100%)";
+      }
       if (lbTitle) lbTitle.textContent = trigger.dataset.title || "Figure";
       if (lbCaption) lbCaption.textContent = caption;
       if (lbRaw instanceof HTMLAnchorElement) lbRaw.href = src;

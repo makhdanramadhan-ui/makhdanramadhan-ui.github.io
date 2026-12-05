@@ -365,6 +365,11 @@ code {
   border-color: rgb(255 255 255 / 0.26);
 }
 
+.figure-trigger:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+
 .figure img {
   width: 100%;
   transition: transform 0.5s var(--ease-spring);
@@ -869,6 +874,26 @@ code {
   color: var(--text-muted);
 }
 
+.tech-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tech-chips li {
+  padding: 4px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
 .clip-shots {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -883,6 +908,24 @@ code {
 .clip-shots .figure:not(.wide) img {
   aspect-ratio: 4 / 3;
   object-fit: cover;
+}
+
+.clip-shots .figure.is-ladder img {
+  object-position: top;
+  background: var(--text);
+}
+
+.video-credit {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.video-credit a {
+  color: var(--text-secondary);
+  text-underline-offset: 3px;
 }
 
 .hw-ladder .figure-trigger img {
@@ -1033,8 +1076,15 @@ dialog.lightbox::backdrop {
   font-weight: 600;
 }
 
+.lightbox-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lightbox-zoom,
 .lightbox-close {
-  height: 32px;
+  height: 36px;
   padding: 0 14px;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
@@ -1045,8 +1095,19 @@ dialog.lightbox::backdrop {
   cursor: pointer;
 }
 
+.lightbox-zoom[hidden] {
+  display: none;
+}
+
+.lightbox-zoom:hover,
 .lightbox-close:hover {
   border-color: rgb(255 255 255 / 0.26);
+}
+
+.lightbox-zoom:focus-visible,
+.lightbox-close:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
 }
 
 .lightbox-stage {
@@ -1054,13 +1115,31 @@ dialog.lightbox::backdrop {
   place-items: center;
   padding: 16px;
   overflow: auto;
-  background: #111;
+  background: var(--bg-frame);
 }
 
 .lightbox-stage img {
   width: auto;
   max-height: calc(88dvh - 8.5rem);
   border-radius: 8px;
+}
+
+.lightbox-stage.is-scrollable {
+  display: block;
+  text-align: center;
+}
+
+.lightbox-stage.is-scrollable img {
+  width: min(100%, 960px);
+  height: auto;
+  max-height: none;
+  margin: 0 auto;
+  background: var(--text);
+}
+
+.lightbox-stage.is-scrollable.is-zoomed img {
+  width: auto;
+  max-width: none;
 }
 
 .lightbox-foot {
