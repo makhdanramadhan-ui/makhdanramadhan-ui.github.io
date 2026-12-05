@@ -1,97 +1,133 @@
 WEBVTT
 
 1
-00:00:00.900 --> 00:00:06.200
-netwatch-rs: terminal packet monitor and rule-based mini-IDS in Rust.
+00:00:02.200 --> 00:00:06.200
+netwatch-rs: terminal packet monitor and mini-IDS in Rust.
 
 2
-00:00:07.600 --> 00:00:14.400
-Triage live traffic or offline .pcap captures in the terminal — no heavy GUI or black-box ML.
+00:00:06.900 --> 00:00:12.400
+Triage live traffic or offline .pcap files in the terminal — no heavy GUI or ML.
 
 3
-00:00:14.800 --> 00:00:21.400
-Parses L2-L4 headers (Ethernet, DLT_NULL, IPv4/IPv6, TCP/UDP/ICMP) and port 53 DNS queries.
+00:00:12.700 --> 00:00:18.200
+Parses L2-L4, DNS, TLS SNI, and HTTP Host; reassembles IP frags with adaptive IDS.
 
 4
-00:00:22.600 --> 00:00:29.200
-Capture thread pushes packets into a 4,096-slot bounded mpsc channel via non-blocking try_send.
+00:00:18.900 --> 00:00:23.900
+Capture pushes frames to a 4,096-slot bounded channel via try_send.
 
 5
-00:00:29.600 --> 00:00:36.400
-Worker parses headers, updates 60s stats, and writes RwLock state; ratatui renders at 10 FPS.
+00:00:24.200 --> 00:00:29.200
+Worker reassembles frags, parses headers, updates state; TUI runs 10 FPS.
 
 6
-00:00:36.800 --> 00:00:43.400
-Synthetic parser benchmark: 19.6M pkt/s on 100k frames (parser only; live capture is stack-bound).
+00:00:29.500 --> 00:00:34.200
+Parser benchmark: 22.88M pkt/s on 100k frames (parser only).
 
 7
-00:00:44.600 --> 00:00:51.000
-Live capture on Windows loopback (\Device\NPF_Loopback) via Npcap: status, PPS, and throughput.
+00:00:34.900 --> 00:00:41.300
+Live capture on Windows loopback (\Device\NPF_Loopback) via Npcap: status, PPS, throughput.
 
 8
-00:00:51.400 --> 00:00:57.800
-60-second sparkline and protocol bars track live TCP, UDP, DNS, and ICMP traffic.
+00:00:41.600 --> 00:00:48.100
+60s sparkline, protocol bars, Top Talkers (private rows redacted), and live packet rows.
 
 9
-00:00:58.200 --> 00:01:04.400
-Top Talkers (private host rows redacted) and Live Packets show endpoints, flags, and sizes.
+00:00:48.900 --> 00:00:53.900
+Local script drives port scans and DNS bursts; the sparkline spikes.
 
 10
-00:01:05.600 --> 00:01:12.200
-A local script drives port scans and a DNS burst on loopback; the 60s sparkline spikes at once.
+00:00:54.200 --> 00:00:59.200
+Port Scan warns above 15 unique ports in 5s (climbing past 31 and 109).
 
 11
-00:01:12.600 --> 00:01:19.400
-Port Scan warns above 15 distinct destination ports in 5s (climbing past 31 and 109 ports).
+00:00:59.500 --> 00:01:04.200
+DNS Burst warns above 50 queries in 10s (51 flagged; 10s cooldown).
 
 12
-00:01:19.800 --> 00:01:26.400
-DNS Burst warns above 50 queries in 10s (51 flagged). A 10s per-IP cooldown avoids floods.
+00:01:04.900 --> 00:01:10.900
+Fixture replay (sample_syn_spike.pcap) demonstrates CRIT SYN Spike without loopback RSTs.
 
 13
-00:01:27.600 --> 00:01:34.200
-Generated test fixture replay (sample_syn_spike.pcap) demonstrates the critical SYN Spike rule.
+00:01:11.200 --> 00:01:17.200
+51 unacknowledged SYNs from 10.0.0.99 in 1.0s raise CRIT SYN Spike on port 80 below.
 
 14
-00:01:34.600 --> 00:01:41.400
-Windows loopback answers closed ports with RST+ACK, clearing pending SYNs before a spike forms.
+00:01:17.900 --> 00:01:23.700
+Domain names from HTTPS without decryption: TLS SNI, HTTP Host, and DNS in Top Domains.
 
 15
-00:01:41.800 --> 00:01:48.400
-51 unacknowledged SYNs from 10.0.0.99 in 1.0s raise CRIT SYN Spike, matching port 80 SYNs below.
+00:01:24.000 --> 00:01:29.900
+Parses TLS ClientHello SNI on any TCP port, even split across segments, plus HTTP Host.
 
 16
-00:01:49.600 --> 00:01:56.200
-Replaying sample_scan.pcap: press [f] to cycle packet filter across ALL, TCP, UDP, DNS, and ICMP.
+00:01:30.200 --> 00:01:35.200
+Press [f] to filter live rows while Top Domains tracks 60s counts.
 
 17
-00:01:56.600 --> 00:02:03.400
-Press [p] to pause or resume display while capture keeps running; press [a] to focus Alerts.
+00:01:35.900 --> 00:01:41.200
+IPv4/IPv6 fragments reassemble before L4, with size, memory, and 30s caps.
 
 18
-00:02:03.800 --> 00:02:10.400
-Press [e] to export a full JSON report or CSV alert log — confirmed directly in the footer.
+00:01:41.500 --> 00:01:46.800
+Overlapping fragments (teardrop) are dropped and raise Fragment Overlap.
 
 19
-00:02:11.600 --> 00:02:18.000
-Exported CSV logs timestamp, severity, rule, source IP, and detail; JSON stores the full summary.
+00:01:46.800 --> 00:01:51.300
+Press [a] to inspect alert IP, fragment ID, and overlap offset.
 
 20
-00:02:18.400 --> 00:02:24.800
-Non-TTY CLI mode prints a compact summary: 25 packets, 5 pkt/s, 318 B, and Port Scan alert.
+00:01:51.900 --> 00:01:57.800
+Timestamps auto-detect your OS timezone (WIB, WITA, WIT on Windows) instead of UTC.
 
 21
-00:02:25.200 --> 00:02:31.400
-GitHub Actions CI (run 47384662846): cargo fmt, clippy, test, and smoke test pass in 33s.
+00:01:58.100 --> 00:02:04.100
+Pass --utc for UTC logs, or --tz <IANA> like Asia/Makassar (WITA) for any zone.
 
 22
-00:02:32.600 --> 00:02:39.000
-Honest scope: fixed sliding-window rules (not ML); thresholds need tuning on real networks.
+00:02:04.400 --> 00:02:10.200
+Asia/Jayapura shifts packets and alerts to WIT; JSON/CSV keep ISO 8601 offsets.
 
 23
-00:02:39.400 --> 00:02:46.000
-Headers and DNS queries only: no TLS decryption, payload inspection, or IP fragment reassembly.
+00:02:10.900 --> 00:02:16.900
+Load thresholds from --config TOML and override via CLI flags (flag > file > default).
 
 24
-00:02:46.400 --> 00:02:53.600
-MIT source: github.com/makhdanramadhan-ui/netwatch-rs | Music: Deliberate Thought, Kevin MacLeod (CC BY 4.0).
+00:02:17.200 --> 00:02:22.600
+Invalid bounds like --adaptive-alpha 2.0 fail fast with a clear exit-1 error.
+
+25
+00:02:22.900 --> 00:02:30.100
+--adaptive learns per-host EWMA baselines and tags alerts with observed vs. baseline.
+
+26
+00:02:30.900 --> 00:02:35.900
+Press [f] to cycle live filters across ALL, TCP, UDP, DNS, and ICMP.
+
+27
+00:02:36.200 --> 00:02:41.200
+Press [p] to pause or resume display while capture runs; [a] opens Alerts.
+
+28
+00:02:41.500 --> 00:02:46.200
+Press [e] to export JSON or CSV logs, confirmed right in the footer.
+
+29
+00:02:46.900 --> 00:02:52.900
+Non-TTY CLI mode prints compact stats and alerts; JSON/CSV keep timezone offsets.
+
+30
+00:02:53.200 --> 00:02:59.200
+GitHub Actions CI runs cargo fmt, clippy, unit/integration tests, and smoke checks.
+
+31
+00:02:59.900 --> 00:03:05.700
+Honest scope: no TLS decryption (plaintext metadata only); QUIC SNI is not parsed.
+
+32
+00:03:06.000 --> 00:03:11.600
+Rule, threshold, and EWMA baseline detection (not ML); Windows capture needs Npcap.
+
+33
+00:03:11.500 --> 00:03:17.300
+github.com/makhdanramadhan-ui/netwatch-rs (MIT) | Music: Deliberate Thought (CC BY 4.0).

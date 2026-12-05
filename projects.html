@@ -742,18 +742,18 @@
               <h3>netwatch-rs</h3>
               <p class="subtitle">Terminal packet monitor and rule-based mini-IDS in Rust</p>
               <p class="meta"><b>Personal project</b> · Rust · pcap · etherparse · ratatui · Network security</p>
-              <p class="lede">Captures live packets from an interface or replays offline <code>.pcap</code> files, parses Ethernet, IPv4, IPv6, TCP, UDP, ICMP, and DNS queries, and flags port scans, SYN spikes, and DNS bursts in a terminal dashboard.</p>
+              <p class="lede">Captures live packets from an interface or replays offline <code>.pcap</code> files, parses Ethernet, IPv4, IPv6, TCP, UDP, ICMP, DNS queries, TLS ClientHello SNI, and HTTP Host headers, reassembles IPv4/IPv6 fragments, formats timestamps in the local time zone, and flags port scans, SYN spikes, DNS bursts, fragment overlaps, and adaptive EWMA anomalies in a terminal dashboard.</p>
             </div>
             <div class="study-visual">
               <figure class="figure" id="netwatch-rs-demo">
                 <video class="figure-video" controls preload="none" playsinline poster="assets/projects/netwatch-rs/demo-poster.webp"><source src="assets/projects/netwatch-rs/demo.mp4" type="video/mp4"><track kind="captions" src="assets/projects/netwatch-rs/demo.vtt" srclang="en" label="English"></video>
-                <figcaption>Demo walkthrough (2:54): live loopback capture, port scan and DNS burst detection, SYN spike <code>.pcap</code> replay, interactive filters, JSON/CSV export, and CLI mode. Music: "Deliberate Thought" by Kevin MacLeod (<a href="https://incompetech.com/" target="_blank" rel="noopener">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</figcaption>
+                <figcaption>Demo walkthrough (3:18): live loopback capture, port scan and DNS burst detection, SYN spike replay, Top Domains (TLS SNI, HTTP Host, DNS), IPv4/IPv6 fragment reassembly and overlap alert, local time zones (WIB/UTC/WITA/WIT), configurable TOML/CLI thresholds and <code>--adaptive</code> EWMA baselines, interactive filters, JSON/CSV export, and CLI mode. Music: "Deliberate Thought" by Kevin MacLeod (<a href="https://incompetech.com/" target="_blank" rel="noopener">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</figcaption>
               </figure>
               <figure class="figure">
-                <a class="figure-trigger" href="assets/projects/netwatch-rs/tui.webp" data-title="netwatch-rs — Live terminal dashboard">
-                  <img src="assets/projects/netwatch-rs/tui.webp" width="1872" height="1026" loading="lazy" alt="netwatch-rs terminal dashboard during live loopback capture showing a 60-second traffic sparkline, protocol distribution bars for TCP, UDP, DNS, and ICMP, top talkers, six security alerts for port scans and a DNS burst, and live packet rows">
+                <a class="figure-trigger" href="assets/projects/netwatch-rs/tui.webp" data-title="netwatch-rs — Terminal dashboard">
+                  <img src="assets/projects/netwatch-rs/tui.webp" width="1700" height="1038" loading="lazy" alt="netwatch-rs terminal dashboard replaying sample_features.pcap showing 60-second traffic sparkline, protocol distribution with FRAGS reassembled and dropped counters, top talkers, Top Domains panel with TLS SNI, HTTP Host, and DNS entries, Fragment Overlap and adaptive Port Scan alerts, and live packet rows with WIB timestamps">
                 </a>
-                <figcaption>Live terminal dashboard during loopback capture: 60-second traffic sparkline, protocol distribution, top talkers, port scan and DNS burst alerts, and packet stream.</figcaption>
+                <figcaption>Terminal dashboard replaying <code>sample_features.pcap</code>: 60-second sparkline, protocol distribution with fragment counters (<code>FRAGS</code>), Top Domains (SNI, HTTP, DNS), Fragment Overlap and <code>[ADAPTIVE]</code> Port Scan alerts, and packet rows in local WIB time.</figcaption>
               </figure>
             </div>
             <details class="more study-more">
@@ -761,17 +761,17 @@
               <div class="detail detail-grid">
                 <div>
                   <h4>What it does</h4>
-                  <p>Built to inspect raw packets and catch basic attack patterns in the terminal without a heavyweight IDS. Supports live capture via <code>pcap</code> and offline <code>.pcap</code> replay.</p>
-                  <p>Three sliding-window rules flag more than 15 unique destination ports in 5 seconds (port scan), more than 50 unacknowledged SYN packets in 1 second (SYN spike; matching ACKs clear state by 4-tuple), and more than 50 DNS queries in 10 seconds (DNS burst).</p>
+                  <p>Built to inspect raw packets and catch attack patterns in the terminal without a heavyweight IDS. Supports live capture via <code>pcap</code> and offline <code>.pcap</code> replay, auto-detects the OS time zone (including WIB, WITA, and WIT on Windows) with <code>--utc</code> and <code>--tz</code> overrides, and tracks Top Domains across DNS queries, TLS ClientHello SNI (including split TCP segments), and HTTP/1.x <code>Host</code> headers.</p>
+                  <p>IPv4 and IPv6 fragments are reassembled with datagram size, memory, and 30-second timeout limits before L4 parsing. Four rules flag port scans (&gt;15 unique ports in 5s), unacknowledged SYN spikes (&gt;50 in 1s), DNS bursts (&gt;50 queries in 10s), and overlapping IP fragments (teardrop pattern). Thresholds can be tuned via <code>--config</code> TOML and validated CLI flags, with an optional <code>--adaptive</code> per-host EWMA baseline.</p>
                   <h4>Architecture</h4>
-                  <p>A capture thread pushes raw frames into a bounded channel. A worker thread decodes headers with <code>etherparse</code>, updates 60-second traffic statistics, and runs the detector. The <code>ratatui</code> UI reads an <code>Arc&lt;AppState&gt;</code> snapshot at 10 FPS so rendering never stalls capture.</p>
+                  <p>A capture thread pushes raw frames into a bounded channel via <code>try_send</code>. A worker thread reassembles IP fragments, decodes headers and domain metadata with <code>etherparse</code>, updates 60-second statistics, and runs the detector. The <code>ratatui</code> UI reads an <code>Arc&lt;AppState&gt;</code> snapshot at 10 FPS so rendering never stalls capture.</p>
                 </div>
                 <div>
                   <h4>Verification &amp; limits</h4>
                   <ul>
-                    <li>Parser benchmark (Windows x86_64, release mode, 2026-11-22): 19,600,541 packets/s over 100,000 synthetic Ethernet/IPv4/UDP frames. Live capture throughput remains bounded by the interface and driver.</li>
-                    <li>Header and metadata inspection only; no TLS decryption, deep payload analysis, or IP fragment reassembly before L4 parsing.</li>
-                    <li>Fixed sliding-window thresholds need tuning per network and cannot detect slow or encrypted patterns.</li>
+                    <li>Parser benchmark (Windows x86_64, release mode, 2026-12-05): 22,878,060 packets/s over 100,000 synthetic Ethernet/IPv4/UDP frames. Live capture throughput remains bounded by the interface and driver.</li>
+                    <li>Header and plaintext metadata inspection only (DNS, TLS ClientHello SNI, HTTP/1.x <code>Host</code>); no TLS decryption, and QUIC SNI (encrypted UDP/443) is not parsed.</li>
+                    <li>Rule, threshold, and EWMA baseline detection, not a machine learning model; thresholds still require tuning per network.</li>
                     <li>Live Windows capture requires Npcap; offline <code>.pcap</code> replay needs no driver or root privileges.</li>
                   </ul>
                   <h4>Stack</h4>
