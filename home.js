@@ -303,12 +303,15 @@
     const clawd = document.querySelector("[data-clawd]");
     const clawdStage = document.querySelector("[data-clawd-stage]");
     const copy = document.querySelector(".hero-copy");
+    const heroTitle = document.querySelector(".hero-title");
+    const heroLead = document.querySelector(".hero-lead");
     if (!hero || !harness || !clawd || !clawdStage || !copy) return;
 
     const svg = harness.querySelector(".hero-harness-links");
     const nodes = [...harness.querySelectorAll(".harness-node")];
     const svgNS = "http://www.w3.org/2000/svg";
     const mobileQuery = matchMedia("(max-width: 760px)");
+    const textRange = document.createRange();
 
     const mobileCoords = {
       opencode: [12, 24],
@@ -320,10 +323,11 @@
     const items = nodes.map((el, i) => {
       const path = document.createElementNS(svgNS, "path");
       path.setAttribute("class", "harness-link");
+      path.dataset.id = el.dataset.id;
       svg.append(path);
       const pulse = document.createElementNS(svgNS, "circle");
       pulse.setAttribute("class", "harness-pulse");
-      pulse.setAttribute("r", "2.2");
+      pulse.setAttribute("r", "2.4");
       svg.append(pulse);
       const id = el.dataset.id;
       const item = {
@@ -331,14 +335,14 @@
         id,
         path,
         pulse,
-        bx: Number(el.dataset.x) / 100,
+        col: Number(el.dataset.col),
         by: Number(el.dataset.y) / 100,
         phase: i * 1.17 + 0.4,
-        speed: 0.55 + (i % 4) * 0.14,
-        ampX: 5 + (i % 3) * 2.5,
-        ampY: 6 + ((i + 1) % 3) * 2.5,
-        pulseSpeed: 0.2 + (i % 3) * 0.055,
-        pulseOffset: i * 0.19,
+        speed: 0.52 + (i % 4) * 0.12,
+        ampX: 3.5 + (i % 3) * 1.4,
+        ampY: 4.5 + ((i + 1) % 3) * 1.6,
+        pulseSpeed: 0.22 + (i % 3) * 0.05,
+        pulseOffset: i * 0.17,
         baseX: 0,
         baseY: 0,
         curX: 0,
@@ -353,14 +357,16 @@
       return item;
     });
 
-    const stage = { width: 1, height: 1, clawdBaseX: 0, clawdBaseY: 0, maxPace: 14 };
+    const stage = { width: 1, height: 1, maxPace: 14 };
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
 
     const mascot = {
       x: 0,
       targetX: 0,
-      state: "idle",
-      stateTimer: 0.35,
+      state: "stand",
+      prevState: "",
+      stateTimer: 2.8,
+      stateElapsed: 0,
       dir: 1,
       stepClock: 0,
       stepPhase: 0,
@@ -369,6 +375,120 @@
       blinkTimer: 1.9,
       blinkLeft: 0,
       doubleBlink: false,
+      tugItem: null,
+      startledUntil: 0,
+      reducedQTimer: 0,
+    };
+
+    const STATE_WEIGHTS = [
+      ["stand", 0.30],
+      ["sit", 0.28],
+      ["tug", 0.22],
+      ["walk", 0.14],
+      ["hop", 0.06],
+    ];
+
+    const clearTug = () => {
+      if (mascot.tugItem) {
+        mascot.tugItem.path.classList.remove("is-tugged");
+        mascot.tugItem = null;
+      }
+    };
+
+    const setState = (next) => {
+      clearTug();
+      mascot.prevState = mascot.state;
+      mascot.state = next;
+      mascot.stateElapsed = 0;
+      clawd.dataset.state = next;
+      clawd.classList.remove(
+        "is-step-a",
+        "is-step-b",
+        "is-sitting",
+        "is-tugging",
+        "is-turn-left",
+        "is-turn-right",
+        "is-look-left",
+        "is-look-right",
+        "has-q",
+      );
+
+      if (next === "stand") {
+        mascot.stateTimer = 2.8 + Math.random() * 2.0;
+      } else if (next === "sit") {
+        mascot.stateTimer = 3.2 + Math.random() * 2.4;
+        clawd.classList.add("is-sitting");
+      } else if (next === "tug") {
+        mascot.stateTimer = 2.4 + Math.random() * 1.4;
+        const visibleItems = items.filter((it) => it.visible);
+        if (visibleItems.length) {
+          mascot.tugItem = visibleItems[Math.floor(Math.random() * visibleItems.length)];
+          mascot.tugItem.path.classList.add("is-tugged");
+        }
+        clawd.classList.add("is-tugging", "is-look-left");
+      } else if (next === "walk") {
+        mascot.targetX = pickTarget();
+        mascot.stepClock = 0;
+        mascot.stateTimer = 1.6;
+      } else if (next === "hop") {
+        mascot.hopTimer = 0;
+        mascot.hopDuration = 0.32;
+        mascot.stateTimer = 0.6;
+      } else if (next === "startled") {
+        mascot.stateTimer = 1.75;
+        clawd.classList.add("has-q");
+      }
+    };
+
+    const pickNextState = () => {
+      const pool = STATE_WEIGHTS.filter(([name]) => name !== mascot.state);
+      const total = pool.reduce((sum, [, w]) => sum + w, 0);
+      let roll = Math.random() * total;
+      for (const [name, w] of pool) {
+        roll -= w;
+        if (roll <= 0) return name;
+      }
+      return pool[0][0];
+    };
+
+    const triggerStartled = () => {
+      const now = performance.now();
+      if (mascot.state === "startled" || now < mascot.startledUntil) return;
+      if (reduceMotion.matches) {
+        mascot.startledUntil = now + 1800;
+        clawd.classList.add("has-q");
+        clawd.dataset.state = "startled";
+        clearTimeout(mascot.reducedQTimer);
+        mascot.reducedQTimer = setTimeout(() => {
+          clawd.classList.remove("has-q");
+          clawd.dataset.state = "stand";
+        }, 1400);
+        return;
+      }
+      mascot.startledUntil = now + 2150;
+      setState("startled");
+    };
+
+    clawd.addEventListener("click", triggerStartled);
+    clawd.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        triggerStartled();
+      }
+    });
+
+    const contentLeftEdge = (element, fallback) => {
+      if (!element) return fallback;
+      let minLeft = fallback;
+      for (const child of element.children) {
+        textRange.selectNodeContents(child);
+        const r = textRange.getBoundingClientRect();
+        if (r.width > 0 && r.left < minLeft) minLeft = r.left;
+      }
+      textRange.selectNodeContents(element);
+      const full = textRange.getBoundingClientRect();
+      if (full.width > 0 && full.left < minLeft) minLeft = full.left;
+      return minLeft;
     };
 
     const syncMobileA11y = () => {
@@ -385,7 +505,7 @@
     const measure = () => {
       const heroRect = hero.getBoundingClientRect();
       const copyRect = copy.getBoundingClientRect();
-      const h = Math.max(420, Math.round(copyRect.bottom - heroRect.top + 44));
+      const h = Math.max(440, Math.round(copyRect.bottom - heroRect.top + 48));
       harness.style.height = `${h}px`;
       const w = Math.max(1, heroRect.width);
       stage.width = w;
@@ -393,24 +513,26 @@
       svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
 
       const badgeRect = clawdStage.getBoundingClientRect();
-      stage.clawdBaseX = badgeRect.left + badgeRect.width / 2 - heroRect.left;
-      stage.clawdBaseY = badgeRect.bottom - heroRect.top - badgeRect.height * 0.42;
       stage.maxPace = Math.max(4, badgeRect.width * 0.25);
       mascot.x = Math.max(-stage.maxPace, Math.min(stage.maxPace, mascot.x));
 
       const compact = mobileQuery.matches;
-      const tablet = !compact && w < 1120;
+      const titleLeft = contentLeftEdge(heroTitle, w * 0.28) - heroRect.left;
+      const leadLeft = (heroLead ? heroLead.getBoundingClientRect().left : w * 0.25) - heroRect.left;
+      const safeRight = Math.max(120, Math.min(titleLeft, leadLeft) - 44);
+      const leftPad = Math.max(36, Math.min(84, w * 0.04));
+      const avail = Math.max(80, safeRight - leftPad);
+      const clusterW = Math.min(250, avail);
+      const clusterLeft = leftPad + Math.max(0, (avail - clusterW) * 0.52);
+
       for (const item of items) {
-        let rx = item.bx;
-        let ry = item.by;
         if (compact && mobileCoords[item.id]) {
-          rx = mobileCoords[item.id][0] / 100;
-          ry = mobileCoords[item.id][1] / 100;
-        } else if (tablet) {
-          rx = rx < 0.5 ? Math.min(rx, 0.14) : Math.max(rx, 0.89);
+          item.baseX = (mobileCoords[item.id][0] / 100) * w;
+          item.baseY = (mobileCoords[item.id][1] / 100) * h;
+        } else {
+          item.baseX = clusterLeft + item.col * clusterW;
+          item.baseY = item.by * h;
         }
-        item.baseX = rx * w;
-        item.baseY = ry * h;
       }
       syncMobileA11y();
     };
@@ -432,26 +554,22 @@
       if (mascot.blinkLeft > 0) {
         mascot.blinkLeft = Math.max(0, mascot.blinkLeft - dt);
       }
-      const blinking = mascot.blinkLeft > 0;
+      const blinking = mascot.blinkLeft > 0 && mascot.state !== "startled";
       clawd.classList.toggle("is-blinking", blinking);
       clawd.dataset.blinking = blinking ? "true" : "false";
 
-      if (mascot.hopDuration > 0) {
-        mascot.hopTimer += dt;
-        if (mascot.hopTimer >= mascot.hopDuration) {
-          mascot.hopTimer = 0;
-          mascot.hopDuration = 0;
-        }
-      }
+      mascot.stateElapsed += dt;
+      mascot.stateTimer -= dt;
+      let offsetY = 0;
 
       if (mascot.state === "walk") {
         const diff = mascot.targetX - mascot.x;
-        const speed = Math.max(14, stage.maxPace * 1.15);
+        const speed = Math.max(18, stage.maxPace * 1.45);
         const step = Math.sign(diff) * Math.min(Math.abs(diff), speed * dt);
         mascot.x += step;
         mascot.dir = diff >= 0 ? 1 : -1;
         mascot.stepClock += dt;
-        if (mascot.stepClock >= 0.14) {
+        if (mascot.stepClock >= 0.13) {
           mascot.stepClock = 0;
           mascot.stepPhase = 1 - mascot.stepPhase;
         }
@@ -459,63 +577,90 @@
         clawd.classList.toggle("is-step-b", mascot.stepPhase === 1);
         clawd.classList.toggle("is-look-left", mascot.dir < 0);
         clawd.classList.toggle("is-look-right", mascot.dir > 0);
-        if (Math.abs(mascot.targetX - mascot.x) < 0.4) {
+        offsetY = -Math.abs(Math.sin((mascot.stepClock * Math.PI) / 0.13)) * 1.2;
+        if (Math.abs(mascot.targetX - mascot.x) < 0.4 || mascot.stateTimer <= 0) {
           mascot.x = mascot.targetX;
-          mascot.state = "idle";
-          mascot.stateTimer = 0.65 + Math.random() * 1.15;
-          clawd.classList.remove("is-step-a", "is-step-b");
-          if (Math.random() < 0.42) {
-            mascot.hopTimer = 0;
-            mascot.hopDuration = 0.28;
-          }
+          setState(pickNextState());
         }
+      } else if (mascot.state === "hop") {
+        mascot.hopTimer = Math.min(mascot.hopDuration, mascot.hopTimer + dt);
+        if (mascot.hopTimer < mascot.hopDuration) {
+          offsetY = -Math.sin((mascot.hopTimer / mascot.hopDuration) * Math.PI) * 6;
+        }
+        if (mascot.stateTimer <= 0) setState(pickNextState());
+      } else if (mascot.state === "startled") {
+        const s = mascot.stateElapsed;
+        if (s < 0.30) {
+          offsetY = -Math.sin((s / 0.30) * Math.PI) * 9;
+        } else if (s < 0.85) {
+          clawd.classList.add("is-look-left", "is-turn-left");
+          clawd.classList.remove("is-look-right", "is-turn-right");
+        } else if (s < 1.40) {
+          clawd.classList.remove("is-look-left", "is-turn-left");
+          clawd.classList.add("is-look-right", "is-turn-right");
+        } else {
+          clawd.classList.remove("is-look-right", "is-turn-right");
+        }
+        if (mascot.stateTimer <= 0) setState("stand");
+      } else if (mascot.state === "stand") {
+        const glance = mascot.stateElapsed > 1.4 && mascot.stateElapsed < 2.2;
+        clawd.classList.toggle("is-look-left", glance && mascot.dir < 0);
+        clawd.classList.toggle("is-look-right", glance && mascot.dir > 0);
+        if (mascot.stateTimer <= 0) setState(pickNextState());
+      } else if (mascot.state === "tug") {
+        offsetY = -Math.abs(Math.sin(mascot.stateElapsed * 7)) * 0.9;
+        if (mascot.stateTimer <= 0) setState(pickNextState());
       } else {
-        mascot.stateTimer -= dt;
-        if (mascot.stateTimer <= 0) {
-          mascot.targetX = pickTarget();
-          mascot.state = "walk";
-          mascot.stepClock = 0;
-        }
+        if (mascot.stateTimer <= 0) setState(pickNextState());
       }
 
-      const hopY = mascot.hopDuration > 0 ? -Math.sin((mascot.hopTimer / mascot.hopDuration) * Math.PI) * 5 : 0;
-      const walkBob = mascot.state === "walk" ? -Math.abs(Math.sin(mascot.stepClock * Math.PI / 0.14)) * 1.2 : 0;
-      clawd.style.transform = `translate3d(${mascot.x.toFixed(2)}px, ${(hopY + walkBob).toFixed(2)}px, 0)`;
+      clawd.style.transform = `translate3d(${mascot.x.toFixed(2)}px, ${offsetY.toFixed(2)}px, 0)`;
     };
 
     const drawScene = (t, staticMode) => {
       const compact = mobileQuery.matches;
-      const cx = stage.clawdBaseX + (staticMode ? 0 : mascot.x);
-      const cy = stage.clawdBaseY;
-      const dashOffset = staticMode ? 0 : -t * 16;
+      const svgRect = svg.getBoundingClientRect();
+      const clawdRect = clawd.getBoundingClientRect();
+      if (svgRect.width <= 0 || clawdRect.width <= 0) return;
+
+      const scaleX = stage.width / svgRect.width;
+      const scaleY = stage.height / svgRect.height;
+      const cx = (clawdRect.left + clawdRect.width / 2 - svgRect.left) * scaleX;
+      const cy = (clawdRect.top + clawdRect.height * 0.28 - svgRect.top) * scaleY;
+      const dashOffset = staticMode ? 0 : t * 18;
 
       for (const item of items) {
         if (!item.visible) continue;
         const scale = compact ? 0.45 : 1;
-        const fx = staticMode ? 0 : Math.sin(t * item.speed + item.phase) * item.ampX * scale + (compact ? 0 : pointer.x * 7);
-        const fy = staticMode ? 0 : Math.cos(t * item.speed * 0.85 + item.phase) * item.ampY * scale + (compact ? 0 : pointer.y * 5);
+        const tugged = !staticMode && mascot.state === "tug" && mascot.tugItem === item;
+        const tugPullX = tugged ? Math.sin(mascot.stateElapsed * 12) * 3.5 : 0;
+        const tugPullY = tugged ? Math.cos(mascot.stateElapsed * 12) * 2.5 : 0;
+        const fx = staticMode ? 0 : Math.sin(t * item.speed + item.phase) * item.ampX * scale + (compact ? 0 : pointer.x * 5) + tugPullX;
+        const fy = staticMode ? 0 : Math.cos(t * item.speed * 0.85 + item.phase) * item.ampY * scale + (compact ? 0 : pointer.y * 4) + tugPullY;
         item.curX = item.baseX + fx;
         item.curY = item.baseY + fy;
         item.el.style.transform = `translate3d(${item.curX.toFixed(1)}px, ${item.curY.toFixed(1)}px, 0)`;
 
-        const dx = item.curX - cx;
-        const dy = item.curY - cy;
-        const mx = (cx + item.curX) / 2 - dy * 0.12;
-        const my = (cy + item.curY) / 2 + dx * 0.08 - 18;
-        item.path.setAttribute("d", `M${cx.toFixed(1)} ${cy.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${item.curX.toFixed(1)} ${item.curY.toFixed(1)}`);
+        const wobble = tugged ? Math.sin(mascot.stateElapsed * 16) * 14 : 0;
+        const mx = item.curX + (cx - item.curX) * 0.52;
+        const my = Math.min(item.curY, cy) - Math.max(14, Math.abs(cy - item.curY) * 0.14) + wobble;
+        item.path.setAttribute("d", `M${item.curX.toFixed(1)} ${item.curY.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)}`);
         if (!staticMode) {
-          item.path.setAttribute("stroke-dashoffset", dashOffset.toFixed(1));
-          const u = (t * item.pulseSpeed + item.pulseOffset) % 1;
+          item.path.setAttribute("stroke-dashoffset", (tugged ? t * 42 : dashOffset).toFixed(1));
+          const u = 1 - ((t * (tugged ? item.pulseSpeed * 2.4 : item.pulseSpeed) + item.pulseOffset) % 1);
           const inv = 1 - u;
-          const px = inv * inv * cx + 2 * inv * u * mx + u * u * item.curX;
-          const py = inv * inv * cy + 2 * inv * u * my + u * u * item.curY;
+          const px = inv * inv * item.curX + 2 * inv * u * mx + u * u * cx;
+          const py = inv * inv * item.curY + 2 * inv * u * my + u * u * cy;
           const edgeFade = Math.min(1, u * 6, (1 - u) * 6);
           item.pulse.setAttribute("cx", px.toFixed(1));
           item.pulse.setAttribute("cy", py.toFixed(1));
-          item.pulse.setAttribute("opacity", (edgeFade * (compact ? 0.3 : 0.85)).toFixed(2));
+          item.pulse.setAttribute("r", tugged ? "3.2" : "2.4");
+          item.pulse.setAttribute("opacity", (edgeFade * (compact ? 0.3 : tugged ? 1 : 0.9)).toFixed(2));
         }
       }
     };
+
+    clawd.dataset.state = mascot.state;
 
     let raf = 0;
     let lastNow = 0;
