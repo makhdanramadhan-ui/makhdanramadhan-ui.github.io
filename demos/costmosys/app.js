@@ -12,6 +12,36 @@
   const fmtClock = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
   const fmtDateTime = (d) => `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}, ${pad(d.getHours())}.${pad(d.getMinutes())}.${pad(d.getSeconds())} WIB`;
   const fmtShortDate = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const NUM_ID = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
+  const fmtStampWib = (ts) => {
+    const d = new Date(ts + 7 * 3600e3);
+    return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth()+1)}/${d.getUTCFullYear()}, ${pad(d.getUTCHours())}.${pad(d.getUTCMinutes())}.${pad(d.getUTCSeconds())} WIB`;
+  };
+  const DEMO_HERD_NOW_MS = Date.UTC(2026, 10, 14, 14, 11, 18);
+  const COW_ROSTER = Object.freeze([
+    { id: 'S01', label: 'Sapi 1', centroidX: 585, spatialOrder: 5 },
+    { id: 'S02', label: 'Sapi 2', centroidX: 385, spatialOrder: 7 },
+    { id: 'S03', label: 'Sapi 3', centroidX: 257.5, spatialOrder: 8 },
+    { id: 'S04', label: 'Sapi 4', centroidX: 220, spatialOrder: 9 },
+    { id: 'S05', label: 'Sapi 5', centroidX: 562.5, spatialOrder: 6 },
+    { id: 'S06', label: 'Sapi 6', centroidX: 765, spatialOrder: 4 },
+    { id: 'S07', label: 'Sapi 7', centroidX: 957.5, spatialOrder: 3 },
+    { id: 'S08', label: 'Sapi 8', centroidX: 1332.5, spatialOrder: 2 },
+    { id: 'S09', label: 'Sapi 9', centroidX: 1670, spatialOrder: 1 },
+    { id: 'S10', label: 'Sapi 10', centroidX: 1860, spatialOrder: 0 }
+  ].map((item, idx, arr) => {
+    const pos = arr.length > 1 ? item.spatialOrder / (arr.length - 1) : 0;
+    return Object.freeze({
+      id: item.id,
+      label: item.label,
+      centroidX: item.centroidX,
+      order: idx,
+      spatialOrder: item.spatialOrder,
+      pos,
+      dsIdeal: pos * 5,
+      dhtIdeal: pos * 3
+    });
+  }));
   const SENSOR_NAMES = ['Titik 1 • Depan','Titik 2 • Depan','Titik 3 • Tengah','Titik 4 • Tengah','Titik 5 • Belakang','Titik 6 • Belakang'];
   const DHT_NAMES = ['DHT 1 • Depan Kanan','DHT 2 • Depan Kiri','DHT 3 • Belakang Kanan','DHT 4 • Belakang Kiri'];
   const COLORS = ['#bd6b3a','#9b831e','#328b70','#4a86ae','#9272bd','#b96787'];
@@ -47,6 +77,7 @@
     ],
     newRole: 'user',
     chartCleared: false,
+    selectedStallId: null,
   };
 
   function avg(arr) { const v = arr.filter(x => typeof x === 'number' && Number.isFinite(x)); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; }
@@ -107,6 +138,7 @@
      'logHead','logBody','logCount','btnLogNow','btnExport','btnClearLog','filterSensor',
      'eventList','btnClearEvents',
      'herdPill','herdMessage','herdMeta','herdDay','herdZones','herdSynthetic',
+     'cowStallGrid','cowStallEmpty','cowStallPill','cowStallBadges','cowStallPersonNote','cowStallDetail',
      'adminStatus','createUserForm','newUserName','newUserEmail','newUserPassword','btnCreateUser','userList','userCount',
      'currentAccountAvatar','currentAccountName','currentAccountRole','currentAccountEmail','currentAccountState',
      'sensorDialog','btnCloseSensors','sensorSection','sensorTitle','updateAge','sensorGrid','noSensor','humidityGrid','humidityCount',
@@ -465,7 +497,264 @@
   }
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
+  function buildSyntheticHerdView() {
+    if (!window.SCSHerd) return null;
+    const windowS = 28800;
+    const endTs = DEMO_HERD_NOW_MS - 15000;
+    const startTs = endTs - windowS * 1000;
+    const startLocal = new Date(startTs + 7 * 3600e3).toISOString().slice(0, 19) + '.000+07:00';
+    const dayKey = '2026-11-14';
+    const specs = [
+      ['S01', 'Sapi 1', 25200, 11340, 13860, 'standing', 1000],
+      ['S02', 'Sapi 2', 26400, 10560, 15840, 'lying', 1000],
+      ['S03', 'Sapi 3', 24000, 12000, 12000, 'standing', 1000],
+      ['S04', 'Sapi 4', 11520, 5184, 6336, 'unobserved', 120000],
+      ['S05', 'Sapi 5', 27000, 10800, 16200, 'lying', 1000],
+      ['S06', 'Sapi 6', 26000, 11180, 14820, 'lying', 1000],
+      ['S07', 'Sapi 7', 24600, 11808, 12792, 'standing', 1000],
+      ['S08', 'Sapi 8', 25800, 21930, 3870, 'standing', 1000],
+      ['S09', 'Sapi 9', 27600, 11040, 16560, 'lying', 1000],
+      ['S10', 'Sapi 10', 26800, 11256, 15544, 'lying', 1000]
+    ];
+    const stalls = {};
+    for (const [id, label, observedS, standingS, lyingS, latestPosture, lagMs] of specs) {
+      stalls[id] = {
+        label,
+        observedS,
+        standingS,
+        lyingS,
+        unobservedS: Math.max(0, windowS - observedS),
+        latestPosture,
+        lastSeenTs: endTs - lagMs
+      };
+    }
+    const seg = {
+      schemaVersion: 1,
+      video: 'sintetis.mp4',
+      windowStartTs: startTs,
+      windowEndTs: endTs,
+      startLocal,
+      tzOffsetH: 7,
+      windowS,
+      samples: 960,
+      everyS: 30,
+      maxGapS: 60,
+      ts: endTs + 1000,
+      boundary: 'exact',
+      person: { presentS: null, framesWithPerson: 4, samplesTotal: 960 },
+      countsVersion: 1,
+      counts: {
+        cow_standing: { mean: 5.2, max: 6 },
+        cow_lying: { mean: 3.8, max: 4 },
+        person: { mean: 0.3, max: 1 }
+      },
+      cowSeconds: { standing: 149760, lying: 109440 },
+      personSeconds: 8640,
+      zones: {
+        Zona_Makan: { durationsS: { standing: 8520, lying: 2280, mixed: 1560, partial: 3240, unobserved: 13200, gap: 0 } },
+        Zona_Istirahat: { durationsS: { standing: 3840, lying: 11280, mixed: 1320, partial: 2400, unobserved: 9960, gap: 0 } },
+        Zona_Minum: { durationsS: { standing: 2880, lying: 1080, mixed: 720, partial: 1440, unobserved: 22680, gap: 0 } }
+      },
+      stallVersion: 1,
+      stalls
+    };
+    return window.SCSHerd.view({ [dayKey]: { demo_01: seg } }, DEMO_HERD_NOW_MS);
+  }
+
+  function renderCowStallDetail(cow, summary) {
+    const detail = el.cowStallDetail;
+    if (!detail) return;
+    if (!cow) { detail.hidden = true; detail.replaceChildren(); return; }
+    const postureText = cow.posture === 'standing' ? 'Berdiri'
+      : cow.posture === 'lying' ? 'Berbaring'
+      : cow.posture === 'stale' ? 'Data lama'
+      : cow.posture === 'no_feed' ? 'Belum ada umpan'
+      : 'Kurang terlihat';
+    const sourceText = summary.postureSource === 'live' ? 'Kamera live'
+      : summary.postureSource === 'history' ? `Rekaman ${summary.day}`
+      : summary.postureSource === 'herd' ? 'Jendela pengamatan terbaru'
+      : summary.postureSource === 'stale' ? 'Data pengamatan lama'
+      : 'Belum ada umpan';
+    detail.hidden = false;
+    detail.replaceChildren();
+    const head = document.createElement('div');
+    head.className = 'cow-stall-detail-head';
+    const titleWrap = document.createElement('div');
+    titleWrap.className = 'cow-stall-detail-title';
+    const h3 = document.createElement('h3');
+    h3.textContent = `Rincian ${cow.displayName} (${cow.id})`;
+    const pill = document.createElement('span');
+    pill.className = 'status-pill ' + (cow.tone === 'ringan' ? 'waspada' : cow.tone);
+    pill.textContent = cow.score !== null ? `${cow.score}% · ${cow.category.toUpperCase()}` : cow.category.toUpperCase();
+    titleWrap.append(h3, pill);
+    const actions = document.createElement('div');
+    actions.className = 'cow-stall-detail-actions';
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'icon-button';
+    closeBtn.setAttribute('aria-label', `Tutup rincian ${cow.displayName}`);
+    closeBtn.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>';
+    closeBtn.addEventListener('click', () => {
+      const returnId = cow.id;
+      state.selectedStallId = null;
+      renderCowStalls();
+      document.querySelector(`.cow-stall-card[data-stall-id="${returnId}"]`)?.focus();
+    });
+    actions.append(closeBtn);
+    head.append(titleWrap, actions);
+
+    const grid = document.createElement('div');
+    grid.className = 'cow-stall-detail-grid';
+    const addItem = (label, value) => {
+      const row = document.createElement('div');
+      row.className = 'cow-stall-detail-item';
+      const s = document.createElement('span');
+      s.textContent = label;
+      const b = document.createElement('b');
+      b.textContent = value;
+      row.append(s, b);
+      grid.append(row);
+    };
+    addItem('Skor indikasi stres', cow.score !== null ? `${cow.score}% (${cow.category})` : cow.category);
+    addItem('Postur (bobot 30%)', cow.posturePts !== null ? `${postureText} · ${cow.posturePts}/30 poin` : postureText);
+    addItem('Suhu lokal (DS18B20)', cow.tempC !== null ? `${NUM_ID.format(cow.tempC)} °C · ${cow.dsLabel}${cow.dsExact ? '' : ' (sensor tetangga)'}` : '—');
+    addItem('Kelembapan lokal (DHT22)', cow.rhPct !== null ? `${NUM_ID.format(cow.rhPct)}% · ${cow.dhtLabel}${cow.dhtExact ? '' : ' (sensor tetangga)'}` : '—');
+    addItem('Iklim lokal (bobot 70%)', cow.thi !== null ? `THI ${NUM_ID.format(cow.thi)} · ${cow.climatePts}/70 poin` : (cow.climateMode === 'temp_only' ? `Estimasi suhu tanpa RH · ${cow.climatePts}/70 poin` : '—'));
+    addItem('Sumber postur', sourceText);
+    addItem('Durasi hari ini (berdiri / berbaring)', `${NUM_ID.format(cow.standingHours)} jam / ${NUM_ID.format(cow.lyingHours)} jam`);
+    addItem('Cakupan & terakhir terlihat', `${NUM_ID.format(cow.observedPct)}% · ${cow.lastSeenTs > 0 ? fmtStampWib(cow.lastSeenTs) : 'Belum terlihat'}`);
+    detail.append(head, grid);
+
+    if (cow.flagged) {
+      const flagBanner = document.createElement('div');
+      flagBanner.className = 'cow-stall-flag-banner';
+      const tag = document.createElement('span');
+      tag.className = 'cow-stall-flag-tag';
+      tag.textContent = 'BERBARING RENDAH';
+      const text = document.createElement('span');
+      text.textContent = 'Indikator sementara: proporsi berbaring sapi ini lebih rendah daripada median kandang.';
+      flagBanner.append(tag, text);
+      detail.append(flagBanner);
+    }
+    if (summary.personPresent) {
+      const personNote = document.createElement('p');
+      personNote.className = 'cow-stall-detail-note';
+      personNote.textContent = 'Catatan kehadiran orang: terdeteksi orang di kandang pada jendela ini sehingga postur berdiri dapat dipengaruhi aktivitas petugas.';
+      detail.append(personNote);
+    }
+    const mapNote = document.createElement('p');
+    mapNote.className = 'cow-stall-detail-note';
+    mapNote.textContent = 'Pemetaan sensor mengikuti posisi kanan-ke-kiri kamera (ESP kiri di sisi kanan kamera, ESP kanan di sisi kiri kamera). Ini indikator risiko stres panas, bukan diagnosis kesehatan.';
+    detail.append(mapNote);
+  }
+
+  function renderCowStalls() {
+    const grid = el.cowStallGrid, empty = el.cowStallEmpty, badges = el.cowStallBadges, note = el.cowStallPersonNote;
+    if (!grid || !empty || !window.SCSHerd) return;
+    grid.replaceChildren();
+    const r = readings();
+    const herdView = buildSyntheticHerdView();
+    const summary = window.SCSHerd.computeCowStalls({
+      roster: COW_ROSTER,
+      herdView,
+      dayKey: '2026-11-14',
+      liveStatus: null,
+      telemetry: { online: true, s: r.ds, h: r.dht, ts: DEMO_HERD_NOW_MS },
+      sensorLogs: [],
+      nowMs: DEMO_HERD_NOW_MS
+    });
+    if (note) {
+      note.hidden = !summary.personPresent;
+      note.textContent = summary.personPresent ? 'Terdeteksi orang di kandang pada jendela ini — postur berdiri dapat dipengaruhi kehadiran petugas, bukan semata-mata beban panas.' : '';
+    }
+    const setStallBadges = (items) => {
+      if (!badges) return;
+      badges.replaceChildren();
+      items.forEach(([text, kind], idx) => {
+        const span = document.createElement('span');
+        if (idx === 0) span.id = 'cowStallPill';
+        span.className = 'status-pill ' + kind;
+        span.textContent = text;
+        badges.append(span);
+      });
+    };
+    const beratCount = summary.cows.filter(c => c.category === 'Indikasi Berat').length;
+    if (!summary.hasStallData) {
+      setStallBadges([['MENUNGGU DATA PETAK', 'neutral']]);
+      empty.textContent = 'Menunggu data petak dari PC kandang.';
+      empty.hidden = false;
+      renderCowStallDetail(null, summary);
+      return;
+    }
+    if (summary.isStale) {
+      setStallBadges([['DATA LAMA', 'neutral']]);
+    } else if (summary.sensorStatus === 'waiting') {
+      setStallBadges([['MENUNGGU SENSOR', 'neutral']]);
+    } else if (summary.sensorStatus === 'no_sensor_data') {
+      setStallBadges([['TANPA DATA SENSOR', 'neutral']]);
+    } else if (beratCount > 0 || summary.flaggedCount > 0) {
+      const items = [];
+      if (beratCount > 0) items.push([`${beratCount} INDIKASI BERAT`, 'bahaya']);
+      if (summary.flaggedCount > 0) items.push([`${summary.flaggedCount} BERBARING RENDAH`, 'waspada']);
+      setStallBadges(items);
+    } else if (summary.postureSource === 'live') {
+      setStallBadges([['KAMERA LIVE', 'normal']]);
+    } else {
+      setStallBadges([[`${summary.cows.length} SAPI`, 'normal']]);
+    }
+    empty.hidden = true;
+    const postureLabel = p => p === 'standing' ? 'Berdiri' : p === 'lying' ? 'Berbaring' : p === 'stale' ? 'Data lama' : p === 'no_feed' ? 'Belum Ada Umpan' : 'Kurang Terlihat';
+    let selectedCow = null;
+    for (const cow of summary.cows) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'cow-stall-card';
+      card.dataset.stallId = cow.id;
+      card.dataset.tone = cow.tone;
+      const isSelected = state.selectedStallId === cow.id;
+      card.setAttribute('aria-pressed', String(isSelected));
+      card.setAttribute('aria-controls', 'cowStallDetail');
+      if (cow.flagged) card.dataset.flagged = 'true';
+      card.setAttribute('aria-label', `${cow.displayName}, ${cow.score !== null ? cow.score + '%, ' : ''}${cow.category}, ${postureLabel(cow.posture)}${cow.flagged ? ', berbaring rendah' : ''}`);
+      if (isSelected) selectedCow = cow;
+
+      const name = document.createElement('span');
+      name.className = 'cow-stall-name';
+      name.textContent = cow.displayName;
+      const box = document.createElement('span');
+      box.className = 'cow-stall-box';
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'cow-stall-svg');
+      svg.setAttribute('aria-hidden', 'true');
+      const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+      use.setAttribute('href', '#i-cow-topdown');
+      svg.append(use);
+      box.append(svg);
+
+      const score = document.createElement('span');
+      score.className = 'cow-stall-score';
+      score.textContent = cow.score !== null ? `${cow.score}%` : '—';
+      const cat = document.createElement('span');
+      cat.className = 'cow-stall-cat';
+      cat.textContent = cow.category;
+      card.append(name, box, score, cat);
+      if (cow.posture === 'standing' || cow.posture === 'lying') {
+        const pos = document.createElement('span');
+        pos.className = 'cow-stall-posture';
+        pos.textContent = postureLabel(cow.posture);
+        card.append(pos);
+      }
+      card.addEventListener('click', () => {
+        state.selectedStallId = state.selectedStallId === cow.id ? null : cow.id;
+        renderCowStalls();
+      });
+      grid.append(card);
+    }
+    renderCowStallDetail(selectedCow, summary);
+  }
+
   function renderHerd() {
+    renderCowStalls();
     el.herdPill.textContent = 'DATA SINTETIS';
     el.herdPill.className = 'status-pill neutral';
     el.herdMessage.textContent = 'Durasi zona di bawah adalah data sintetis untuk demo portofolio. Klip kamera di atas adalah rekaman asli.';
@@ -633,7 +922,18 @@
     el.menuBtn.addEventListener('click', () => el.sidebar.classList.contains('open') ? closeSidebar() : openSidebar());
     el.sideClose.addEventListener('click', closeSidebar);
     el.sideOverlay.addEventListener('click', closeSidebar);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSidebar(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (state.selectedStallId && state.view === 'herd') {
+          const returnId = state.selectedStallId;
+          state.selectedStallId = null;
+          renderCowStalls();
+          document.querySelector(`.cow-stall-card[data-stall-id="${returnId}"]`)?.focus();
+          return;
+        }
+        closeSidebar();
+      }
+    });
 
     $$('.side-link[data-page]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.page)));
     $$('[data-goto]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.goto)));
