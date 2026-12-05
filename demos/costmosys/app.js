@@ -19,20 +19,21 @@
   };
   const DEMO_HERD_NOW_MS = Date.UTC(2026, 10, 14, 14, 11, 18);
   const COW_ROSTER = Object.freeze([
-    { id: 'S01', label: 'Sapi 1', centroidX: 585, spatialOrder: 5 },
-    { id: 'S02', label: 'Sapi 2', centroidX: 385, spatialOrder: 7 },
-    { id: 'S03', label: 'Sapi 3', centroidX: 257.5, spatialOrder: 8 },
-    { id: 'S04', label: 'Sapi 4', centroidX: 220, spatialOrder: 9 },
-    { id: 'S05', label: 'Sapi 5', centroidX: 562.5, spatialOrder: 6 },
-    { id: 'S06', label: 'Sapi 6', centroidX: 765, spatialOrder: 4 },
-    { id: 'S07', label: 'Sapi 7', centroidX: 957.5, spatialOrder: 3 },
-    { id: 'S08', label: 'Sapi 8', centroidX: 1332.5, spatialOrder: 2 },
-    { id: 'S09', label: 'Sapi 9', centroidX: 1670, spatialOrder: 1 },
-    { id: 'S10', label: 'Sapi 10', centroidX: 1860, spatialOrder: 0 }
+    { id: 'S01', name: 'Lissa', label: 'Sapi 1', centroidX: 585, spatialOrder: 5 },
+    { id: 'S02', name: 'Jisoo', label: 'Sapi 2', centroidX: 385, spatialOrder: 7 },
+    { id: 'S03', name: 'Rosma', label: 'Sapi 3', centroidX: 257.5, spatialOrder: 8 },
+    { id: 'S04', name: 'Venus', label: 'Sapi 4', centroidX: 220, spatialOrder: 9 },
+    { id: 'S05', name: 'Mawar', label: 'Sapi 5', centroidX: 562.5, spatialOrder: 6 },
+    { id: 'S06', name: 'Bulan', label: 'Sapi 6', centroidX: 765, spatialOrder: 4 },
+    { id: 'S07', name: 'Eneng', label: 'Sapi 7', centroidX: 957.5, spatialOrder: 3 },
+    { id: 'S08', name: 'Jenie', label: 'Sapi 8', centroidX: 1332.5, spatialOrder: 2 },
+    { id: 'S09', name: 'Dinda', label: 'Sapi 9', centroidX: 1670, spatialOrder: 1 },
+    { id: 'S10', name: 'Citra', label: 'Sapi 10', centroidX: 1860, spatialOrder: 0 }
   ].map((item, idx, arr) => {
     const pos = arr.length > 1 ? item.spatialOrder / (arr.length - 1) : 0;
     return Object.freeze({
       id: item.id,
+      name: item.name,
       label: item.label,
       centroidX: item.centroidX,
       order: idx,
@@ -582,7 +583,7 @@
     const titleWrap = document.createElement('div');
     titleWrap.className = 'cow-stall-detail-title';
     const h3 = document.createElement('h3');
-    h3.textContent = `Rincian ${cow.displayName} (${cow.id})`;
+    h3.textContent = `Rincian ${cow.displayName} (${cow.stallLabel} · ${cow.id})`;
     const pill = document.createElement('span');
     pill.className = 'status-pill ' + (cow.tone === 'ringan' ? 'waspada' : cow.tone);
     pill.textContent = cow.score !== null ? `${cow.score}% · ${cow.category.toUpperCase()}` : cow.category.toUpperCase();
@@ -632,7 +633,7 @@
       tag.className = 'cow-stall-flag-tag';
       tag.textContent = 'BERBARING RENDAH';
       const text = document.createElement('span');
-      text.textContent = 'Indikator sementara: proporsi berbaring sapi ini lebih rendah daripada median kandang.';
+      text.textContent = `Indikator sementara: proporsi berbaring ${cow.displayName} lebih rendah daripada median kandang.`;
       flagBanner.append(tag, text);
       detail.append(flagBanner);
     }
@@ -715,12 +716,15 @@
       card.setAttribute('aria-pressed', String(isSelected));
       card.setAttribute('aria-controls', 'cowStallDetail');
       if (cow.flagged) card.dataset.flagged = 'true';
-      card.setAttribute('aria-label', `${cow.displayName}, ${cow.score !== null ? cow.score + '%, ' : ''}${cow.category}, ${postureLabel(cow.posture)}${cow.flagged ? ', berbaring rendah' : ''}`);
+      card.setAttribute('aria-label', `${cow.displayName} (${cow.stallLabel}, ${cow.id}), ${cow.score !== null ? cow.score + '%, ' : ''}${cow.category}, ${postureLabel(cow.posture)}${cow.flagged ? ', berbaring rendah' : ''}`);
       if (isSelected) selectedCow = cow;
 
       const name = document.createElement('span');
       name.className = 'cow-stall-name';
       name.textContent = cow.displayName;
+      const sub = document.createElement('span');
+      sub.className = 'cow-stall-sub';
+      sub.textContent = `${cow.stallLabel} · ${cow.id}`;
       const box = document.createElement('span');
       box.className = 'cow-stall-box';
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -737,7 +741,7 @@
       const cat = document.createElement('span');
       cat.className = 'cow-stall-cat';
       cat.textContent = cow.category;
-      card.append(name, box, score, cat);
+      card.append(name, sub, box, score, cat);
       if (cow.posture === 'standing' || cow.posture === 'lying') {
         const pos = document.createElement('span');
         pos.className = 'cow-stall-posture';
