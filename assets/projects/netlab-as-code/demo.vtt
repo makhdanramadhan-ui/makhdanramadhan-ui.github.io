@@ -1,0 +1,113 @@
+WEBVTT
+
+1
+00:00:00.800 --> 00:00:06.300
+netlab-as-code: multi-vendor network lab, device deploy with rollback, and dashboard.
+
+2
+00:00:07.500 --> 00:00:13.400
+Hand-editing FRR, RouterOS, and OpenWrt CLI configs leaves changes untested.
+
+3
+00:00:13.800 --> 00:00:19.500
+Two-stage YAML workflow: verify in Containerlab first, then deploy with rollback.
+
+4
+00:00:20.600 --> 00:00:26.800
+Labs page: start example topologies, import .pkt or Cisco configs, or create from template.
+
+5
+00:00:27.200 --> 00:00:33.000
+Switch active labs in the sidebar between the 7-node branch lab and 11-node sample lab.
+
+6
+00:00:33.400 --> 00:00:40.400
+CLI parity: make new-lab scaffolds a lab; make import-pkt converts .pkt with IMPORT_REPORT.md.
+
+7
+00:00:41.600 --> 00:00:47.000
+Live Cytoscape graph shows 11 nodes across FRR, RouterOS, OpenWrt, and Linux hosts.
+
+8
+00:00:47.400 --> 00:00:53.200
+Inspector displays FRR interfaces, RouterOS switch VLANs, and OpenWrt AP SSIDs.
+
+9
+00:00:53.600 --> 00:00:58.500
+Switch between dark and light themes directly from the sidebar footer.
+
+10
+00:00:59.500 --> 00:01:04.200
+Routing page shows live OSPF neighbors and routes on FRR r1 and RouterOS r3.
+
+11
+00:01:04.500 --> 00:01:09.000
+Switch tables show RouterOS bridge0 VLANs and learned MAC entries on sw1.
+
+12
+00:01:09.300 --> 00:01:13.800
+Policy page lists ordered zone firewall rules with default-drop and lockout guard.
+
+13
+00:01:14.600 --> 00:01:20.800
+Tests page runs pytest suites generated from declarative expectations.yml rules.
+
+14
+00:01:21.200 --> 00:01:28.500
+Live WebSocket output streams reachability, path, failover, firewall, and VLAN checks (2.5x).
+
+15
+00:01:28.900 --> 00:01:35.800
+Run finishes with 40 passed and 1 skipped (real-hardware OTA check skipped in containers).
+
+16
+00:01:36.200 --> 00:01:41.500
+Returning to Policy shows each firewall rule linked to its latest passed test outcome.
+
+17
+00:01:42.600 --> 00:01:48.200
+Chaos page cuts primary link r1-eth1--r2-eth1 between h1 and h2 to test OSPF failover.
+
+18
+00:01:48.600 --> 00:01:54.600
+Link drops to down; traffic reroutes from primary path r2 to backup RouterOS router r3.
+
+19
+00:01:55.000 --> 00:02:00.500
+Measured convergence: 318.23 ms. The link restores to up and history persists in SQLite.
+
+20
+00:02:01.600 --> 00:02:08.200
+Device stage: make plan diffs desired r3 YAML against RouterOS CHR over API.
+
+21
+00:02:08.600 --> 00:02:16.400
+make apply saves a pre-apply .rsc backup, applies changes, and runs checks (2x).
+
+22
+00:02:16.800 --> 00:02:23.400
+Standalone make verify confirms RouterOS state: 51 passed, 38 lab-only skipped.
+
+23
+00:02:24.500 --> 00:02:30.400
+Injecting a broken r3.yml (interfaces: []) tests automatic rollback in make apply.
+
+24
+00:02:30.800 --> 00:02:37.600
+Pre-apply backup is saved before changes are pushed and pytest runs (2x).
+
+25
+00:02:38.000 --> 00:02:43.500
+3 tests fail; netlab rolls r3 back and make plan reports no changes.
+
+26
+00:02:44.500 --> 00:02:49.800
+Honest scope: verified in CI against RouterOS 7.18.2 CHR, not physical hardware.
+
+27
+00:02:50.100 --> 00:02:55.400
+Wireless radio/OTA is not emulated; Cisco IOS rendering is not live-tested in CI.
+
+28
+00:02:55.700 --> 00:03:01.700
+MIT: github.com/makhdanramadhan-ui/netlab-as-code | Music: Floating Cities, Kevin MacLeod (CC BY 4.0).
