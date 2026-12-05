@@ -1132,14 +1132,14 @@
         <div class="wrap">
           <div class="section-heading" data-reveal>
             <h2 id="t-ind">PLC automations</h2>
-            <p>I enjoy building logic control and structured systems, so beyond Semester 4 coursework I built solo PLC projects on an Omron CP1H in CX-Programmer, connected through CX-Server OPC to 3D scenes in Factory I/O.</p>
+            <p>Omron CP1H ladder logic in CX-Programmer linked through CX-Server OPC to 3D scenes in Factory I/O, covering both solo builds and Semester 4 group coursework.</p>
           </div>
           <div class="clips">
             <article class="clip" id="plc-height-sorting" data-areas="industrial" data-reveal data-spotlight>
               <div class="clip-text">
                 <h3>Height Sorting Conveyor</h3>
                 <p class="meta"><b>Solo personal project</b> · Industrial Automation · PLC</p>
-                <p>Sorts medium and tall boxes on a simulated line using Omron CP1H ladder logic in CX-Programmer, linked to Factory I/O over CX-Server OPC (<code>OMRON.OpenDataServer</code>). A seal-in circuit (<code>I:0.00</code> START, normally closed <code>I:0.01</code> STOP, <code>Q:100.00</code> STARTMACHINE) runs the conveyors while timers <code>TIM0000</code> to <code>TIM0003</code> pace the emitter, Roller Stop 1, and pivot arm. A light-array height sensor checks each held box so the pivot arm diverts medium boxes to the side lane while tall boxes continue straight.</p>
+                <p>I built this on my own because I enjoy turning a physical process into clear, step-by-step control logic. It sorts medium and tall boxes on a simulated line using Omron CP1H ladder logic in CX-Programmer, linked to Factory I/O over CX-Server OPC (<code>OMRON.OpenDataServer</code>). A seal-in circuit (<code>I:0.00</code> START, normally closed <code>I:0.01</code> STOP, <code>Q:100.00</code> STARTMACHINE) runs the conveyors while timers <code>TIM0000</code> to <code>TIM0003</code> pace the emitter, Roller Stop 1, and pivot arm. A light-array height sensor checks each held box so the pivot arm diverts medium boxes to the side lane while tall boxes continue straight.</p>
                 <ul class="tech-chips" aria-label="Technologies used">
                   <li>Omron CP1H</li>
                   <li>CX-Programmer</li>
@@ -1230,7 +1230,7 @@
               <div class="clip-text">
                 <h3>Color Sorting Conveyor</h3>
                 <p class="meta"><b>Solo personal project</b> · Industrial Automation · PLC</p>
-                <p>Sorts blue and green parts across three output lanes using Omron CP1H ladder logic in CX-Programmer, linked to Factory I/O through CX-Server OPC (<code>OMRON.OpenDataServer</code>). The start/stop seal-in (<code>I:0.00</code> ON, normally closed <code>I:0.01</code> OFF, <code>Q:100.00</code> STARTMACHINE) drives all five conveyors (<code>CONV1</code>–<code>CONV5</code>) and the wheel sorter forward belt from <code>Q:100.01</code>, while timers pace the emitter and Roller Stop 0. Two vision sensors (<code>VISIONBIRU</code> at <code>I:0.06</code> and <code>VISIONHIJAU</code> at <code>I:0.07</code>) latch the pop-up wheel sorter right (<code>20.01</code>) or left (<code>21.00</code>) on timed divert cycles.</p>
+                <p>I took this on independently out of a pull toward logical systems and sequencing sensors and actuators cleanly. It sorts blue and green parts across three output lanes using Omron CP1H ladder logic in CX-Programmer, linked to Factory I/O through CX-Server OPC (<code>OMRON.OpenDataServer</code>). The start/stop seal-in (<code>I:0.00</code> ON, normally closed <code>I:0.01</code> OFF, <code>Q:100.00</code> STARTMACHINE) drives all five conveyors (<code>CONV1</code>–<code>CONV5</code>) and the wheel sorter forward belt from <code>Q:100.01</code>, while timers pace the emitter and Roller Stop 0. Two vision sensors (<code>VISIONBIRU</code> at <code>I:0.06</code> and <code>VISIONHIJAU</code> at <code>I:0.07</code>) latch the pop-up wheel sorter right (<code>20.01</code>) or left (<code>21.00</code>) on timed divert cycles.</p>
                 <ul class="tech-chips" aria-label="Technologies used">
                   <li>Omron CP1H</li>
                   <li>CX-Programmer</li>
