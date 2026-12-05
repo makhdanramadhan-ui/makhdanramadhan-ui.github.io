@@ -314,10 +314,10 @@
     const textRange = document.createRange();
 
     const mobileCoords = {
-      opencode: [12, 24],
-      claudecode: [88, 24],
-      omp: [11, 78],
-      antigravity: [89, 78],
+      opencode: [9, 24],
+      claudecode: [9, 38],
+      omp: [9, 82],
+      antigravity: [9, 95],
     };
 
     const items = nodes.map((el, i) => {
