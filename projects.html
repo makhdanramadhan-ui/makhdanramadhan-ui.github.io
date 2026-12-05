@@ -1132,7 +1132,7 @@
         <div class="wrap">
           <div class="section-heading" data-reveal>
             <h2 id="t-ind">PLC automations</h2>
-            <p>Omron CP1H ladder logic in CX-Programmer linked through CX-Server OPC to 3D scenes in Factory I/O. Starts with two Semester 4 group coursework builds, followed by solo sorting conveyors built out of an interest in logic control.</p>
+            <p>Omron CP1H ladder logic in CX-Programmer linked through CX-Server OPC to 3D scenes in Factory I/O. Starts with two Semester 4 group coursework builds, followed by three solo builds driven by an interest in logic control.</p>
           </div>
           <div class="clips">
             <article class="clip" id="plc-conveyor" data-areas="industrial" data-reveal data-spotlight>
@@ -1522,6 +1522,98 @@
                       <li>Each emitter pulse latches <code>ROLLERSTOP</code> (<code>I:0.03</code>) for 7 s via <code>TIM0002</code> before <code>STOPROLLERSTOP</code> (<code>I:0.04</code>) releases the part toward the sorting junction.</li>
                       <li><code>VISIONBIRU</code> (<code>I:0.06</code>) latches <code>WHEELSORTERRIGHT</code> (<code>20.01</code>) for 15 s via <code>TIM0003</code> to route blue parts right; <code>VISIONHIJAU</code> (<code>I:0.07</code>) latches <code>WHEELSORTERLEFT</code> (<code>21.00</code>) for 15 s via <code>TIM0004</code> to route green parts left.</li>
                     </ul>
+                  </div>
+                </div>
+              </details>
+            </article>
+
+            <article class="clip" id="plc-packing" data-areas="industrial" data-reveal data-spotlight>
+              <div class="clip-text">
+                <h3>Packing Conveyor</h3>
+                <p class="meta"><b>Solo personal project</b> · Industrial Automation · PLC</p>
+                <p>Packing was the one I wanted to get right for the timing alone: every box has to wait, fill, and leave on cue. It packs green and blue parts into boxes on a simulated line using Omron CP1H ladder logic in CX-Programmer, linked to Factory I/O over CX-Server OPC (<code>OMRON.OpenDataServer</code>). A seal-in circuit (<code>I:0.00</code> ON, normally closed <code>I:0.01</code> OFF, <code>Q:100.00</code> START) drives all conveyors from <code>Q:100.01</code> while <code>TIM0002</code> (#500, 50 s) re-emits empty boxes on <code>10.00</code>. When the diffuse sensor (<code>I:0.02</code>) latches <code>15.00</code> PROSES, Roller Stop 0 (<code>20.00</code>) holds the box while two elevated belts drop green and blue products via <code>10.01</code> EMITTER2 until <code>TIM0000</code> (#200, 20 s) breaks the latch and releases it.</p>
+                <ul class="tech-chips" aria-label="Technologies used">
+                  <li>Omron CP1H</li>
+                  <li>CX-Programmer</li>
+                  <li>CX-Server OPC</li>
+                  <li>Factory IO</li>
+                  <li>Ladder Logic</li>
+                </ul>
+              </div>
+              <div class="clip-shots">
+                <figure class="figure wide" id="plc-packing-demo">
+                  <video class="figure-video is-32-17" width="1280" height="680" controls preload="metadata" playsinline poster="assets/projects/plc/packing-poster.jpg">
+                    <source src="assets/projects/plc/packing-demo.mp4" type="video/mp4">
+                  </video>
+                  <figcaption>
+                    Demo walkthrough (2:21): CX-Programmer live ladder monitor alongside the Factory I/O packing conveyor run.
+                    <span class="video-credit">Music: "Clean Soul" Kevin MacLeod (<a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300033" target="_blank" rel="noopener">incompetech.com</a>), Licensed under Creative Commons: By Attribution 4.0 License (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">creativecommons.org/licenses/by/4.0/</a>).</span>
+                  </figcaption>
+                </figure>
+                <figure class="figure">
+                  <a class="figure-trigger" href="assets/projects/plc/packing-scene-overview.webp" data-title="Packing Conveyor — Factory I/O scene">
+                    <img src="assets/projects/plc/packing-scene-overview.webp" width="1003" height="717" loading="lazy" alt="Factory I/O overview of the Packing Conveyor: central roller conveyor with Roller Stop 0 and diffuse sensor flanked by two elevated product belt conveyors">
+                  </a>
+                  <figcaption>Factory I/O scene: central roller conveyor flanked by two elevated product belts.</figcaption>
+                </figure>
+                <figure class="figure">
+                  <a class="figure-trigger" href="assets/projects/plc/packing-opc-points.webp" data-title="Packing Conveyor — CX-Server OPC points">
+                    <img src="assets/projects/plc/packing-opc-points.webp" width="910" height="580" loading="lazy" alt="CX-Server OPC Project Editor listing 14 points in group PackingConveyor on New PLC 1: CONV3 to CONV5 and CONVEYOR to CONVEYOR 2 at 100.1, ROLLERSTOP at 20.0, START at 0.0, STOP at 0.1, WADAH at 10.0, barang biru and barang ijo at 10.1, diff sensor 1 at 0.2, and lampu selseai at 12.0">
+                  </a>
+                  <figcaption>CX-Server OPC: 14 points in PackingConveyor and their PLC addresses.</figcaption>
+                </figure>
+                <figure class="figure">
+                  <a class="figure-trigger" href="assets/projects/plc/packing-driver-mapping.webp" data-title="Packing Conveyor — Factory I/O OPC driver">
+                    <img src="assets/projects/plc/packing-driver-mapping.webp" width="765" height="531" loading="lazy" alt="Factory I/O OPC Client DA/UA driver connected to OMRON.OpenDataServer.1 with 14 PackingConveyor tags binding START, STOP, and Diffuse Sensor 4 to belt and roller conveyors, Roller Stop 0, Emitter 1 to Emitter 3, and SELESAI lamp">
+                  </a>
+                  <figcaption>Factory I/O OPC driver connected to OMRON.OpenDataServer.1 with all 14 tags bound.</figcaption>
+                </figure>
+                <figure class="figure is-ladder">
+                  <a class="figure-trigger" href="assets/projects/plc/packing-ladder-full.webp" data-title="Packing Conveyor — Complete ladder program (10 rungs)" data-scrollable="true">
+                    <img src="assets/projects/plc/packing-ladder-thumb.webp" width="712" height="534" loading="lazy" alt="CX-Programmer ladder diagram for Packing Conveyor showing rungs 0 to 3: ON/OFF seal-in on Q:100.00, conveyors on Q:100.01, TIM0002 (#500) box re-emit timer, EMITTER1 on 10.00, and TIM0001 (#50)">
+                  </a>
+                  <figcaption>Complete ladder program (10 rungs): click to open scrollable full-width viewer.</figcaption>
+                </figure>
+              </div>
+              <details class="more study-more">
+                <summary><span class="toggle" aria-hidden="true"></span>Read the ladder logic &amp; I/O map</summary>
+                <div class="detail detail-grid">
+                  <div>
+                    <table class="data io-map">
+                      <caption>I/O addresses, timers, and tags used in the ladder</caption>
+                      <thead><tr><th scope="col">Address</th><th scope="col">Tag</th><th scope="col">Role</th></tr></thead>
+                      <tbody>
+                        <tr><th scope="row">I:0.00</th><td>ON</td><td>Start button</td></tr>
+                        <tr><th scope="row">I:0.01</th><td>OFF</td><td>Stop button, normally closed on run rung</td></tr>
+                        <tr><th scope="row">I:0.02</th><td>DIFFUSE</td><td>Diffuse sensor detecting box at packing station</td></tr>
+                        <tr><th scope="row">Q:100.00</th><td>START</td><td>System run seal-in bit</td></tr>
+                        <tr><th scope="row">Q:100.01</th><td>MULAI</td><td>All belt and roller conveyors</td></tr>
+                        <tr><th scope="row">10.00</th><td>EMITTER1</td><td>Empty container emitter</td></tr>
+                        <tr><th scope="row">30.00</th><td>WADAHH</td><td>Container emitter reset bit</td></tr>
+                        <tr><th scope="row">15.00</th><td>PROSES</td><td>Packing cycle seal-in bit</td></tr>
+                        <tr><th scope="row">10.01</th><td>EMITTER2</td><td>Green and blue product emitters</td></tr>
+                        <tr><th scope="row">20.00</th><td>ROLLERSTOP</td><td>Roller Stop 0 actuator</td></tr>
+                        <tr><th scope="row">10.02</th><td>STOPEMITTER2</td><td>Breaks PROSES seal-in after fill time</td></tr>
+                        <tr><th scope="row">12.00</th><td>SELESAI</td><td>Finished lamp latched by OFF and NC ON</td></tr>
+                        <tr><th scope="row">TIM0002 / TIM0001</th><td>#500 / #50</td><td>50 s box re-emit interval and 5 s WADAHH reset</td></tr>
+                        <tr><th scope="row">TIM0000</th><td>#200 (20 s)</td><td>Product fill duration before releasing the box</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div>
+                    <h4>How it runs</h4>
+                    <ul>
+                      <li><code>ON</code> (<code>I:0.00</code>) and normally closed <code>OFF</code> (<code>I:0.01</code>) latch <code>START</code> (<code>Q:100.00</code>), which energizes <code>MULAI</code> (<code>Q:100.01</code>) to run all conveyors and starts <code>TIM0002</code> (#500, 50 s) when <code>WADAHH</code> (<code>30.00</code>) is off.</li>
+                      <li><code>ON</code> or <code>T0002</code> fires <code>EMITTER1</code> (<code>10.00</code>) to spawn an empty box; <code>TIM0001</code> (#50) then sets <code>WADAHH</code> (<code>30.00</code>) to reset the 50 s re-emit cycle.</li>
+                      <li>When the box reaches the diffuse sensor (<code>I:0.02</code>), it latches <code>PROSES</code> (<code>15.00</code>) through normally closed <code>STOPEMITTER2</code> (<code>10.02</code>), driving <code>EMITTER2</code> (<code>10.01</code>) and <code>ROLLERSTOP</code> (<code>20.00</code>) to hold and fill the box.</li>
+                      <li><code>EMITTER2</code> runs <code>TIM0000</code> (#200, 20 s), which sets <code>STOPEMITTER2</code> (<code>10.02</code>) to break the <code>PROSES</code> latch and release the filled box. Pressing <code>OFF</code> with <code>ON</code> inactive latches <code>SELESAI</code> (<code>12.00</code>).</li>
+                    </ul>
+                    <figure class="figure">
+                      <a class="figure-trigger" href="assets/projects/plc/packing-scene-angle.webp" data-title="Packing Conveyor — Side view of platforms and control cabinet">
+                        <img src="assets/projects/plc/packing-scene-angle.webp" width="766" height="567" loading="lazy" alt="Side angle of the Factory I/O Packing Conveyor showing the entry roller conveyor, elevated product belts, control cabinet, and exit remover">
+                      </a>
+                      <figcaption>Side angle: entry roller conveyor, elevated product belts, control cabinet, and exit remover.</figcaption>
+                    </figure>
                   </div>
                 </div>
               </details>
