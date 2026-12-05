@@ -390,6 +390,10 @@ code {
   object-fit: contain;
 }
 
+.figure-video.is-32-17 {
+  aspect-ratio: 32 / 17;
+}
+
 .figure-video:focus-visible {
   outline: 2px solid var(--link);
   outline-offset: 3px;
