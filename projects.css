@@ -942,6 +942,14 @@ code {
   gap: 20px 16px;
 }
 
+.even-gallery .figure.is-wide {
+  grid-column: 1 / -1;
+}
+
+.even-gallery .figure.is-wide img {
+  aspect-ratio: 16 / 9;
+}
+
 .proto-visual.trio-gallery {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
