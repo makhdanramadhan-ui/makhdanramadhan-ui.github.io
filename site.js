@@ -27,6 +27,25 @@
     });
   }
 
+  for (const facade of document.querySelectorAll(".yt-facade[data-yt-src]")) {
+    facade.addEventListener("click", () => {
+      const iframe = document.createElement("iframe");
+      const raw = facade.dataset.ytSrc;
+      const sep = raw.includes("?") ? "&" : "?";
+      iframe.src = `${raw}${sep}autoplay=1`;
+      iframe.title = facade.dataset.ytTitle || "YouTube video";
+      if (facade.dataset.ytWidth) iframe.width = facade.dataset.ytWidth;
+      if (facade.dataset.ytHeight) iframe.height = facade.dataset.ytHeight;
+      const allowFs = facade.dataset.ytFs !== "0";
+      iframe.allow = allowFs
+        ? "autoplay; encrypted-media; picture-in-picture; fullscreen"
+        : "autoplay; encrypted-media; picture-in-picture";
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      if (allowFs) iframe.allowFullscreen = true;
+      facade.replaceWith(iframe);
+    });
+  }
+
   for (const card of document.querySelectorAll("[data-spotlight]")) {
     card.addEventListener(
       "pointermove",

@@ -746,7 +746,8 @@ code {
 }
 
 .hw-video iframe,
-.walkthrough iframe {
+.walkthrough iframe,
+.yt-facade {
   display: block;
   width: 100%;
   height: auto;
@@ -756,8 +757,63 @@ code {
   background: #121212;
 }
 
-.hw-video iframe {
+.hw-video iframe,
+.hw-video .yt-facade {
   aspect-ratio: 9 / 16;
+}
+
+.yt-facade {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.yt-facade:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+
+.yt-facade img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s var(--ease-spring), filter 0.25s var(--ease-out);
+}
+
+.yt-facade:hover img,
+.yt-facade:focus-visible img {
+  transform: scale(1.02);
+  filter: brightness(0.84);
+}
+
+.yt-play {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 1px solid rgb(255 255 255 / 0.26);
+  border-radius: 50%;
+  background: rgb(16 16 18 / 0.82);
+  box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.75);
+  color: #fff;
+  transform: translate(-50%, -50%);
+  transition: transform 0.22s var(--ease-spring), background-color 0.2s var(--ease-out);
+}
+
+.yt-play svg {
+  width: 24px;
+  height: 24px;
+  margin-left: 3px;
+  fill: currentColor;
+}
+
+.yt-facade:hover .yt-play,
+.yt-facade:focus-visible .yt-play {
+  background: rgb(28 28 32 / 0.94);
+  transform: translate(-50%, -50%) scale(1.08);
 }
 
 .video-shell:fullscreen {
