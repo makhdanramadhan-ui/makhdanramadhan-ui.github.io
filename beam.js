@@ -543,6 +543,9 @@ void main() {
   let lastNow = 0;
   let onScreen = true;
   let alive = true;
+  let booted = false;
+  let cachedScene = null;
+  let lastDrawNow = 0;
 
   const markSource = (active) => {
     if (!source) return;
@@ -646,7 +649,7 @@ void main() {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    const scene = layout();
+    const scene = cachedScene;
     if (!scene) return false;
     const state = introState(scene);
     const { unit, columnX, target, sourceRect } = scene;
@@ -683,7 +686,8 @@ void main() {
   const resize = () => {
     const width = Math.max(1, holder.clientWidth);
     const height = Math.max(1, holder.clientHeight);
-    const deviceRatio = Math.min(devicePixelRatio || 1, MAX_DEVICE_RATIO);
+    const maxRatio = width <= 760 ? 1.25 : MAX_DEVICE_RATIO;
+    const deviceRatio = Math.min(devicePixelRatio || 1, maxRatio);
     const longest = Math.max(width, height) * deviceRatio;
     const ratio = (longest > MAX_CANVAS_SIDE ? (deviceRatio * MAX_CANVAS_SIDE) / longest : deviceRatio) * quality;
     const pixelWidth = Math.max(1, Math.round(width * ratio));
@@ -723,12 +727,27 @@ void main() {
     return Math.abs(lens.strength - goal) > 0.002 || Math.hypot(lens.vx, lens.vy) > 0.5;
   };
 
+  const stop = () => {
+    if (frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    lastNow = 0;
+    lastDrawNow = 0;
+  };
+
   const tick = (now) => {
     frame = 0;
-    if (!alive || !onScreen || document.hidden) return;
+    if (!booted || !alive || !onScreen || document.hidden) return;
+    const minFrameMs = view.width <= 760 ? 33 : 16;
+    if (lastDrawNow && now - lastDrawNow < minFrameMs) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
     if (lastNow && !frozen) watchFrameTime(now - lastNow);
     const dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 1 / 60;
     lastNow = now;
+    lastDrawNow = now;
     const animating = !reduceMotion && !frozen;
     if (animating) clock += dt * look.speed;
     const introducing = introTime < SETTLE_SECONDS;
@@ -739,11 +758,13 @@ void main() {
   };
 
   const wake = () => {
-    if (!frame && alive && onScreen && !document.hidden) frame = requestAnimationFrame(tick);
+    if (booted && !frame && alive && onScreen && !document.hidden) frame = requestAnimationFrame(tick);
   };
 
   const relayout = () => {
+    if (!booted) return;
     resize();
+    cachedScene = layout();
     render();
     wake();
   };
@@ -756,11 +777,14 @@ void main() {
     if (onScreen) {
       lastNow = 0;
       wake();
+    } else {
+      stop();
     }
   }).observe(holder);
   addEventListener(
     "pointermove",
     (event) => {
+      if (!booted) return;
       const box = holder.getBoundingClientRect();
       pointer.x = event.clientX - box.left;
       pointer.y = event.clientY - box.top;
@@ -774,14 +798,25 @@ void main() {
     wake();
   });
   document.addEventListener("visibilitychange", () => {
-    lastNow = 0;
-    wake();
+    if (document.hidden) stop();
+    else wake();
   });
   canvas.addEventListener("webglcontextlost", () => {
     alive = false;
-    cancelAnimationFrame(frame);
+    stop();
     markSource(false);
   });
 
-  relayout();
+  const boot = () => {
+    if (booted) return;
+    booted = true;
+    relayout();
+  };
+
+  const deferBoot = () => {
+    if ("requestIdleCallback" in window) requestIdleCallback(boot, { timeout: 600 });
+    else setTimeout(boot, 120);
+  };
+  if (document.readyState === "complete") requestAnimationFrame(deferBoot);
+  else addEventListener("load", () => requestAnimationFrame(deferBoot), { once: true });
 })();

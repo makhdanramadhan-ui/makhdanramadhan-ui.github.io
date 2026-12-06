@@ -210,6 +210,7 @@
   height: 560px;
   pointer-events: none;
   overflow: visible;
+  contain: layout style;
 }
 
 .hero-harness-links {
@@ -832,6 +833,11 @@
   font-weight: 700;
   animation: node-bob 5s ease-in-out infinite;
   animation-delay: calc(var(--i) * -0.6s);
+  animation-play-state: paused;
+}
+
+.is-inview .network-avatar {
+  animation-play-state: running;
 }
 
 .network-avatar img {
@@ -1052,6 +1058,11 @@
   gap: 10px;
   width: max-content;
   animation: marquee 36s linear infinite;
+  animation-play-state: paused;
+}
+
+.is-inview .tool-row {
+  animation-play-state: running;
 }
 
 .tool-row.is-reverse {
@@ -1165,6 +1176,11 @@
   height: 15px;
   background: var(--mint);
   animation: cursor-blink 1.1s steps(1) infinite;
+  animation-play-state: paused;
+}
+
+.is-inview .t-cursor i {
+  animation-play-state: running;
 }
 
 .gpa {
@@ -1585,6 +1601,11 @@
   background: linear-gradient(var(--lilac) 0 16%, var(--mint) 30% 42%, var(--amber) 54% 62%, var(--lilac) 74%);
   animation: glow-rise 6s ease-in-out infinite alternate;
   animation-delay: calc(var(--lift) * -0.03s);
+  animation-play-state: paused;
+}
+
+.closing-glow.is-inview i {
+  animation-play-state: running;
 }
 
 .closing-glow i:nth-child(1),
@@ -1610,7 +1631,6 @@
   from {
     opacity: 0;
     transform: translateY(14px);
-    filter: blur(6px);
   }
 }
 
@@ -1747,6 +1767,21 @@
     height: 34px;
     padding: 6px;
     border-radius: 10px;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .panel-media-caption {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .gpa-amount::before {
+    filter: blur(14px);
+  }
+
+  .closing-glow {
+    filter: blur(12px) saturate(1.1);
   }
 
   .harness-tile img {

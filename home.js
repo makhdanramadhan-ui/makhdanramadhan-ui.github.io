@@ -375,7 +375,7 @@
       targetX: 0,
       state: "stand",
       prevState: "",
-      stateTimer: 2.8,
+      stateTimer: 4.5,
       stateElapsed: 0,
       dir: 1,
       stepClock: 0,
@@ -466,6 +466,7 @@
     let raf = 0;
     let idleTimer = 0;
     let lastNow = 0;
+    let lastDrawNow = 0;
     let elapsed = 0;
     let onScreen = true;
     const heroBox = { left: 0, top: 0, width: 1, height: 1 };
@@ -776,8 +777,14 @@
     const tick = (now) => {
       raf = 0;
       if (!onScreen || document.hidden || reduceMotion.matches) return;
+      const minStep = mobileQuery.matches ? 50 : 16;
+      if (lastDrawNow && now - lastDrawNow < minStep) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
       const dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 1 / 60;
       lastNow = now;
+      lastDrawNow = now;
       elapsed += dt;
       pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 4);
       pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 4);
@@ -969,7 +976,31 @@
   }
 
   startHeroClawd();
+  function startViewportAnimations() {
+    const targets = document.querySelectorAll("[data-network], .tool-marquee, .packet-term, .closing-glow");
+    if (!targets.length) return;
+    if (!("IntersectionObserver" in window)) {
+      for (const el of targets) el.classList.add("is-inview");
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          entry.target.classList.toggle("is-inview", entry.isIntersecting && !document.hidden);
+        }
+      },
+      { rootMargin: "80px 0px" },
+    );
+    for (const el of targets) observer.observe(el);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        for (const el of targets) el.classList.remove("is-inview");
+      }
+    });
+  }
+
   startShowcase();
+  startViewportAnimations();
   startPlcRotator();
   startNetwork();
   startAgentLog();
