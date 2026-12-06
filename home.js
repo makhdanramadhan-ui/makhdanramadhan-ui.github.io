@@ -32,6 +32,7 @@
         panels[i].hidden = !active;
       });
       if (focus) tabs[index].focus();
+      showcase.dispatchEvent(new CustomEvent("showcase:change", { detail: { panel: panels[index] } }));
       restartProgress();
     };
 
@@ -743,8 +744,74 @@
     wake();
   }
 
+  function startPlcRotator() {
+    const showcase = document.querySelector("[data-showcase]");
+    const panel = document.getElementById("panel-plc");
+    const rotator = panel?.querySelector("[data-plc-rotator]");
+    if (!showcase || !panel || !rotator) return;
+
+    const slides = [...rotator.querySelectorAll("img[data-plc-name]")];
+    const label = rotator.querySelector("[data-plc-label]");
+    const count = rotator.querySelector("[data-plc-count]");
+    if (slides.length < 2) return;
+
+    let current = 0;
+    let timer = 0;
+    let preloaded = false;
+
+    const show = (next) => {
+      current = (next + slides.length) % slides.length;
+      slides.forEach((img, i) => {
+        const active = i === current;
+        img.classList.toggle("is-active", active);
+        img.setAttribute("aria-hidden", String(!active));
+      });
+      const activeImg = slides[current];
+      const name = activeImg.dataset.plcName || "";
+      if (label) label.textContent = name;
+      if (count) count.textContent = `${current + 1} / ${slides.length}`;
+      panel.dataset.plcIndex = String(current);
+      panel.dataset.plcProject = name;
+    };
+
+    const preloadAll = () => {
+      if (preloaded) return;
+      preloaded = true;
+      for (const img of slides) {
+        img.loading = "eager";
+        if (img.decode) img.decode().catch(() => {});
+      }
+    };
+
+    const stop = () => {
+      clearInterval(timer);
+      timer = 0;
+      panel.dataset.plcRunning = "false";
+    };
+
+    const sync = () => {
+      const active = !panel.hidden && !document.hidden;
+      if (active) preloadAll();
+      if (!active || reduceMotion.matches) {
+        stop();
+        if (reduceMotion.matches) show(0);
+        return;
+      }
+      if (timer) return;
+      panel.dataset.plcRunning = "true";
+      timer = setInterval(() => show(current + 1), 2000);
+    };
+
+    showcase.addEventListener("showcase:change", sync);
+    document.addEventListener("visibilitychange", sync);
+    reduceMotion.addEventListener("change", sync);
+    show(0);
+    sync();
+  }
+
   startHeroClawd();
   startShowcase();
+  startPlcRotator();
   startNetwork();
   startAgentLog();
   startMarquee();

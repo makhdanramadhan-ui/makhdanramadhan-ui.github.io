@@ -261,16 +261,16 @@
               </div>
 
               <div class="window-panels">
-                <article class="project-panel" role="tabpanel" id="panel-costmosys" aria-labelledby="tab-costmosys">
-                  <figure class="panel-media"><img src="assets/projects/costmosys/detections.webp" width="1400" height="788" alt="YOLO26n detections of cows and people in a CCTV frame"></figure>
+                <div class="project-panel" role="tabpanel" id="panel-costmosys" aria-labelledby="tab-costmosys">
+                  <figure class="panel-media"><img src="assets/projects/costmosys/detections.webp" width="1400" height="788" fetchpriority="high" decoding="async" alt="YOLO26n detections of cows and people in a CCTV frame"></figure>
                   <div class="panel-copy">
                     <p class="panel-meta"><b>Coursework</b> · IoT · Machine Learning · Computer Vision · Firebase</p>
                     <h3>COSTMOSYS <span>Cow Stress Monitoring System</span></h3>
                     <p>Two-node ESP32 system with ESP-NOW, Firebase telemetry, and sprinkler relay control, plus a YOLO26n model that detects cows and people in CCTV frames.</p>
                     <p class="panel-links"><a href="projects.html#costmosys">Case study</a><a href="https://github.com/makhdanramadhan-ui/COSTMOSYS" target="_blank" rel="noopener">Repository</a></p>
                   </div>
-                </article>
-                <article class="project-panel" role="tabpanel" id="panel-agents" aria-labelledby="tab-agents" hidden>
+                </div>
+                <div class="project-panel" role="tabpanel" id="panel-agents" aria-labelledby="tab-agents" hidden>
                   <figure class="panel-media"><img src="assets/projects/lynx-control/ringkasan.webp?v=2" width="1600" height="1000" loading="lazy" alt="LyNx Agent Control overview with fleet status, agent network, RAM and bug cards, and VPS metrics in demo mode"></figure>
                   <div class="panel-copy">
                     <p class="panel-meta"><b>Solo personal project</b> · AI · Software · Automation</p>
@@ -278,8 +278,8 @@
                     <p>Nine Node.js services run on one Ubuntu VPS (2 vCPU, 2 GB RAM) under systemd, plus a 9Router model gateway. The services are written in TypeScript. A master tracker watches the other agents, reviews their work, and handles alerts. Telegram and a React web dashboard handle commands and history.</p>
                     <p class="panel-links"><a href="projects.html#agent-platform">Case study</a><a href="https://makhdanramadhan-ui.github.io/lynx-agent-control-demo/" target="_blank" rel="noopener">Demo</a></p>
                   </div>
-                </article>
-                <article class="project-panel" role="tabpanel" id="panel-notulagentic" aria-labelledby="tab-notulagentic" hidden>
+                </div>
+                <div class="project-panel" role="tabpanel" id="panel-notulagentic" aria-labelledby="tab-notulagentic" hidden>
                   <figure class="panel-media"><img src="assets/projects/notulagentic/document.webp" width="1440" height="900" loading="lazy" alt="NotulAgentic summary of a PDF with page citation chips and a source panel quoting the original sentence"></figure>
                   <div class="panel-copy">
                     <p class="panel-meta"><b>Solo personal project</b> · Desktop App · LLM · n8n · Automation</p>
@@ -287,8 +287,8 @@
                     <p>An open-source desktop app that summarizes documents, spreadsheets, meetings and WhatsApp exports, offline without an LLM or with any OpenAI-compatible model. Every point cites its source. Routines described in a chat are checked against a fixed set of blocks and run as workflows in an embedded n8n.</p>
                     <p class="panel-links"><a href="projects.html#notulagentic">Case study</a><a href="https://github.com/makhdanramadhan-ui/notulagentic" target="_blank" rel="noopener">Repository</a><a href="https://github.com/makhdanramadhan-ui/notulagentic/releases/latest" target="_blank" rel="noopener">Download</a></p>
                   </div>
-                </article>
-                <article class="project-panel" role="tabpanel" id="panel-rakitkarier" aria-labelledby="tab-rakitkarier" hidden>
+                </div>
+                <div class="project-panel" role="tabpanel" id="panel-rakitkarier" aria-labelledby="tab-rakitkarier" hidden>
                   <figure class="panel-media"><img src="assets/projects/rakitkarier/landing.webp" width="1440" height="585" loading="lazy" alt="RakitKarier landing page with a job search headline and a profile match preview"></figure>
                   <div class="panel-copy">
                     <p class="panel-meta"><b>Competition project</b> · SEVENT X · team of 4 · backend lead · Web · Next.js · Supabase</p>
@@ -296,17 +296,24 @@
                     <p>A live job search site for Indonesia that shows which requirements match a user’s profile, helps build a CV, and sends users to the official listing to apply. I built the backend: authentication, account security, profile APIs, and email notifications.</p>
                     <p class="panel-links"><a href="projects.html#rakitkarier">Case study</a><a href="https://rakitkarier.vercel.app/" target="_blank" rel="noopener">Live site</a><a href="https://github.com/makhdanramadhan-ui/sevent-x-job-platform" target="_blank" rel="noopener">Repository</a></p>
                   </div>
-                </article>
-                <article class="project-panel" role="tabpanel" id="panel-plc" aria-labelledby="tab-plc" hidden>
-                  <figure class="panel-media"><img src="assets/projects/plc/height-scene-overview.webp" width="1400" height="670" loading="lazy" alt="Factory I/O overview of the Height Sorting Conveyor with vertical height sensor, Roller Stop 1, pivot arm sorter, and side chute"></figure>
+                </div>
+                <div class="project-panel" role="tabpanel" id="panel-plc" aria-labelledby="tab-plc" hidden>
+                  <figure class="panel-media panel-media-rotator" data-plc-rotator>
+                    <img class="is-active" src="assets/projects/plc/conveyor-overview.webp" width="853" height="537" loading="lazy" decoding="async" data-plc-name="Conveyor control" alt="Factory I/O overview of dual fenced machining cells with bases and lids conveyors">
+                    <img src="assets/projects/plc/tank-scene-3d.webp" width="900" height="671" loading="lazy" decoding="async" aria-hidden="true" data-plc-name="Water-tank control" alt="Factory I/O water tank scene with fill valve, discharge valve, level gauge, and control box">
+                    <img src="assets/projects/plc/height-scene-overview.webp" width="1400" height="670" loading="lazy" decoding="async" aria-hidden="true" data-plc-name="Height Sorting Conveyor" alt="Factory I/O overview of the Height Sorting Conveyor with vertical height sensor, Roller Stop 1, pivot arm sorter, and side chute">
+                    <img src="assets/projects/plc/color-scene-overview.webp" width="1400" height="670" loading="lazy" decoding="async" aria-hidden="true" data-plc-name="Color Sorting Conveyor" alt="Factory I/O overview of the Color Sorting Conveyor with Roller Stop 0, Pop Up Wheel Sorter, and three output lanes">
+                    <img src="assets/projects/plc/packing-scene-overview.webp" width="1003" height="717" loading="lazy" decoding="async" aria-hidden="true" data-plc-name="Packing Conveyor" alt="Factory I/O overview of the Packing Conveyor with central roller conveyor and two elevated product belts">
+                    <figcaption class="panel-media-caption"><span data-plc-label>Conveyor control</span><span class="panel-media-count" data-plc-count>1 / 5</span></figcaption>
+                  </figure>
                   <div class="panel-copy">
                     <p class="panel-meta"><b>Coursework &amp; Solo</b> · Omron CP1H · CX-Programmer · CX-Server OPC · Factory I/O</p>
                     <h3>PLC automation <span>Factory I/O simulations</span></h3>
                     <p>Omron CP1H ladder logic in CX-Programmer linked to Factory I/O over CX-Server OPC. Semester 4 coursework: dual machining-cell conveyors and water-tank pump interlock. Solo builds: Height Sorting Conveyor (light-array sensor, pivot arm), Color Sorting Conveyor (vision sensors, pop-up wheel sorter), and Packing Conveyor (diffuse-sensor hold, dual product belts, 20 s fill timer).</p>
                     <p class="panel-links"><a href="projects.html#plc">All PLC projects</a><a href="https://www.youtube.com/watch?v=G-StfIa9DR0" target="_blank" rel="noopener">Conveyor video</a><a href="https://www.youtube.com/watch?v=fr9WfGdHkas" target="_blank" rel="noopener">Tank video</a><a href="projects.html#plc-height-sorting">Height sorting (Solo)</a><a href="projects.html#plc-color-sorting">Color sorting (Solo)</a><a href="projects.html#plc-packing">Packing (Solo)</a></p>
                   </div>
-                </article>
-                <article class="project-panel" role="tabpanel" id="panel-scafi" aria-labelledby="tab-scafi" hidden>
+                </div>
+                <div class="project-panel" role="tabpanel" id="panel-scafi" aria-labelledby="tab-scafi" hidden>
                   <figure class="panel-media"><img src="assets/projects/scafi/dashboard.webp" width="1400" height="625" loading="lazy" alt="SCAFI dashboard showing sensor readings and alert state"></figure>
                   <div class="panel-copy">
                     <p class="panel-meta"><b>Coursework</b> · Semester 4, mobile/IoT course · group of 4 · IoT · Embedded · Firebase · Telegram</p>
@@ -314,8 +321,8 @@
                     <p>A theft and fire alarm with an ultrasonic sensor, a DHT22, and buzzers that sends alerts to Firebase and Telegram when fire or intrusion thresholds are met.</p>
                     <p class="panel-links"><a href="projects.html#scafi">Case study</a><a href="demos/scafi/index.html">Demo</a></p>
                   </div>
-                </article>
-                <article class="project-panel" role="tabpanel" id="panel-doorlink" aria-labelledby="tab-doorlink" hidden>
+                </div>
+                <div class="project-panel" role="tabpanel" id="panel-doorlink" aria-labelledby="tab-doorlink" hidden>
                   <figure class="panel-media"><img src="assets/projects/doorlink/admin-dashboard-desktop.webp" width="1365" height="768" loading="lazy" alt="DoorLink admin dashboard on desktop"></figure>
                   <div class="panel-copy">
                     <p class="panel-meta"><b>Coursework</b> · Semester 4, Wireless Technology · group of 4 · IoT · Embedded · Networking · FastAPI</p>
@@ -323,8 +330,8 @@
                     <p>A boarding-house door lock built on ESP32, RFID, and MikroTik: open with a registered card or through a web page reachable only on the boarding-house Wi-Fi, with access logged by a FastAPI backend.</p>
                     <p class="panel-links"><a href="projects.html#doorlink">Case study</a><a href="demos/doorlink/index.html">Demo</a><a href="https://github.com/makhdanramadhan-ui/doorlink" target="_blank" rel="noopener">Repository</a></p>
                   </div>
-                </article>
-                <article class="project-panel" role="tabpanel" id="panel-vitaloop" aria-labelledby="tab-vitaloop" hidden>
+                </div>
+                <div class="project-panel" role="tabpanel" id="panel-vitaloop" aria-labelledby="tab-vitaloop" hidden>
                   <figure class="panel-media"><img src="assets/projects/vitaloop/wristband-in-use.webp" width="620" height="538" loading="lazy" alt="VitaLoop sensor wristband prototype worn on a wrist"></figure>
                   <div class="panel-copy">
                     <p class="panel-meta"><b>Coursework</b> · IoT · Embedded · Cloud · Data</p>
@@ -332,8 +339,8 @@
                     <p>Sensor wristband prototype streaming heart-rate and blood-oxygen readings to ThingsBoard on an AWS EC2 Ubuntu server, with data analysis in RStudio.</p>
                     <p class="panel-links"><a href="projects.html#vitaloop">Case study</a></p>
                   </div>
-                </article>
-                <article class="project-panel" role="tabpanel" id="panel-churn" aria-labelledby="tab-churn" hidden>
+                </div>
+                <div class="project-panel" role="tabpanel" id="panel-churn" aria-labelledby="tab-churn" hidden>
                   <figure class="panel-media"><img src="assets/projects/churn/app.webp" width="1280" height="960" loading="lazy" alt="Customer churn prediction Streamlit app"></figure>
                   <div class="panel-copy">
                     <p class="panel-meta"><b>Coursework</b> · Machine Learning · Data · Streamlit</p>
@@ -341,8 +348,8 @@
                     <p>Calibrated logistic regression on the IBM Telco dataset served in a Streamlit app for single and batch predictions.</p>
                     <p class="panel-links"><a href="projects.html#churn">Case study</a><a href="https://github.com/makhdanramadhan-ui/Machine-Learning-Project" target="_blank" rel="noopener">Repository</a></p>
                   </div>
-                </article>
-                <article class="project-panel" role="tabpanel" id="panel-wishnotes" aria-labelledby="tab-wishnotes" hidden>
+                </div>
+                <div class="project-panel" role="tabpanel" id="panel-wishnotes" aria-labelledby="tab-wishnotes" hidden>
                   <figure class="panel-media"><img src="assets/projects/wishnote/christmas-tree.webp" width="1365" height="1147" loading="lazy" alt="WishNotes Christmas tree board with ornaments holding messages"></figure>
                   <div class="panel-copy">
                     <p class="panel-meta"><b>Coursework</b> · Semester 3, Web Programming · group project · full-stack development · Web · Laravel · SQLite</p>
@@ -350,17 +357,17 @@
                     <p>A Laravel app for leaving notes on themed boards, including a Christmas tree board where visitors place ornaments with messages at chosen coordinates.</p>
                     <p class="panel-links"><a href="projects.html#wishnote">Case study</a><a href="demos/wishnotes/index.html">Demo</a><a href="https://github.com/makhdanramadhan-ui/WishNotes" target="_blank" rel="noopener">Repository</a></p>
                   </div>
-                </article>
-                <article class="project-panel" role="tabpanel" id="panel-netwatch" aria-labelledby="tab-netwatch" hidden>
-                  <figure class="panel-media"><img src="assets/projects/netwatch-rs/demo-poster.webp" width="1920" height="1080" loading="lazy" alt="netwatch-rs terminal UI showing live traffic and alerts"></figure>
+                </div>
+                <div class="project-panel" role="tabpanel" id="panel-netwatch" aria-labelledby="tab-netwatch" hidden>
+                  <figure class="panel-media"><img src="assets/projects/netwatch-rs/tui.webp" width="1700" height="1038" loading="lazy" decoding="async" alt="netwatch-rs terminal dashboard replaying sample_features.pcap showing 60-second traffic sparkline, protocol distribution, top talkers, Top Domains panel, and live anomaly alerts"></figure>
                   <div class="panel-copy">
                     <p class="panel-meta"><b>Personal project</b> · Rust · Network security · TUI</p>
                     <h3>netwatch-rs</h3>
                     <p>Terminal packet monitor and mini-IDS in Rust. Parses L2–L4, DNS, TLS SNI, and HTTP Host, reassembles IPv4/IPv6 fragments, formats local time zones, and flags port scans, SYN spikes, DNS bursts, fragment overlaps, and adaptive EWMA anomalies.</p>
                     <p class="panel-links"><a href="projects.html#netwatch-rs">Case study</a><a href="projects.html#netwatch-rs-demo">Watch demo</a><a href="https://github.com/makhdanramadhan-ui/netwatch-rs" target="_blank" rel="noopener">Repository</a></p>
                   </div>
-                </article>
-                <article class="project-panel" role="tabpanel" id="panel-netlab" aria-labelledby="tab-netlab" hidden>
+                </div>
+                <div class="project-panel" role="tabpanel" id="panel-netlab" aria-labelledby="tab-netlab" hidden>
                   <figure class="panel-media"><img src="assets/projects/netlab-as-code/dashboard.webp" width="1920" height="1080" loading="lazy" alt="netlab-as-code dashboard Topology view for the running sample lab with sidebar navigation, multi-vendor Cytoscape graph, r1 Inspector details, and OpenWrt AP summary"></figure>
                   <div class="panel-copy">
                     <p class="panel-meta"><b>Personal project</b> · Containerlab · FRRouting · RouterOS · Ansible · Python</p>
@@ -368,7 +375,7 @@
                     <p>Multi-vendor OSPF (with FRR BFD and tuned SPF/LSA timers for 131–350 ms failover), VLAN, firewall, and wireless lab in Containerlab configured from YAML via Ansible, deploying the same intent to RouterOS devices (plan, apply with backup and automatic rollback, verify; inventory names its lab via <code>netlab_lab</code>), with Packet Tracer/Cisco import and a FastAPI and React dashboard with persistent graph layouts.</p>
                     <p class="panel-links"><a href="projects.html#netlab-as-code">Case study</a><a href="projects.html#netlab-as-code-demo">Watch demo</a><a href="https://github.com/makhdanramadhan-ui/netlab-as-code" target="_blank" rel="noopener">Repository</a></p>
                   </div>
-                </article>
+                </div>
               </div>
             </div>
           </div>
