@@ -1631,6 +1631,67 @@
         </div>
       </section>
 
+      <section class="tier" id="digital-logic" data-tier aria-labelledby="t-logic">
+        <div class="wrap">
+          <div class="section-heading" data-reveal>
+            <h2 id="t-logic">Digital logic IC builds</h2>
+            <p>Early-semester coursework built with discrete digital logic ICs and no microcontroller.</p>
+          </div>
+
+          <article class="proto" id="countmeter" data-areas="embedded" data-reveal data-spotlight>
+            <div class="proto-text">
+              <h3>Countmeter</h3>
+              <p class="meta"><b>Coursework</b> · Semester 1, Electronics · group of 5</p>
+              <p class="lede">A two-digit manual item counter (00–99) built without a microcontroller. Two cascaded CD4026 decade counter/7-segment driver ICs increment on tactile push-button clock pulses via a 1.5 kΩ pull-down network, pass the carry-out signal from the ones stage to the tens clock, and drive two common-cathode 7-segment LEDs through 680 Ω resistors from a 9 V battery.</p>
+              <ul class="tech-chips" aria-label="Components and technologies">
+                <li class="tech-chip">CD4026</li>
+                <li class="tech-chip">7-segment LED</li>
+                <li class="tech-chip">Digital logic</li>
+                <li class="tech-chip">Perfboard</li>
+              </ul>
+            </div>
+            <div class="proto-visual even-gallery">
+              <figure class="figure">
+                <a class="figure-trigger" href="assets/projects/digital-logic/countmeter-unit.webp" data-title="Countmeter — Assembled 00–99 counter">
+                  <img src="assets/projects/digital-logic/countmeter-unit.webp" width="610" height="335" loading="lazy" alt="Assembled two-digit Countmeter in a cardboard enclosure with two yellow tactile push buttons and red 7-segment LEDs showing 00 next to a green perfboard">
+                </a>
+                <figcaption>Assembled enclosure with count and reset buttons and lit 7-segment display.</figcaption>
+              </figure>
+              <figure class="figure">
+                <a class="figure-trigger" href="assets/projects/digital-logic/countmeter-schematic.webp" data-title="Countmeter — Cascaded CD4026 schematic">
+                  <img src="assets/projects/digital-logic/countmeter-schematic.webp" width="1007" height="594" loading="lazy" alt="Proteus schematic of two cascaded 4026 decade counter ICs wired to 14 680-ohm resistors, two 1k5 pull-down resistors, two push buttons, a 9V battery, and two 7-segment displays showing 02">
+                </a>
+                <figcaption>Proteus schematic: two cascaded CD4026 ICs driving two 7-segment displays.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <article class="proto" id="rc-car" data-areas="embedded" data-reveal data-spotlight>
+            <div class="proto-text">
+              <h3>Remote-Control Car</h3>
+              <p class="meta"><b>Coursework</b> · Semester 2, Digital Logic · group of 5</p>
+              <p class="lede">A four-wheel wireless remote-controlled car built with discrete encoder, decoder, and motor-driver logic ICs over a 433 MHz RF link. Four push buttons feed an HT12E encoder on the handheld transmitter, while an HT12D decoder and L293 H-bridge motor driver on the car perfboard control four DC motors with BC557 transistors and 1N4007 flyback diodes.</p>
+              <ul class="tech-chips" aria-label="Components and technologies">
+                <li class="tech-chip">HT12E</li>
+                <li class="tech-chip">HT12D</li>
+                <li class="tech-chip">L293</li>
+                <li class="tech-chip">433 MHz RF</li>
+                <li class="tech-chip">Digital logic</li>
+                <li class="tech-chip">Perfboard</li>
+              </ul>
+            </div>
+            <div class="proto-visual">
+              <figure class="figure">
+                <a class="figure-trigger" href="assets/projects/digital-logic/rc-car-hardware.webp" data-title="Remote-Control Car — Car, transmitter, and body shell">
+                  <img src="assets/projects/digital-logic/rc-car-hardware.webp" width="610" height="1051" loading="lazy" alt="Four-wheeled remote-control car on perfboard with 9V battery, 433 MHz receiver, HT12D decoder, and L293 motor driver beside the 4-button HT12E transmitter and cardboard body shell">
+                </a>
+                <figcaption>Car chassis perfboard (HT12D, L293, 433 MHz receiver), 4-button HT12E transmitter, and cardboard body shell.</figcaption>
+              </figure>
+            </div>
+          </article>
+        </div>
+      </section>
+
       <section class="tier" data-tier aria-labelledby="t3">
         <div class="wrap">
           <div class="section-heading" data-reveal>
@@ -1652,13 +1713,6 @@
               <p>On an Ubuntu 24.04 machine (4 CPUs, 4 GB) I installed Docker Engine 28.0.4 and Compose v2.34.0 and ran <code>hello-world</code>. Then I wrote a <code>docker-compose.yml</code> with <code>postgres:13</code> and <code>thingsboard/tb-postgres:3.6.4</code>, mapping host port 8080 to the container’s 9090. ThingsBoard CE started and I reached its dashboard.</p>
               <h3>Stack</h3>
               <p class="stack">Docker, Docker Compose, PostgreSQL 13, ThingsBoard CE 3.6.4, Ubuntu 24.04.</p>
-            </div>
-          </details>
-
-          <details class="entry" id="rc-car" data-areas="embedded" data-reveal>
-            <summary><span class="node" aria-hidden="true"></span><span class="summary-title">Remote-controlled car</span><span class="domain-overview">Semester 1 coursework · no documentation available. Embedded · Remote Control</span><span class="toggle" aria-hidden="true"></span></summary>
-            <div class="entry-body detail">
-              <p>Semester 1 coursework. I built a remote-controlled car using an IC and a transmitter/receiver pair. No photos, video, or schematics are available.</p>
             </div>
           </details>
         </div>

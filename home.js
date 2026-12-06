@@ -910,17 +910,18 @@
     scheduleBoot();
   }
 
-  function startPlcRotator() {
+  function startPanelRotator({ panelId, rotatorSel, slideAttr, labelSel, countSel, statePrefix }) {
     const showcase = document.querySelector("[data-showcase]");
-    const panel = document.getElementById("panel-plc");
-    const rotator = panel?.querySelector("[data-plc-rotator]");
+    const panel = document.getElementById(panelId);
+    const rotator = panel?.querySelector(rotatorSel);
     if (!showcase || !panel || !rotator) return;
 
-    const slides = [...rotator.querySelectorAll("img[data-plc-name]")];
-    const label = rotator.querySelector("[data-plc-label]");
-    const count = rotator.querySelector("[data-plc-count]");
+    const slides = [...rotator.querySelectorAll(`img[data-${slideAttr}]`)];
+    const label = rotator.querySelector(labelSel);
+    const count = rotator.querySelector(countSel);
     if (slides.length < 2) return;
 
+    const dataAttr = slideAttr.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
     let current = 0;
     let timer = 0;
     let preloaded = false;
@@ -933,11 +934,11 @@
         img.setAttribute("aria-hidden", String(!active));
       });
       const activeImg = slides[current];
-      const name = activeImg.dataset.plcName || "";
+      const name = activeImg.dataset[dataAttr] || "";
       if (label) label.textContent = name;
       if (count) count.textContent = `${current + 1} / ${slides.length}`;
-      panel.dataset.plcIndex = String(current);
-      panel.dataset.plcProject = name;
+      panel.dataset[`${statePrefix}Index`] = String(current);
+      panel.dataset[`${statePrefix}Project`] = name;
     };
 
     const preloadAll = () => {
@@ -952,7 +953,7 @@
     const stop = () => {
       clearInterval(timer);
       timer = 0;
-      panel.dataset.plcRunning = "false";
+      panel.dataset[`${statePrefix}Running`] = "false";
     };
 
     const sync = () => {
@@ -964,7 +965,7 @@
         return;
       }
       if (timer) return;
-      panel.dataset.plcRunning = "true";
+      panel.dataset[`${statePrefix}Running`] = "true";
       timer = setInterval(() => show(current + 1), 2000);
     };
 
@@ -1001,7 +1002,22 @@
 
   startShowcase();
   startViewportAnimations();
-  startPlcRotator();
+  startPanelRotator({
+    panelId: "panel-plc",
+    rotatorSel: "[data-plc-rotator]",
+    slideAttr: "plc-name",
+    labelSel: "[data-plc-label]",
+    countSel: "[data-plc-count]",
+    statePrefix: "plc",
+  });
+  startPanelRotator({
+    panelId: "panel-digital-logic",
+    rotatorSel: "[data-rotator]",
+    slideAttr: "slide-name",
+    labelSel: "[data-rotator-label]",
+    countSel: "[data-rotator-count]",
+    statePrefix: "rotator",
+  });
   startNetwork();
   startAgentLog();
   startMarquee();
