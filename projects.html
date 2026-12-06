@@ -1084,7 +1084,7 @@
             <div class="proto-text">
               <h3>VitaLoop</h3>
               <p class="meta"><b>Coursework</b> · Semester 4, Cloud Technology · group of 3 · IoT · Embedded · Cloud · Data</p>
-              <p class="lede">A coursework wristband prototype streams heart-rate and blood-oxygen (SpO2) readings from a MAX30102 sensor to ThingsBoard over MQTT for non-medical remote observation. In a group of three, I assembled the ESP32-C3 wristband, connected it to ThingsBoard on AWS EC2, and analysed the collected sensor data in RStudio.</p>
+              <p class="lede">Checking someone's heart rate and blood oxygen (SpO2) usually needs a person in the room with a device. This coursework wristband streams both readings from a MAX30102 sensor to ThingsBoard over MQTT so they can be followed remotely, for non-medical observation only. In a group of three, I assembled the ESP32-C3 wristband, connected it to ThingsBoard on AWS EC2, and analysed the collected sensor data in RStudio.</p>
             </div>
             <div class="proto-visual trio-gallery">
               <figure class="figure">
@@ -1264,7 +1264,7 @@
               <div class="clip-text">
                 <h3>Water-tank control</h3>
                 <p class="meta"><b>Coursework</b> · Semester 4, PLC course · group project · Industrial Automation · PLC</p>
-              <p class="lede">Filling and draining a water tank in Factory I/O requires pump interlocks so the two pumps never conflict or run dry. For Tugas 6, I wrote the Omron CP1H ladder logic using KEEP latches and level-sensor interlocks and built the 3D scene so each pump stops cleanly at its target level.</p>
+              <p class="lede">If the fill and drain pumps of a tank run at the same time, the level never settles and the tank can run dry. For Tugas 6, I wrote the Omron CP1H ladder logic with KEEP latches and level-sensor interlocks and built the Factory I/O scene, so the pumps lock each other out and each one stops cleanly at its target level.</p>
                 <p class="stack">CX-Programmer (Omron CP1H), Omron OPC server, Factory I/O.</p>
                 <a class="yt-link" href="https://www.youtube.com/watch?v=fr9WfGdHkas" target="_blank" rel="noopener">Watch the run on YouTube<svg viewBox="0 0 40 14" aria-hidden="true"><path d="M1 7h37m-5-5 5 5-5 5"/></svg></a>
               </div>
@@ -1364,7 +1364,7 @@
               <div class="clip-text">
                 <h3>Height Sorting Conveyor</h3>
                 <p class="meta"><b>Solo personal project</b> · Industrial Automation · PLC</p>
-                <p>Sorting medium and tall boxes on a simulated conveyor requires holding each box at a light-array sensor and firing a pivot arm at the right delay. I built this solo in Factory I/O using Omron CP1H ladder logic over CX-Server OPC (<code>OMRON.OpenDataServer</code>): a seal-in circuit (<code>I:0.00</code> START, normally closed <code>I:0.01</code> STOP, <code>Q:100.00</code> STARTMACHINE) and timers <code>TIM0000</code>–<code>TIM0003</code> pace the emitter, Roller Stop 1, and pivot arm so medium boxes divert to the side lane while tall boxes continue straight.</p>
+                <p>A height sorter only works if each box is held at the light-array sensor long enough to be measured and the pivot arm fires at exactly the right moment. I built this solo in Factory I/O using Omron CP1H ladder logic over CX-Server OPC (<code>OMRON.OpenDataServer</code>): a seal-in circuit (<code>I:0.00</code> START, normally closed <code>I:0.01</code> STOP, <code>Q:100.00</code> STARTMACHINE) and timers <code>TIM0000</code>–<code>TIM0003</code> pace the emitter, Roller Stop 1, and pivot arm so medium boxes divert to the side lane while tall boxes continue straight.</p>
                 <ul class="tech-chips" aria-label="Technologies used">
                   <li>Omron CP1H</li>
                   <li>CX-Programmer</li>
@@ -1455,7 +1455,7 @@
               <div class="clip-text">
                 <h3>Color Sorting Conveyor</h3>
                 <p class="meta"><b>Solo personal project</b> · Industrial Automation · PLC</p>
-                <p>Routing blue and green parts across three output lanes in Factory I/O requires latching a pop-up wheel sorter on exact vision-sensor timing. I built this solo using Omron CP1H ladder logic over CX-Server OPC (<code>OMRON.OpenDataServer</code>): a seal-in circuit (<code>I:0.00</code> ON, normally closed <code>I:0.01</code> OFF, <code>Q:100.00</code> STARTMACHINE) drives all five conveyors (<code>CONV1</code>–<code>CONV5</code>) and the wheel sorter forward belt from <code>Q:100.01</code>, while vision sensors (<code>VISIONBIRU</code> at <code>I:0.06</code> and <code>VISIONHIJAU</code> at <code>I:0.07</code>) latch the wheel sorter right (<code>20.01</code>) or left (<code>21.00</code>) on timed divert cycles.</p>
+                <p>Getting blue and green parts into the right one of three lanes comes down to when the pop-up wheel sorter latches after a vision sensor sees the part. I built this solo using Omron CP1H ladder logic over CX-Server OPC (<code>OMRON.OpenDataServer</code>): a seal-in circuit (<code>I:0.00</code> ON, normally closed <code>I:0.01</code> OFF, <code>Q:100.00</code> STARTMACHINE) drives all five conveyors (<code>CONV1</code>–<code>CONV5</code>) and the wheel sorter forward belt from <code>Q:100.01</code>, while vision sensors (<code>VISIONBIRU</code> at <code>I:0.06</code> and <code>VISIONHIJAU</code> at <code>I:0.07</code>) latch the wheel sorter right (<code>20.01</code>) or left (<code>21.00</code>) on timed divert cycles.</p>
                 <ul class="tech-chips" aria-label="Technologies used">
                   <li>Omron CP1H</li>
                   <li>CX-Programmer</li>
@@ -1540,7 +1540,7 @@
               <div class="clip-text">
                 <h3>Packing Conveyor</h3>
                 <p class="meta"><b>Solo personal project</b> · Industrial Automation · PLC</p>
-                <p>Packing green and blue parts into boxes on a simulated line requires stopping each box under the chutes, dropping parts for a fixed fill window, and releasing it on cue. I built this solo in Factory I/O using Omron CP1H ladder logic over CX-Server OPC (<code>OMRON.OpenDataServer</code>): a seal-in circuit (<code>I:0.00</code> ON, <code>I:0.01</code> OFF, <code>Q:100.00</code> START) drives the conveyors while <code>TIM0002</code> (50 s) re-emits empty boxes on <code>10.00</code>, and the diffuse sensor (<code>I:0.02</code>) latches <code>15.00</code> PROSES so Roller Stop 0 (<code>20.00</code>) holds each box under two product belts until <code>TIM0000</code> (20 s) releases it.</p>
+                <p>A packing line fails when a box arrives before the chutes are ready or leaves half full. Here each box stops under the chutes, fills with green and blue parts for a fixed window, and is released on cue. I built this solo in Factory I/O using Omron CP1H ladder logic over CX-Server OPC (<code>OMRON.OpenDataServer</code>): a seal-in circuit (<code>I:0.00</code> ON, <code>I:0.01</code> OFF, <code>Q:100.00</code> START) drives the conveyors while <code>TIM0002</code> (50 s) re-emits empty boxes on <code>10.00</code>, and the diffuse sensor (<code>I:0.02</code>) latches <code>15.00</code> PROSES so Roller Stop 0 (<code>20.00</code>) holds each box under two product belts until <code>TIM0000</code> (20 s) releases it.</p>
                 <ul class="tech-chips" aria-label="Technologies used">
                   <li>Omron CP1H</li>
                   <li>CX-Programmer</li>
@@ -1642,7 +1642,7 @@
             <div class="proto-text">
               <h3>Countmeter</h3>
               <p class="meta"><b>Coursework</b> · <span class="meta-nowrap">Semester 1, Electronics</span> · <span class="meta-nowrap">Team of 5</span></p>
-              <p class="lede">Counting and displaying button presses up to 99 without a microcontroller requires cascading decade counters and 7-segment drivers in hardware. In a team of five, we wired two CD4026 ICs with 680 Ω segment resistors and 1.5 kΩ pull-downs on a 9 V supply, taking the circuit from Proteus schematic through breadboard to soldered perfboard; it counts 00–99 and resets cleanly from the push buttons.</p>
+              <p class="lede">Showing button presses on a two-digit display without a microcontroller means doing the counting and 7-segment decoding entirely in hardware. In a team of five, we wired two CD4026 ICs with 680 Ω segment resistors and 1.5 kΩ pull-downs on a 9 V supply, taking the circuit from Proteus schematic through breadboard to soldered perfboard; it counts 00–99 and resets cleanly from the push buttons.</p>
               <ul class="tech-chips" aria-label="Components and technologies">
                 <li class="tech-chip">CD4026</li>
                 <li class="tech-chip">Proteus</li>
@@ -1689,7 +1689,7 @@
             <div class="proto-text">
               <h3>Remote-Control Car</h3>
               <p class="meta"><b>Coursework</b> · <span class="meta-nowrap">Semester 2, Digital Logic</span> · <span class="meta-nowrap">Team of 5</span></p>
-              <p class="lede">Driving and steering a four-wheel car over radio without a microcontroller requires encoding button states, decoding them on the chassis, and switching motor polarity with discrete ICs. In a team of five, we paired a four-button HT12E transmitter over a 433 MHz RF link with an HT12D decoder and L293 H-bridge driver on perfboard; the car drives and steers directly from the four-button remote.</p>
+              <p class="lede">With no microcontroller on board, every remote command has to be encoded, sent over radio, decoded on the chassis, and turned into motor polarity by discrete ICs. In a team of five, we paired a four-button HT12E transmitter over a 433 MHz RF link with an HT12D decoder and L293 H-bridge driver on perfboard; the car drives and steers directly from the four-button remote.</p>
               <ul class="tech-chips" aria-label="Components and technologies">
                 <li class="tech-chip">HT12E</li>
                 <li class="tech-chip">HT12D</li>
