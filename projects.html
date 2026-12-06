@@ -208,11 +208,13 @@
                 <div>
                   <h4>Results</h4>
                   <p>Two ESP32 boards share six DS18B20 and four DHT22 sensors. The model was fine-tuned from COCO <code>yolo26n.pt</code> for 40 epochs at 640 px, CPU only, in about 1 h 31 min.</p>
-                  <table class="data">
-                    <caption>Detector scores, split by recording session</caption>
-                    <thead><tr><th scope="col">Split</th><th scope="col">Images</th><th scope="col">mAP50</th><th scope="col">mAP50-95</th></tr></thead>
-                    <tbody><tr><th scope="row">Validation</th><td>152</td><td>0.845</td><td>0.520</td></tr><tr><th scope="row">Test</th><td>248</td><td>0.858</td><td>0.551</td></tr></tbody>
-                  </table>
+                  <div class="table-wrap">
+                    <table class="data">
+                      <caption>Detector scores, split by recording session</caption>
+                      <thead><tr><th scope="col">Split</th><th scope="col">Images</th><th scope="col">mAP50</th><th scope="col">mAP50-95</th></tr></thead>
+                      <tbody><tr><th scope="row">Validation</th><td>152</td><td>0.845</td><td>0.520</td></tr><tr><th scope="row">Test</th><td>248</td><td>0.858</td><td>0.551</td></tr></tbody>
+                    </table>
+                  </div>
                   <p style="margin-top:0.8rem">The data came from 55 CCTV recordings (about 25.5 h). From 3,742 candidate frames, filtering by lighting, contrast, sharpness and time spacing left 999 images; 599 went to training. The firmware and dashboard have unit tests, and the Database Rules are tested on the Firebase emulator against a separate demo project, not production data.</p>
                   <h4>Known limitations</h4>
                   <ul>
@@ -410,11 +412,13 @@
                   </ul>
                   <h4>Results</h4>
                   <p>Test counts from the automated test suites on 22 Nov 2026. The backend repositories are private; the public demo uses synthetic data.</p>
-                  <table class="data">
-                    <caption>Tests per service group</caption>
-                    <thead><tr><th scope="col">Service</th><th scope="col">Passing tests</th></tr></thead>
-                    <tbody><tr><th scope="row">Tracker</th><td>336</td></tr><tr><th scope="row">Trading</th><td>565</td></tr><tr><th scope="row">DEX</th><td>251</td></tr><tr><th scope="row">Researcher</th><td>248</td></tr><tr><th scope="row">Content (Campaign)</th><td>803</td></tr><tr><th scope="row">Content (Affiliate)</th><td>499</td></tr><tr><th scope="row">Control dashboard (server)</th><td>180</td></tr><tr><th scope="row">Control dashboard (web)</th><td>8</td></tr></tbody>
-                  </table>
+                  <div class="table-wrap">
+                    <table class="data">
+                      <caption>Tests per service group</caption>
+                      <thead><tr><th scope="col">Service</th><th scope="col">Passing tests</th></tr></thead>
+                      <tbody><tr><th scope="row">Tracker</th><td>336</td></tr><tr><th scope="row">Trading</th><td>565</td></tr><tr><th scope="row">DEX</th><td>251</td></tr><tr><th scope="row">Researcher</th><td>248</td></tr><tr><th scope="row">Content (Campaign)</th><td>803</td></tr><tr><th scope="row">Content (Affiliate)</th><td>499</td></tr><tr><th scope="row">Control dashboard (server)</th><td>180</td></tr><tr><th scope="row">Control dashboard (web)</th><td>8</td></tr></tbody>
+                    </table>
+                  </div>
                   <p class="note" style="margin-top:0.8rem">I don’t publish financial or performance figures for this platform.</p>
                   <h4>Stack</h4>
                   <p class="stack">Node.js, TypeScript, React, Express, SQLite, Ubuntu, systemd, 9Router, LLM APIs, Telegram, <code>node --test</code>.</p>
@@ -720,16 +724,20 @@
                 </div>
                 <div>
                   <h4>Results on the holdout (1,407 customers)</h4>
-                  <table class="data">
-                    <caption>Candidates at the default 0.50 threshold, before calibration</caption>
-                    <thead><tr><th scope="col">Model</th><th scope="col">CV F1</th><th scope="col">Test F1</th><th scope="col">ROC AUC</th></tr></thead>
-                    <tbody><tr><th scope="row">Logistic regression</th><td>0.6304</td><td>0.6043</td><td>0.8321</td></tr><tr><th scope="row">Random forest</th><td>0.6260</td><td>0.6096</td><td>0.8235</td></tr><tr><th scope="row">Decision tree</th><td>0.6147</td><td>0.6163</td><td>0.8305</td></tr></tbody>
-                  </table>
-                  <table class="data" style="margin-top:1.2rem">
-                    <caption>Calibrated model, two thresholds</caption>
-                    <thead><tr><th scope="col">Threshold</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1</th><th scope="col">Missed churners</th><th scope="col">False alarms</th></tr></thead>
-                    <tbody><tr><th scope="row">0.50</th><td>0.6472</td><td>0.5642</td><td>0.6029</td><td>163</td><td>115</td></tr><tr><th scope="row">0.32 (chosen)</th><td>0.5309</td><td>0.7353</td><td>0.6166</td><td>99</td><td>243</td></tr></tbody>
-                  </table>
+                  <div class="table-wrap">
+                    <table class="data">
+                      <caption>Candidates at the default 0.50 threshold, before calibration</caption>
+                      <thead><tr><th scope="col">Model</th><th scope="col">CV F1</th><th scope="col">Test F1</th><th scope="col">ROC AUC</th></tr></thead>
+                      <tbody><tr><th scope="row">Logistic regression</th><td>0.6304</td><td>0.6043</td><td>0.8321</td></tr><tr><th scope="row">Random forest</th><td>0.6260</td><td>0.6096</td><td>0.8235</td></tr><tr><th scope="row">Decision tree</th><td>0.6147</td><td>0.6163</td><td>0.8305</td></tr></tbody>
+                    </table>
+                  </div>
+                  <div class="table-wrap">
+                    <table class="data">
+                      <caption>Calibrated model, two thresholds</caption>
+                      <thead><tr><th scope="col">Threshold</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1</th><th scope="col">Missed churners</th><th scope="col">False alarms</th></tr></thead>
+                      <tbody><tr><th scope="row">0.50</th><td>0.6472</td><td>0.5642</td><td>0.6029</td><td>163</td><td>115</td></tr><tr><th scope="row">0.32 (chosen)</th><td>0.5309</td><td>0.7353</td><td>0.6166</td><td>99</td><td>243</td></tr></tbody>
+                    </table>
+                  </div>
                   <p style="margin-top:0.8rem">Moving to 0.32 raises recall from 56.4% to 73.5% and cuts missed churners from 163 to 99, at the price of 243 false alarms instead of 115. ROC AUC is 0.8324. Calibration lowers the Brier score from 0.1741 to 0.1414. In the three risk bands the mean predicted probability stays close to the observed churn rate: 0.107 against 0.111 (low, 889 customers), 0.461 against 0.426 (mid, 303) and 0.687 against 0.679 (high, 215). Seven unit and UI tests cover the app.</p>
                   <h4>Known limitations</h4>
                   <ul>
@@ -1175,7 +1183,7 @@
               <details class="more study-more">
                 <summary><span class="toggle" aria-hidden="true"></span>Read the ladder logic</summary>
                 <div class="detail detail-grid">
-                  <div>
+                  <div class="table-wrap">
                     <table class="data io-map">
                       <caption>I/O addresses, with the tag names used in the ladder</caption>
                       <thead><tr><th scope="col">Address</th><th scope="col">Tag</th><th scope="col">Role</th></tr></thead>
@@ -1291,7 +1299,7 @@
               <details class="more study-more">
                 <summary><span class="toggle" aria-hidden="true"></span>Read the ladder logic</summary>
                 <div class="detail detail-grid">
-                  <div>
+                  <div class="table-wrap">
                     <table class="data io-map">
                       <caption>I/O addresses, with the tag names used in the ladder</caption>
                       <thead><tr><th scope="col">Address</th><th scope="col">Tag</th><th scope="col">Role</th></tr></thead>
@@ -1411,7 +1419,7 @@
               <details class="more study-more">
                 <summary><span class="toggle" aria-hidden="true"></span>Read the ladder logic &amp; I/O map</summary>
                 <div class="detail detail-grid">
-                  <div>
+                  <div class="table-wrap">
                     <table class="data io-map">
                       <caption>I/O addresses, timers, and tags used in the ladder</caption>
                       <thead><tr><th scope="col">Address</th><th scope="col">Tag</th><th scope="col">Role</th></tr></thead>
@@ -1502,7 +1510,7 @@
               <details class="more study-more">
                 <summary><span class="toggle" aria-hidden="true"></span>Read the ladder logic &amp; I/O map</summary>
                 <div class="detail detail-grid">
-                  <div>
+                  <div class="table-wrap">
                     <table class="data io-map">
                       <caption>I/O addresses, timers, and tags used in the ladder</caption>
                       <thead><tr><th scope="col">Address</th><th scope="col">Tag</th><th scope="col">Role</th></tr></thead>
@@ -1587,7 +1595,7 @@
               <details class="more study-more">
                 <summary><span class="toggle" aria-hidden="true"></span>Read the ladder logic &amp; I/O map</summary>
                 <div class="detail detail-grid">
-                  <div>
+                  <div class="table-wrap">
                     <table class="data io-map">
                       <caption>I/O addresses, timers, and tags used in the ladder</caption>
                       <thead><tr><th scope="col">Address</th><th scope="col">Tag</th><th scope="col">Role</th></tr></thead>

@@ -538,7 +538,9 @@ body.has-sheet {
 }
 
 .footer-brand .brand {
-  font-size: 22px;
+  max-width: 100%;
+  font-size: clamp(17px, 4.8vw, 22px);
+  white-space: normal;
 }
 
 .footer-brand .brand-mark {
@@ -627,7 +629,7 @@ body.has-sheet {
 
 @media (max-width: 860px) {
   .footer-main {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

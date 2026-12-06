@@ -295,6 +295,7 @@ code {
 
 .study-more {
   grid-column: 1 / -1;
+  min-width: 0;
 }
 
 .diagram-wrap,
@@ -512,6 +513,7 @@ code {
 }
 
 .detail {
+  min-width: 0;
   padding-top: 24px;
 }
 
@@ -519,6 +521,10 @@ code {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px 48px;
+}
+
+.detail-grid > * {
+  min-width: 0;
 }
 
 .detail h3,
@@ -544,6 +550,7 @@ code {
   color: var(--text-secondary);
   font-size: 15px;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .detail p + p {
@@ -669,6 +676,16 @@ code {
   margin-top: 8px;
   color: var(--text-muted) !important;
   font-size: 14px !important;
+}
+
+.table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-wrap + .table-wrap {
+  margin-top: 1.2rem;
 }
 
 .data {
@@ -1026,6 +1043,7 @@ code {
 
 .clips {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .clip-text p:not(.meta) {
@@ -1344,7 +1362,7 @@ dialog.lightbox::backdrop {
   .proto:nth-of-type(even),
   .clip,
   .detail-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .proto:nth-of-type(even) .proto-visual {
@@ -1363,7 +1381,7 @@ dialog.lightbox::backdrop {
   .proto-visual.scafi-gallery,
   .proto-visual.trio-gallery,
   .proto-visual.logic-trio {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .proto-visual.logic-mosaic {
@@ -1405,7 +1423,7 @@ dialog.lightbox::backdrop {
   }
 
   .hw-showcase {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hw-video {
