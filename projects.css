@@ -967,6 +967,63 @@ code {
   background: #fff;
 }
 
+.meta-nowrap {
+  white-space: nowrap;
+}
+
+.proto-visual.logic-mosaic {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.logic-mosaic .figure {
+  grid-column: span 2;
+}
+
+.logic-mosaic .figure.is-featured {
+  grid-column: span 3;
+}
+
+.logic-mosaic .figure img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.logic-mosaic .figure.is-wide img {
+  object-position: 50% 52%;
+}
+
+.logic-mosaic .figure.is-parts img {
+  object-position: 50% 55%;
+}
+
+.logic-mosaic .figure.is-diagram img {
+  object-fit: contain;
+  background: #e2e4d3;
+}
+
+.proto-visual.logic-trio {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.logic-trio .figure.is-hero {
+  grid-row: 1 / span 2;
+}
+
+.logic-trio .figure.is-hero img {
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: 50% 58%;
+}
+
+.logic-trio .figure:not(.is-hero) img {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
 .clips {
   display: grid;
 }
@@ -1304,8 +1361,36 @@ dialog.lightbox::backdrop {
   .hw-grid,
   .clip-shots,
   .proto-visual.scafi-gallery,
-  .proto-visual.trio-gallery {
+  .proto-visual.trio-gallery,
+  .proto-visual.logic-trio {
     grid-template-columns: 1fr;
+  }
+
+  .proto-visual.logic-mosaic {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .logic-mosaic .figure,
+  .logic-mosaic .figure.is-featured {
+    grid-column: auto;
+  }
+
+  .logic-mosaic .figure.is-wide {
+    grid-column: 1 / -1;
+  }
+
+  .logic-mosaic .figure.is-wide img {
+    aspect-ratio: 16 / 9;
+  }
+
+  .logic-trio .figure.is-hero {
+    grid-row: auto;
+  }
+
+  .logic-trio .figure.is-hero img {
+    aspect-ratio: 1 / 1;
+    object-position: 50% 50%;
   }
 
   .scafi-dashboard,

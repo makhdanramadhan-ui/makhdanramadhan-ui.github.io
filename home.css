@@ -658,6 +658,10 @@
   opacity: 1;
 }
 
+.panel-media-rotator img.is-contain {
+  object-fit: contain;
+}
+
 .panel-media-caption {
   position: absolute;
   z-index: 2;
