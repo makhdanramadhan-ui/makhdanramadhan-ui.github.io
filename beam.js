@@ -468,15 +468,13 @@ void main() {
     return { ...rollLook(seed), seed: String(seed) };
   };
 
-  const compileProgram = (gl) => {
+  const startProgram = (gl) => {
     const compile = (type, source) => {
       const shader = gl.createShader(type);
       if (!shader) return null;
       gl.shaderSource(shader, source);
       gl.compileShader(shader);
-      if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
-      gl.deleteShader(shader);
-      return null;
+      return shader;
     };
     const vertex = compile(gl.VERTEX_SHADER, VERTEX);
     const fragment = compile(gl.FRAGMENT_SHADER, FRAGMENT);
@@ -487,9 +485,7 @@ void main() {
     gl.linkProgram(program);
     gl.deleteShader(vertex);
     gl.deleteShader(fragment);
-    if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program;
-    gl.deleteProgram(program);
-    return null;
+    return program;
   };
 
   const holder = document.querySelector(".beam[data-surface]");
@@ -507,23 +503,36 @@ void main() {
   };
   const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true });
   if (!surface || !gl) return;
-  const program = compileProgram(gl);
+  const parallelCompile = gl.getExtension("KHR_parallel_shader_compile");
+  const program = startProgram(gl);
   if (!program) return;
 
   const uniform = {};
-  const uniformCount = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
-  for (let index = 0; index < uniformCount; index += 1) {
-    const name = gl.getActiveUniform(program, index).name.replace("[0]", "");
-    uniform[name] = gl.getUniformLocation(program, name);
-  }
-  const vertexArray = gl.createVertexArray();
-  gl.bindVertexArray(vertexArray);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const position = gl.getAttribLocation(program, "aPosition");
-  gl.enableVertexAttribArray(position);
-  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-  gl.bindVertexArray(null);
+  let vertexArray = null;
+  let programReady = false;
+
+  const finishProgram = () => {
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      gl.deleteProgram(program);
+      alive = false;
+      return false;
+    }
+    const uniformCount = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
+    for (let index = 0; index < uniformCount; index += 1) {
+      const name = gl.getActiveUniform(program, index).name.replace("[0]", "");
+      uniform[name] = gl.getUniformLocation(program, name);
+    }
+    vertexArray = gl.createVertexArray();
+    gl.bindVertexArray(vertexArray);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const position = gl.getAttribLocation(program, "aPosition");
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+    programReady = true;
+    return true;
+  };
 
   const { look, color, hueSpread, seed } = chooseLook(holder.dataset.beamColor ?? "#a46cf5");
   const palette = buildPalette(color, hueSpread);
@@ -646,6 +655,7 @@ void main() {
   };
 
   const render = () => {
+    if (!programReady) return false;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -808,7 +818,12 @@ void main() {
   });
 
   const boot = () => {
-    if (booted) return;
+    if (booted || !alive) return;
+    if (parallelCompile && !gl.getProgramParameter(program, parallelCompile.COMPLETION_STATUS_KHR)) {
+      requestAnimationFrame(boot);
+      return;
+    }
+    if (!finishProgram()) return;
     booted = true;
     relayout();
   };
