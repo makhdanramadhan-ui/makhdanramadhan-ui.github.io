@@ -252,28 +252,19 @@
   left: 0;
   width: 5px;
   height: 5px;
+  margin: -2.5px 0 0 -2.5px;
   border-radius: 50%;
   background: var(--clawd-glow);
   box-shadow: 0 0 8px 1px rgb(217 119 87 / 0.92);
   opacity: 0;
-  offset-rotate: 0deg;
-  offset-anchor: center;
-  will-change: offset-distance, opacity;
+  will-change: transform, opacity;
   pointer-events: none;
-}
-
-.hero-harness.is-ready .harness-pulse {
-  animation: harness-pulse-travel var(--pulse-dur, 4.2s) linear var(--pulse-delay, 0s) infinite;
-}
-
-.hero-harness.is-paused .harness-pulse {
-  animation-play-state: paused;
 }
 
 .harness-pulse.is-tugged {
   width: 6.4px;
   height: 6.4px;
-  --pulse-alpha: 1;
+  margin: -3.2px 0 0 -3.2px;
 }
 
 .hero-harness-nodes {
@@ -1719,23 +1710,6 @@
   }
 }
 
-@keyframes harness-pulse-travel {
-  0% {
-    offset-distance: 100%;
-    opacity: 0;
-  }
-  12% {
-    opacity: var(--pulse-alpha, 0.9);
-  }
-  88% {
-    opacity: var(--pulse-alpha, 0.9);
-  }
-  100% {
-    offset-distance: 0%;
-    opacity: 0;
-  }
-}
-
 @media (max-width: 1020px) {
   .bento-wide {
     grid-template-columns: 1fr;
@@ -1844,10 +1818,6 @@
 
   .harness-link {
     stroke: rgb(217 119 87 / 0.15);
-  }
-
-  .harness-pulse {
-    --pulse-alpha: 0.35;
   }
 
   .window-body {

@@ -335,8 +335,6 @@
       const pulse = document.createElement("span");
       pulse.className = "harness-pulse";
       pulse.dataset.id = el.dataset.id;
-      pulse.style.setProperty("--pulse-dur", `${(1 / pulseSpeed).toFixed(2)}s`);
-      pulse.style.setProperty("--pulse-delay", `${(-pulseOffset / pulseSpeed).toFixed(2)}s`);
       pulsesLayer.append(pulse);
       const id = el.dataset.id;
       const item = {
@@ -344,6 +342,9 @@
         id,
         path,
         pulse,
+        pulseAnim: null,
+        pulseDur: Math.round(1000 / pulseSpeed),
+        pulseDelay: -Math.round((pulseOffset / pulseSpeed) * 1000),
         col: Number(el.dataset.col),
         by: Number(el.dataset.y) / 100,
         phase: i * 1.17 + 0.4,
@@ -661,11 +662,30 @@
       }
     };
 
+    const buildPulseKeyframes = (x0, y0, mx, my, cx, cy, alpha) => {
+      const steps = 8;
+      const frames = [];
+      for (let k = 0; k <= steps; k += 1) {
+        const u = 1 - k / steps;
+        const inv = 1 - u;
+        const px = inv * inv * x0 + 2 * inv * u * mx + u * u * cx;
+        const py = inv * inv * y0 + 2 * inv * u * my + u * u * cy;
+        const op = k === 0 || k === steps ? 0 : alpha;
+        frames.push({
+          transform: `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`,
+          opacity: op,
+          offset: k / steps,
+        });
+      }
+      return frames;
+    };
+
     const drawScene = (t, staticMode) => {
       if (!clawdBase.valid) return;
       const compact = mobileQuery.matches;
       const cx = clawdBase.x + mascot.x;
       const cy = clawdBase.y + mascot.offsetY;
+      const canAnimate = !reduceMotion.matches && typeof Element.prototype.animate === "function";
 
       for (const item of items) {
         if (!item.visible) continue;
@@ -691,7 +711,21 @@
         if (nextD !== item.lastD) {
           item.lastD = nextD;
           item.path.setAttribute("d", nextD);
-          item.pulse.style.offsetPath = `path("${nextD}")`;
+          if (canAnimate) {
+            const alpha = compact ? 0.35 : tugged ? 1 : 0.9;
+            const frames = buildPulseKeyframes(item.curX, item.curY, mx, my, cx, cy, alpha);
+            if (!item.pulseAnim) {
+              item.pulseAnim = item.pulse.animate(frames, {
+                duration: item.pulseDur,
+                delay: item.pulseDelay,
+                iterations: Infinity,
+                easing: "linear",
+              });
+              if (!onScreen || document.hidden) item.pulseAnim.pause();
+            } else {
+              item.pulseAnim.effect.setKeyframes(frames);
+            }
+          }
         }
       }
     };
@@ -765,7 +799,12 @@
     };
 
     const syncPulsePlayState = () => {
-      harness.classList.toggle("is-paused", !onScreen || document.hidden || reduceMotion.matches);
+      const paused = !onScreen || document.hidden || reduceMotion.matches;
+      for (const item of items) {
+        if (!item.pulseAnim) continue;
+        if (paused || !item.visible) item.pulseAnim.pause();
+        else item.pulseAnim.play();
+      }
     };
 
     const wake = () => {
