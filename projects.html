@@ -22,6 +22,7 @@
     <link rel="icon" href="favicon.svg?v=ma-blue" type="image/svg+xml">
     <link rel="apple-touch-icon" href="apple-touch-icon.png?v=ma-blue">
     <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/projects/costmosys/detections-live-poster.webp" as="image">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="projects.css">
     <script>document.documentElement.classList.add("js");</script>
@@ -179,9 +180,11 @@
                 </svg>
               </div>
               <figure class="figure">
-                <a class="figure-trigger" href="assets/projects/costmosys/detections-live.webp" data-title="COSTMOSYS — Live YOLO26n detection">
-                  <img src="assets/projects/costmosys/detections-live.webp" width="1280" height="718" fetchpriority="high" decoding="async" alt="Animated clip of the live COSTMOSYS Aktivitas Sapi dashboard showing the barn CCTV feed with YOLO26n bounding boxes, confidence scores and ByteTrack tracking IDs for cow_standing and cow_lying, recorded 3 Dec 2026">
-                </a>
+                <video class="figure-video is-loop" width="960" height="538" autoplay muted loop playsinline preload="metadata" poster="assets/projects/costmosys/detections-live-poster.webp" aria-label="Live COSTMOSYS Aktivitas Sapi dashboard showing the barn CCTV feed with YOLO26n bounding boxes, confidence scores and ByteTrack tracking IDs for cow_standing and cow_lying, recorded 3 Dec 2026">
+                  <source src="assets/projects/costmosys/detections-live.webm" type="video/webm">
+                  <source src="assets/projects/costmosys/detections-live.mp4" type="video/mp4">
+                </video>
+                <img class="figure-loop-poster" src="assets/projects/costmosys/detections-live-poster.webp" width="960" height="538" fetchpriority="high" decoding="async" alt="Static frame of the live COSTMOSYS Aktivitas Sapi dashboard showing the barn CCTV feed with YOLO26n bounding boxes, confidence scores and ByteTrack tracking IDs for cow_standing and cow_lying, recorded 3 Dec 2026">
                 <figcaption>Live YOLO26n detections and ByteTrack tracking IDs on the Aktivitas Sapi dashboard (3 Dec 2026, ~18:02 WIB): boxes and confidence scores for <code>cow_standing</code> and <code>cow_lying</code>. Tracking IDs are not validated as persistent per-cow identity, and lying does not mean sleeping.</figcaption>
               </figure>
             </div>

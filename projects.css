@@ -399,6 +399,24 @@ code {
   outline-offset: 3px;
 }
 
+.figure-loop-poster {
+  display: none;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .figure-video.is-loop {
+    display: none;
+  }
+
+  .figure-loop-poster {
+    display: block;
+  }
+}
+
 .chart {
   width: 100%;
   height: auto;
