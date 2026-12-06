@@ -39,8 +39,9 @@
     const restartProgress = () => {
       const bar = tabs[index].querySelector(".project-tab-progress");
       bar.style.animation = "none";
-      void bar.offsetWidth;
-      bar.style.animation = "";
+      requestAnimationFrame(() => {
+        bar.style.animation = "";
+      });
       schedule();
     };
 
@@ -182,7 +183,6 @@
       }
     };
     new ResizeObserver(layout).observe(stage);
-    layout();
 
     const travel = (fromId, toId, tone) => {
       if (reduceMotion.matches) return;
@@ -349,6 +349,13 @@
         curX: 0,
         curY: 0,
         visible: true,
+        lastTransform: "",
+        lastD: "",
+        lastDash: "",
+        lastCx: "",
+        lastCy: "",
+        lastR: "",
+        lastOpacity: "",
       };
       const setActive = (on) => path.classList.toggle("is-active", on);
       el.addEventListener("pointerenter", () => setActive(true));
@@ -358,11 +365,13 @@
       return item;
     });
 
-    const stage = { width: 1, height: 1, maxPace: 14 };
+    const stage = { width: 0, height: 0, maxPace: 14 };
+    const clawdBase = { x: 0, y: 0, valid: false };
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
 
     const mascot = {
       x: 0,
+      offsetY: 0,
       targetX: 0,
       state: "stand",
       prevState: "",
@@ -379,6 +388,7 @@
       tugItem: null,
       startledUntil: 0,
       reducedQTimer: 0,
+      lastTransform: "",
     };
 
     const STATE_WEIGHTS = [
@@ -452,7 +462,16 @@
       return pool[0][0];
     };
 
+    let booted = false;
+    let raf = 0;
+    let idleTimer = 0;
+    let lastNow = 0;
+    let elapsed = 0;
+    let onScreen = true;
+    const heroBox = { left: 0, top: 0, width: 1, height: 1 };
+
     const triggerStartled = () => {
+      if (!booted) boot();
       const now = performance.now();
       if (mascot.state === "startled" || now < mascot.startledUntil) return;
       if (reduceMotion.matches) {
@@ -468,6 +487,7 @@
       }
       mascot.startledUntil = now + 2150;
       setState("startled");
+      wake();
     };
 
     clawd.addEventListener("click", triggerStartled);
@@ -498,28 +518,42 @@
         item.visible = !compact || item.el.dataset.mobile === "1";
         item.el.tabIndex = compact ? -1 : 0;
         item.el.setAttribute("aria-hidden", String(compact));
-        item.path.style.display = item.visible ? "" : "none";
-        item.pulse.style.display = item.visible && !reduceMotion.matches ? "" : "none";
+        const nextDisplay = item.visible ? "" : "none";
+        if (item.path.style.display !== nextDisplay) item.path.style.display = nextDisplay;
+        const nextPulseDisplay = item.visible && !reduceMotion.matches ? "" : "none";
+        if (item.pulse.style.display !== nextPulseDisplay) item.pulse.style.display = nextPulseDisplay;
       }
     };
 
     const measure = () => {
       const heroRect = hero.getBoundingClientRect();
       const copyRect = copy.getBoundingClientRect();
-      const h = Math.max(440, Math.round(copyRect.bottom - heroRect.top + 48));
-      harness.style.height = `${h}px`;
-      const w = Math.max(1, heroRect.width);
-      stage.width = w;
-      stage.height = h;
-      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-
       const badgeRect = clawdStage.getBoundingClientRect();
-      stage.maxPace = Math.max(4, badgeRect.width * 0.25);
-      mascot.x = Math.max(-stage.maxPace, Math.min(stage.maxPace, mascot.x));
-
-      const compact = mobileQuery.matches;
+      const clawdRect = clawd.getBoundingClientRect();
+      const w = Math.max(1, heroRect.width);
       const titleLeft = contentLeftEdge(heroTitle, w * 0.28) - heroRect.left;
       const leadLeft = (heroLead ? heroLead.getBoundingClientRect().left : w * 0.25) - heroRect.left;
+      const h = Math.max(440, Math.round(copyRect.bottom - heroRect.top + 48));
+      const compact = mobileQuery.matches;
+
+      heroBox.left = heroRect.left + window.scrollX;
+      heroBox.top = heroRect.top + window.scrollY;
+      heroBox.width = w;
+      heroBox.height = Math.max(1, heroRect.height);
+
+      if (stage.height !== h) harness.style.height = `${h}px`;
+      if (stage.width !== w || stage.height !== h) {
+        stage.width = w;
+        stage.height = h;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+
+      stage.maxPace = Math.max(4, badgeRect.width * 0.25);
+      mascot.x = Math.max(-stage.maxPace, Math.min(stage.maxPace, mascot.x));
+      clawdBase.x = clawdRect.left + clawdRect.width / 2 - heroRect.left - mascot.x;
+      clawdBase.y = clawdRect.top + clawdRect.height * 0.28 - heroRect.top - mascot.offsetY;
+      clawdBase.valid = clawdRect.width > 0 && w > 0;
+
       const safeRight = Math.max(120, Math.min(titleLeft, leadLeft) - 44);
       const leftPad = Math.max(36, Math.min(84, w * 0.04));
       const avail = Math.max(80, safeRight - leftPad);
@@ -615,19 +649,19 @@
         if (mascot.stateTimer <= 0) setState(pickNextState());
       }
 
-      clawd.style.transform = `translate3d(${mascot.x.toFixed(2)}px, ${offsetY.toFixed(2)}px, 0)`;
+      mascot.offsetY = offsetY;
+      const nextTransform = `translate3d(${mascot.x.toFixed(2)}px, ${offsetY.toFixed(2)}px, 0)`;
+      if (nextTransform !== mascot.lastTransform) {
+        mascot.lastTransform = nextTransform;
+        clawd.style.transform = nextTransform;
+      }
     };
 
     const drawScene = (t, staticMode) => {
+      if (!clawdBase.valid) return;
       const compact = mobileQuery.matches;
-      const svgRect = svg.getBoundingClientRect();
-      const clawdRect = clawd.getBoundingClientRect();
-      if (svgRect.width <= 0 || clawdRect.width <= 0) return;
-
-      const scaleX = stage.width / svgRect.width;
-      const scaleY = stage.height / svgRect.height;
-      const cx = (clawdRect.left + clawdRect.width / 2 - svgRect.left) * scaleX;
-      const cy = (clawdRect.top + clawdRect.height * 0.28 - svgRect.top) * scaleY;
+      const cx = clawdBase.x + mascot.x;
+      const cy = clawdBase.y + mascot.offsetY;
       const dashOffset = staticMode ? 0 : t * 18;
 
       for (const item of items) {
@@ -640,33 +674,104 @@
         const fy = staticMode ? 0 : Math.cos(t * item.speed * 0.85 + item.phase) * item.ampY * scale + (compact ? 0 : pointer.y * 4) + tugPullY;
         item.curX = item.baseX + fx;
         item.curY = item.baseY + fy;
-        item.el.style.transform = `translate3d(${item.curX.toFixed(1)}px, ${item.curY.toFixed(1)}px, 0)`;
+
+        const nextTransform = `translate3d(${item.curX.toFixed(1)}px, ${item.curY.toFixed(1)}px, 0)`;
+        if (nextTransform !== item.lastTransform) {
+          item.lastTransform = nextTransform;
+          item.el.style.transform = nextTransform;
+        }
 
         const wobble = tugged ? Math.sin(mascot.stateElapsed * 16) * 14 : 0;
         const mx = item.curX + (cx - item.curX) * 0.52;
         const my = Math.min(item.curY, cy) - Math.max(14, Math.abs(cy - item.curY) * 0.14) + wobble;
-        item.path.setAttribute("d", `M${item.curX.toFixed(1)} ${item.curY.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)}`);
-        if (!staticMode) {
-          item.path.setAttribute("stroke-dashoffset", (tugged ? t * 42 : dashOffset).toFixed(1));
+        const nextD = `M${item.curX.toFixed(1)} ${item.curY.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)}`;
+        if (nextD !== item.lastD) {
+          item.lastD = nextD;
+          item.path.setAttribute("d", nextD);
+        }
+
+        if (staticMode) {
+          if (item.lastOpacity !== "0") {
+            item.lastOpacity = "0";
+            item.pulse.setAttribute("opacity", "0");
+          }
+        } else {
+          const nextDash = (tugged ? t * 42 : dashOffset).toFixed(1);
+          if (nextDash !== item.lastDash) {
+            item.lastDash = nextDash;
+            item.path.setAttribute("stroke-dashoffset", nextDash);
+          }
           const u = 1 - ((t * (tugged ? item.pulseSpeed * 2.4 : item.pulseSpeed) + item.pulseOffset) % 1);
           const inv = 1 - u;
-          const px = inv * inv * item.curX + 2 * inv * u * mx + u * u * cx;
-          const py = inv * inv * item.curY + 2 * inv * u * my + u * u * cy;
+          const px = (inv * inv * item.curX + 2 * inv * u * mx + u * u * cx).toFixed(1);
+          const py = (inv * inv * item.curY + 2 * inv * u * my + u * u * cy).toFixed(1);
           const edgeFade = Math.min(1, u * 6, (1 - u) * 6);
-          item.pulse.setAttribute("cx", px.toFixed(1));
-          item.pulse.setAttribute("cy", py.toFixed(1));
-          item.pulse.setAttribute("r", tugged ? "3.2" : "2.4");
-          item.pulse.setAttribute("opacity", (edgeFade * (compact ? 0.3 : tugged ? 1 : 0.9)).toFixed(2));
+          const nextR = tugged ? "3.2" : "2.4";
+          const nextOpacity = (edgeFade * (compact ? 0.3 : tugged ? 1 : 0.9)).toFixed(2);
+          if (px !== item.lastCx) {
+            item.lastCx = px;
+            item.pulse.setAttribute("cx", px);
+          }
+          if (py !== item.lastCy) {
+            item.lastCy = py;
+            item.pulse.setAttribute("cy", py);
+          }
+          if (nextR !== item.lastR) {
+            item.lastR = nextR;
+            item.pulse.setAttribute("r", nextR);
+          }
+          if (nextOpacity !== item.lastOpacity) {
+            item.lastOpacity = nextOpacity;
+            item.pulse.setAttribute("opacity", nextOpacity);
+          }
         }
       }
     };
 
     clawd.dataset.state = mascot.state;
 
-    let raf = 0;
-    let lastNow = 0;
-    let elapsed = 0;
-    let onScreen = true;
+    const isIdleState = () =>
+      (mascot.state === "stand" || mascot.state === "sit") &&
+      Math.abs(pointer.tx - pointer.x) < 0.002 &&
+      Math.abs(pointer.ty - pointer.y) < 0.002;
+
+    const stopLoop = () => {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      if (idleTimer) {
+        clearTimeout(idleTimer);
+        idleTimer = 0;
+      }
+    };
+
+    const scheduleIdle = () => {
+      if (idleTimer || !onScreen || document.hidden || reduceMotion.matches) return;
+      let nextSec = Math.max(0.05, mascot.stateTimer);
+      const blinkNext = mascot.blinkLeft > 0 ? mascot.blinkLeft : mascot.blinkTimer;
+      if (blinkNext > 0) nextSec = Math.min(nextSec, blinkNext);
+      if (mascot.state === "stand") {
+        if (mascot.stateElapsed < 1.4) nextSec = Math.min(nextSec, 1.4 - mascot.stateElapsed);
+        else if (mascot.stateElapsed < 2.2) nextSec = Math.min(nextSec, 2.2 - mascot.stateElapsed);
+      }
+      const delayMs = Math.max(40, Math.min(1500, Math.ceil(nextSec * 1000) + 16));
+      lastNow = performance.now();
+      idleTimer = setTimeout(() => {
+        idleTimer = 0;
+        if (!onScreen || document.hidden || reduceMotion.matches) return;
+        const now = performance.now();
+        const dt = Math.min(1.6, Math.max(0.016, (now - lastNow) / 1000));
+        lastNow = now;
+        updateMascot(dt);
+        if (isIdleState()) {
+          scheduleIdle();
+        } else {
+          drawScene(elapsed, false);
+          raf = requestAnimationFrame(tick);
+        }
+      }, delayMs);
+    };
 
     const tick = (now) => {
       raf = 0;
@@ -678,70 +783,124 @@
       pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 4);
       updateMascot(dt);
       drawScene(elapsed, false);
-      raf = requestAnimationFrame(tick);
+      if (isIdleState()) {
+        scheduleIdle();
+      } else {
+        raf = requestAnimationFrame(tick);
+      }
     };
 
     const wake = () => {
+      if (!booted) return;
       if (reduceMotion.matches) {
+        stopLoop();
+        mascot.lastTransform = "none";
         clawd.style.transform = "none";
         clawd.classList.remove("is-blinking", "is-step-a", "is-step-b", "is-look-left", "is-look-right");
         drawScene(0, true);
         return;
       }
-      if (!raf && onScreen && !document.hidden) {
+      if (!onScreen || document.hidden) {
+        stopLoop();
+        return;
+      }
+      if (isIdleState()) {
+        if (raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+        scheduleIdle();
+        return;
+      }
+      if (idleTimer) {
+        clearTimeout(idleTimer);
+        idleTimer = 0;
+      }
+      if (!raf) {
         lastNow = 0;
         raf = requestAnimationFrame(tick);
       }
     };
 
-    new ResizeObserver(() => {
+    const boot = () => {
+      if (booted) return;
+      booted = true;
       measure();
-      drawScene(elapsed, reduceMotion.matches);
-    }).observe(hero);
+      drawScene(0, true);
+      const remeasure = () => {
+        if (!booted) return;
+        measure();
+        drawScene(elapsed, reduceMotion.matches || isIdleState());
+      };
+      if (document.fonts?.ready) document.fonts.ready.then(remeasure);
+      if (heroTitle) heroTitle.addEventListener("animationend", remeasure, { once: true });
+      wake();
+    };
+
+    let resizeTimer = 0;
+    const onResize = () => {
+      if (!booted) return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        measure();
+        drawScene(elapsed, reduceMotion.matches || isIdleState());
+      }, 60);
+    };
+
+    new ResizeObserver(onResize).observe(hero);
 
     mobileQuery.addEventListener("change", () => {
+      if (!booted) return;
       measure();
-      drawScene(elapsed, reduceMotion.matches);
+      drawScene(elapsed, reduceMotion.matches || isIdleState());
     });
 
     reduceMotion.addEventListener("change", () => {
+      if (!booted) return;
       syncMobileA11y();
       wake();
     });
 
     hero.addEventListener("pointermove", (event) => {
-      if (reduceMotion.matches || mobileQuery.matches) return;
-      const r = hero.getBoundingClientRect();
-      pointer.tx = ((event.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
-      pointer.ty = ((event.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+      if (!booted || reduceMotion.matches || mobileQuery.matches) return;
+      pointer.tx = ((event.pageX - heroBox.left) / heroBox.width - 0.5) * 2;
+      pointer.ty = ((event.pageY - heroBox.top) / heroBox.height - 0.5) * 2;
+      wake();
     }, { passive: true });
 
     hero.addEventListener("pointerleave", () => {
       pointer.tx = 0;
       pointer.ty = 0;
+      wake();
     });
 
     whenVisible(hero, (visible) => {
       onScreen = visible;
       if (visible) wake();
-      else if (raf) {
-        cancelAnimationFrame(raf);
-        raf = 0;
-      }
+      else stopLoop();
     });
 
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden && raf) {
-        cancelAnimationFrame(raf);
-        raf = 0;
-      } else {
-        wake();
-      }
+      if (document.hidden) stopLoop();
+      else wake();
     });
 
-    measure();
-    drawScene(0, reduceMotion.matches);
-    wake();
+    const scheduleBoot = () => {
+      const deferBoot = () => {
+        if ("requestIdleCallback" in window) {
+          requestIdleCallback(boot, { timeout: 600 });
+        } else {
+          setTimeout(boot, 120);
+        }
+      };
+      if (document.readyState === "complete") {
+        requestAnimationFrame(deferBoot);
+      } else {
+        window.addEventListener("load", () => requestAnimationFrame(deferBoot), { once: true });
+      }
+    };
+
+    scheduleBoot();
   }
 
   function startPlcRotator() {
