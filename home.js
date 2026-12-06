@@ -309,6 +309,10 @@
     if (!hero || !harness || !clawd || !clawdStage || !copy) return;
 
     const svg = harness.querySelector(".hero-harness-links");
+    const pulsesLayer = document.createElement("div");
+    pulsesLayer.className = "hero-harness-pulses";
+    pulsesLayer.setAttribute("aria-hidden", "true");
+    svg.after(pulsesLayer);
     const nodes = [...harness.querySelectorAll(".harness-node")];
     const svgNS = "http://www.w3.org/2000/svg";
     const mobileQuery = matchMedia("(max-width: 760px)");
@@ -326,10 +330,14 @@
       path.setAttribute("class", "harness-link");
       path.dataset.id = el.dataset.id;
       svg.append(path);
-      const pulse = document.createElementNS(svgNS, "circle");
-      pulse.setAttribute("class", "harness-pulse");
-      pulse.setAttribute("r", "2.4");
-      svg.append(pulse);
+      const pulseSpeed = 0.22 + (i % 3) * 0.05;
+      const pulseOffset = i * 0.17;
+      const pulse = document.createElement("span");
+      pulse.className = "harness-pulse";
+      pulse.dataset.id = el.dataset.id;
+      pulse.style.setProperty("--pulse-dur", `${(1 / pulseSpeed).toFixed(2)}s`);
+      pulse.style.setProperty("--pulse-delay", `${(-pulseOffset / pulseSpeed).toFixed(2)}s`);
+      pulsesLayer.append(pulse);
       const id = el.dataset.id;
       const item = {
         el,
@@ -342,8 +350,6 @@
         speed: 0.52 + (i % 4) * 0.12,
         ampX: 3.5 + (i % 3) * 1.4,
         ampY: 4.5 + ((i + 1) % 3) * 1.6,
-        pulseSpeed: 0.22 + (i % 3) * 0.05,
-        pulseOffset: i * 0.17,
         baseX: 0,
         baseY: 0,
         curX: 0,
@@ -351,11 +357,6 @@
         visible: true,
         lastTransform: "",
         lastD: "",
-        lastDash: "",
-        lastCx: "",
-        lastCy: "",
-        lastR: "",
-        lastOpacity: "",
       };
       const setActive = (on) => path.classList.toggle("is-active", on);
       el.addEventListener("pointerenter", () => setActive(true));
@@ -402,6 +403,7 @@
     const clearTug = () => {
       if (mascot.tugItem) {
         mascot.tugItem.path.classList.remove("is-tugged");
+        mascot.tugItem.pulse.classList.remove("is-tugged");
         mascot.tugItem = null;
       }
     };
@@ -435,6 +437,7 @@
         if (visibleItems.length) {
           mascot.tugItem = visibleItems[Math.floor(Math.random() * visibleItems.length)];
           mascot.tugItem.path.classList.add("is-tugged");
+          mascot.tugItem.pulse.classList.add("is-tugged");
         }
         clawd.classList.add("is-tugging", "is-look-left");
       } else if (next === "walk") {
@@ -663,7 +666,6 @@
       const compact = mobileQuery.matches;
       const cx = clawdBase.x + mascot.x;
       const cy = clawdBase.y + mascot.offsetY;
-      const dashOffset = staticMode ? 0 : t * 18;
 
       for (const item of items) {
         if (!item.visible) continue;
@@ -689,42 +691,7 @@
         if (nextD !== item.lastD) {
           item.lastD = nextD;
           item.path.setAttribute("d", nextD);
-        }
-
-        if (staticMode) {
-          if (item.lastOpacity !== "0") {
-            item.lastOpacity = "0";
-            item.pulse.setAttribute("opacity", "0");
-          }
-        } else {
-          const nextDash = (tugged ? t * 42 : dashOffset).toFixed(1);
-          if (nextDash !== item.lastDash) {
-            item.lastDash = nextDash;
-            item.path.setAttribute("stroke-dashoffset", nextDash);
-          }
-          const u = 1 - ((t * (tugged ? item.pulseSpeed * 2.4 : item.pulseSpeed) + item.pulseOffset) % 1);
-          const inv = 1 - u;
-          const px = (inv * inv * item.curX + 2 * inv * u * mx + u * u * cx).toFixed(1);
-          const py = (inv * inv * item.curY + 2 * inv * u * my + u * u * cy).toFixed(1);
-          const edgeFade = Math.min(1, u * 6, (1 - u) * 6);
-          const nextR = tugged ? "3.2" : "2.4";
-          const nextOpacity = (edgeFade * (compact ? 0.3 : tugged ? 1 : 0.9)).toFixed(2);
-          if (px !== item.lastCx) {
-            item.lastCx = px;
-            item.pulse.setAttribute("cx", px);
-          }
-          if (py !== item.lastCy) {
-            item.lastCy = py;
-            item.pulse.setAttribute("cy", py);
-          }
-          if (nextR !== item.lastR) {
-            item.lastR = nextR;
-            item.pulse.setAttribute("r", nextR);
-          }
-          if (nextOpacity !== item.lastOpacity) {
-            item.lastOpacity = nextOpacity;
-            item.pulse.setAttribute("opacity", nextOpacity);
-          }
+          item.pulse.style.offsetPath = `path("${nextD}")`;
         }
       }
     };
@@ -797,8 +764,13 @@
       }
     };
 
+    const syncPulsePlayState = () => {
+      harness.classList.toggle("is-paused", !onScreen || document.hidden || reduceMotion.matches);
+    };
+
     const wake = () => {
       if (!booted) return;
+      syncPulsePlayState();
       if (reduceMotion.matches) {
         stopLoop();
         mascot.lastTransform = "none";
@@ -834,6 +806,7 @@
       booted = true;
       measure();
       drawScene(0, true);
+      harness.classList.add("is-ready");
       const remeasure = () => {
         if (!booted) return;
         measure();
@@ -884,12 +857,19 @@
     whenVisible(hero, (visible) => {
       onScreen = visible;
       if (visible) wake();
-      else stopLoop();
+      else {
+        syncPulsePlayState();
+        stopLoop();
+      }
     });
 
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) stopLoop();
-      else wake();
+      if (document.hidden) {
+        syncPulsePlayState();
+        stopLoop();
+      } else {
+        wake();
+      }
     });
 
     const scheduleBoot = () => {

@@ -238,10 +238,42 @@
   stroke-width: 2.1;
 }
 
-.harness-pulse {
-  fill: var(--clawd-glow);
-  filter: drop-shadow(0 0 6px rgb(217 119 87 / 0.92));
+.hero-harness-pulses {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: visible;
   pointer-events: none;
+}
+
+.harness-pulse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--clawd-glow);
+  box-shadow: 0 0 8px 1px rgb(217 119 87 / 0.92);
+  opacity: 0;
+  offset-rotate: 0deg;
+  offset-anchor: center;
+  will-change: offset-distance, opacity;
+  pointer-events: none;
+}
+
+.hero-harness.is-ready .harness-pulse {
+  animation: harness-pulse-travel var(--pulse-dur, 4.2s) linear var(--pulse-delay, 0s) infinite;
+}
+
+.hero-harness.is-paused .harness-pulse {
+  animation-play-state: paused;
+}
+
+.harness-pulse.is-tugged {
+  width: 6.4px;
+  height: 6.4px;
+  --pulse-alpha: 1;
 }
 
 .hero-harness-nodes {
@@ -1687,6 +1719,23 @@
   }
 }
 
+@keyframes harness-pulse-travel {
+  0% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--pulse-alpha, 0.9);
+  }
+  88% {
+    opacity: var(--pulse-alpha, 0.9);
+  }
+  100% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+}
+
 @media (max-width: 1020px) {
   .bento-wide {
     grid-template-columns: 1fr;
@@ -1795,6 +1844,10 @@
 
   .harness-link {
     stroke: rgb(217 119 87 / 0.15);
+  }
+
+  .harness-pulse {
+    --pulse-alpha: 0.35;
   }
 
   .window-body {
