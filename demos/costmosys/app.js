@@ -16,6 +16,14 @@
     const d = new Date(ts + 7 * 3600e3);
     return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth()+1)}/${d.getUTCFullYear()}, ${pad(d.getUTCHours())}.${pad(d.getUTCMinutes())}.${pad(d.getUTCSeconds())} WIB`;
   };
+  const formatDuration = (seconds) => {
+    const s = Math.round(seconds);
+    if (s >= 3600) return `${Math.floor(s / 3600)} j ${Math.floor(s % 3600 / 60)} m`;
+    if (s >= 60) return `${Math.floor(s / 60)} m ${s % 60} d`;
+    return `${s} d`;
+  };
+  const formatAge = (ms) => ms < 0 ? 'waktu umpan lebih maju dari server' : ms < 90000 ? 'baru saja' : ms < 5400000 ? `${Math.round(ms / 60000)} menit lalu` : ms < 172800000 ? `${Math.round(ms / 3600000)} jam lalu` : `${Math.round(ms / 86400000)} hari lalu`;
+  const formatShortStamp = (ts) => new Date(ts).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).replace(/\./g, ':') + ' WIB';
   const DEMO_HERD_NOW_MS = Date.UTC(2026, 10, 14, 14, 11, 18);
   const COW_ROSTER = Object.freeze([
     { id: 'S01', name: 'Lissa', label: 'Sapi 1', centroidX: 585, spatialOrder: 5 },
@@ -131,6 +139,7 @@
      'avgTemp','avgStatus','zoneTemp','zoneLo','zoneHi','zoneOkText','zoneWarnText','zoneHotText','zoneNote','minTemp','maxTemp','thresholdLabel',
      'avgHumidity','humidityStatus','minHumidity','maxHumidity','rhSummary','rulerRh',
      'thiValue','thiStatus','thiThresholdLabel','thiSummary','rulerThi','thiInputTemp','thiInputRh',
+     'condSynthetic','condLevelPill','condLevelValue','condLevelBounds','condLevelBehavior','condLevelPersonPill','condLevelPerson',
      'condHeatPill','condHeatDetail','condPosturePill','condPostureDetail','condPersonPill','condPersonDetail','condSprayPill','condSprayDetail',
      'chart','chartMetric','legend','chartEmpty','btnClearChart','thresholdKey',
      'inThreshold','rangeThreshold','inMaxDur','inCooldown','inMaxCycles','btnSaveCfg','settingsStatus',
@@ -341,22 +350,7 @@
     el.btnSprayOn.disabled = state.mode !== 'manual' || isSprinklerOn();
     el.btnSprayOff.disabled = state.mode !== 'manual' || !isSprinklerOn();
 
-    const heat = state.mode === 'manual' ? { text: 'MODE MANUAL', cls: 'neutral' } : st;
-    el.condHeatPill.textContent = heat.text;
-    el.condHeatPill.className = `status-pill ${heat.cls}`;
-    el.condHeatDetail.textContent = metric == null ? 'Data belum tersedia.'
-      : state.mode === 'manual' ? `Suhu rata-rata ${fmt1(r.avgDs)} °C · THI ${fmt1(r.thi)}. Mode manual: threshold tidak dipakai.`
-      : basis === 'thi' ? `THI ${fmt1(r.thi)} dibanding threshold ${fmt1(threshold)}. Ini sinyal lingkungan, bukan diagnosis kondisi sapi.`
-      : `Suhu rata-rata ${fmt1(r.avgDs)} °C dibanding threshold ${fmt1(threshold)} °C. Ini sinyal lingkungan, bukan diagnosis kondisi sapi.`;
-    el.condPosturePill.textContent = 'TERAMATI';
-    el.condPosturePill.className = 'status-pill neutral';
-    el.condPostureDetail.textContent = 'Contoh sintetis: sebagian sapi terdeteksi berdiri, sebagian berbaring. Umpan pengamatan terpisah dari dashboard kontrol.';
-    el.condPersonPill.textContent = 'TIDAK TERDETEKSI';
-    el.condPersonPill.className = 'status-pill neutral';
-    el.condPersonDetail.textContent = '0 dari 120 contoh frame sintetis menandai orang di area kandang. Ini konteks visual terpisah, bukan sensor kehadiran.';
-    el.condSprayPill.textContent = ph.text === 'MENYALA' ? 'MENYALA' : state.cycle.phase === 'cooldown' ? 'COOLDOWN' : 'MATI';
-    el.condSprayPill.className = `status-pill ${ph.text === 'MENYALA' ? 'normal' : state.cycle.phase === 'cooldown' ? 'waspada' : 'neutral'}`;
-    el.condSprayDetail.textContent = ph.reason;
+    renderConditions(r, ph);
 
     el.rightNode.textContent = 'ESP kanan · simulasi aktif';
     el.leftNode.textContent = 'ESP kiri · simulasi aktif';
@@ -491,8 +485,17 @@
   }
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-  function buildSyntheticHerdView() {
-    if (!window.SCSHerd) return null;
+  let cachedHerdDays = null;
+  let cachedHerdView = null;
+  function setPill(id, text, kind) {
+    const node = el[id] || $(id);
+    if (!node) return;
+    node.textContent = text;
+    node.className = 'status-pill ' + kind;
+  }
+
+  function buildSyntheticHerdDays() {
+    if (cachedHerdDays) return cachedHerdDays;
     const windowS = 28800;
     const endTs = DEMO_HERD_NOW_MS - 15000;
     const startTs = endTs - windowS * 1000;
@@ -522,6 +525,11 @@
         lastSeenTs: endTs - lagMs
       };
     }
+    const baseZones = {
+      Zona_Makan: { durationsS: { standing: 8520, lying: 2280, mixed: 1560, partial: 3240, unobserved: 13200, gap: 0 } },
+      Zona_Istirahat: { durationsS: { standing: 3840, lying: 11280, mixed: 1320, partial: 2400, unobserved: 9960, gap: 0 } },
+      Zona_Minum: { durationsS: { standing: 2880, lying: 1080, mixed: 720, partial: 1440, unobserved: 22680, gap: 0 } }
+    };
     const seg = {
       schemaVersion: 1,
       video: 'sintetis.mp4',
@@ -544,15 +552,136 @@
       },
       cowSeconds: { standing: 149760, lying: 109440 },
       personSeconds: 8640,
-      zones: {
-        Zona_Makan: { durationsS: { standing: 8520, lying: 2280, mixed: 1560, partial: 3240, unobserved: 13200, gap: 0 } },
-        Zona_Istirahat: { durationsS: { standing: 3840, lying: 11280, mixed: 1320, partial: 2400, unobserved: 9960, gap: 0 } },
-        Zona_Minum: { durationsS: { standing: 2880, lying: 1080, mixed: 720, partial: 1440, unobserved: 22680, gap: 0 } }
-      },
+      zones: baseZones,
       stallVersion: 1,
       stalls
     };
-    return window.SCSHerd.view({ [dayKey]: { demo_01: seg } }, DEMO_HERD_NOW_MS);
+    const days = { [dayKey]: { demo_01: seg } };
+    const baselineShares = [0.43, 0.45, 0.44, 0.46, 0.42];
+    const totalCowS = 259200;
+    baselineShares.forEach((share, idx) => {
+      const offsetMs = (idx + 1) * 86400 * 1000;
+      const bStart = startTs - offsetMs;
+      const bEnd = endTs - offsetMs;
+      const bDate = new Date(bEnd + 7 * 3600e3).toISOString().slice(0, 10);
+      const standing = Math.round(totalCowS * share);
+      days[bDate] = {
+        [`base_0${idx + 1}`]: {
+          schemaVersion: 1,
+          video: 'sintetis.mp4',
+          windowStartTs: bStart,
+          windowEndTs: bEnd,
+          startLocal: new Date(bStart + 7 * 3600e3).toISOString().slice(0, 19) + '.000+07:00',
+          tzOffsetH: 7,
+          windowS,
+          samples: 960,
+          everyS: 30,
+          maxGapS: 60,
+          ts: bEnd + 1000,
+          boundary: 'exact',
+          person: { presentS: null, framesWithPerson: 2, samplesTotal: 960 },
+          countsVersion: 1,
+          counts: {
+            cow_standing: { mean: 4.0, max: 5 },
+            cow_lying: { mean: 5.0, max: 6 },
+            person: { mean: 0.1, max: 1 }
+          },
+          cowSeconds: { standing, lying: totalCowS - standing },
+          personSeconds: 2880,
+          zones: baseZones
+        }
+      };
+    });
+    cachedHerdDays = days;
+    return days;
+  }
+
+  function buildSyntheticHerdView() {
+    if (!window.SCSHerd) return null;
+    if (!cachedHerdView) cachedHerdView = window.SCSHerd.view(buildSyntheticHerdDays(), DEMO_HERD_NOW_MS);
+    return cachedHerdView;
+  }
+
+  function renderConditions(r, ph) {
+    if (el.condSynthetic) el.condSynthetic.hidden = false;
+    if (!window.SCSHerd) return;
+    const herdDays = buildSyntheticHerdDays();
+    const hv = buildSyntheticHerdView();
+    const day = hv.days.find(d => d.day === hv.latest?.day) || null;
+    const thiThreshold = state.settings.thresholdThi;
+    const stress = window.SCSHerd.evaluateCowStress({
+      thi: r.thi,
+      thiValid: r.thi != null,
+      online: true,
+      thiThreshold,
+      herdDays,
+      now: DEMO_HERD_NOW_MS
+    });
+    setPill('condLevelPill', stress.pill, stress.tone);
+    if (el.condLevelValue) {
+      el.condLevelValue.textContent = stress.label;
+      el.condLevelValue.classList.toggle('no-data', stress.level === null);
+    }
+    const fmtThi = v => NUM_ID.format(Math.round(v * 10) / 10);
+    if (el.condLevelBounds) {
+      el.condLevelBounds.textContent = stress.level !== null
+        ? `THI ${fmtThi(stress.thi)} · mendekati threshold ${fmtThi(stress.approachBound)} · threshold ${fmtThi(stress.thiThreshold)}`
+        : 'THI belum tersedia (memerlukan minimal 1 DS dan 1 DHT terkini).';
+    }
+    const c = stress.confirmation, sc = window.SCSHerd.STRESS_CONFIG;
+    const pct = v => `${NUM_ID.format(v * 100)}%`;
+    if (el.condLevelBehavior) {
+      el.condLevelBehavior.textContent = !c.available
+        ? `Konfirmasi perilaku belum tersedia (${Math.round(c.currentObservedMin)}/${sc.minCurrentObservedMinutes} menit terkini · ${c.baselineDays}/${sc.minBaselineDays} hari baseline).`
+        : c.confirmed
+          ? `Berdiri meningkat (${pct(c.currentShare)} vs baseline ${pct(c.baselineShare)}, ${c.baselineDays} hari).`
+          : `Postur masih dalam baseline (${pct(c.currentShare)} berdiri vs baseline ${pct(c.baselineShare)}, ${c.baselineDays} hari).`;
+    }
+    const lw = hv.latestWindow;
+    if (!lw || lw.samples === 0 || !lw.countData || lw.ageMs > window.SCSHerd.PERSON_STALE_AFTER_MS || lw.ageMs < -600000) {
+      setPill('condLevelPersonPill', lw && (lw.samples === 0 || !lw.countData) ? 'BELUM ADA HITUNGAN' : lw ? 'TIDAK TERBARU' : 'BELUM ADA UMPAN', 'neutral');
+      if (el.condLevelPerson) el.condLevelPerson.textContent = 'Info orang belum tersedia atau >3 menit; tidak mengubah level.';
+    } else if (lw.countData.personMax > 0) {
+      setPill('condLevelPersonPill', 'ADA ORANG DI KANDANG', 'neutral');
+      if (el.condLevelPerson) el.condLevelPerson.textContent = `${Math.round(lw.countData.personMax)} maks · ${formatAge(lw.ageMs)} · info konteks saja, tidak mengubah level.`;
+    } else {
+      setPill('condLevelPersonPill', 'TIDAK ADA DETEKSI', 'neutral');
+      if (el.condLevelPerson) el.condLevelPerson.textContent = `${formatAge(lw.ageMs)} · tidak mengubah level.`;
+    }
+    const basis = state.settings.controlBasis;
+    const threshold = activeThreshold();
+    const value = activeMetric(r);
+    const available = typeof value === 'number' && Number.isFinite(value);
+    const parts = [];
+    if (typeof r.avgDs === 'number' && Number.isFinite(r.avgDs)) parts.push(`Suhu rata-rata ${r.avgDs.toFixed(1)} °C`);
+    if (typeof r.thi === 'number' && Number.isFinite(r.thi)) parts.push(`THI agregat ${r.thi.toFixed(1)}`);
+    const reached = available && value >= threshold;
+    const near = available && basis === 'temperature' && value >= threshold - 1 && value < threshold;
+    if (state.mode === 'manual') setPill('condHeatPill', 'MODE MANUAL', 'neutral');
+    else if (!available) setPill('condHeatPill', 'MENUNGGU DATA', 'neutral');
+    else if (reached) setPill('condHeatPill', 'THRESHOLD TERCAPAI', 'bahaya');
+    else if (near) setPill('condHeatPill', 'MENDEKATI THRESHOLD', 'waspada');
+    else setPill('condHeatPill', 'DI BAWAH THRESHOLD', 'normal');
+    const basisLabel = basis === 'thi' ? 'THI' : 'Suhu';
+    const basisUnit = basis === 'thi' ? ' THI' : ' °C';
+    const limit = state.mode === 'manual'
+      ? ' Mode manual: threshold tidak dipakai.'
+      : ` Threshold terapan ${basisLabel}: ${threshold.toFixed(1)}${basisUnit}.`;
+    el.condHeatDetail.textContent = parts.join(' · ') + '.' + limit;
+    setPill('condSprayPill', ph.text, isSprinklerOn() ? 'normal' : 'neutral');
+    el.condSprayDetail.textContent = `${el.cyclePhase.textContent} ${el.cycleQuota.textContent}`;
+    const names = day ? Object.keys(day.zones) : [];
+    const coverage = names.map(n => day.zones[n].coveragePct);
+    const age = hv.latest ? `terakhir diproses ${formatShortStamp(hv.latest.windowEndTs)} (${formatAge(hv.latest.ageMs)})` : '';
+    setPill('condPosturePill', 'TERAMATI', 'neutral');
+    el.condPostureDetail.textContent = names.length
+      ? `${names.length} zona, cakupan pengamatan ${NUM_ID.format(Math.min(...coverage))}–${NUM_ID.format(Math.max(...coverage))}% dari ${formatDuration(day.windowS)} video yang diproses pada ${day.day}; ${age}.`
+      : `Tidak ada zona valid pada ${hv.latest.day}; ${age}.`;
+    const known = day && day.personFrames !== null && day.samples;
+    setPill('condPersonPill', !known ? 'TIDAK DIKETAHUI' : day.personFrames > 0 ? 'ORANG TERDETEKSI' : 'TIDAK ADA DETEKSI', 'neutral');
+    el.condPersonDetail.textContent = known
+      ? `${day.personFrames} dari ${day.samples} sampel memuat orang pada ${day.day}. ${day.personFrames > 0 ? 'Aktivitas orang dapat memengaruhi postur yang terbaca.' : 'Hasil nol bukan bukti tidak ada orang.'}`
+      : 'Jumlah sampel dengan orang tidak tersedia pada umpan ini.';
   }
 
   function renderCowStallDetail(cow, summary) {
@@ -611,8 +740,8 @@
     };
     addItem('Skor indikasi stres', cow.score !== null ? `${cow.score}% (${cow.category})` : cow.category);
     addItem('Postur (bobot 30%)', cow.posturePts !== null ? `${postureText} · ${cow.posturePts}/30 poin` : postureText);
-    addItem('Suhu lokal (DS18B20)', cow.tempC !== null ? `${NUM_ID.format(cow.tempC)} °C · ${cow.dsLabel}${cow.dsExact ? '' : ' (sensor tetangga)'}` : '—');
-    addItem('Kelembapan lokal (DHT22)', cow.rhPct !== null ? `${NUM_ID.format(cow.rhPct)}% · ${cow.dhtLabel}${cow.dhtExact ? '' : ' (sensor tetangga)'}` : '—');
+    addItem('Suhu lokal', cow.tempC !== null ? `${NUM_ID.format(cow.tempC)} °C` : '—');
+    addItem('Kelembapan lokal', cow.rhPct !== null ? `${NUM_ID.format(cow.rhPct)}%` : '—');
     addItem('Iklim lokal (bobot 70%)', cow.thi !== null ? `THI ${NUM_ID.format(cow.thi)} · ${cow.climatePts}/70 poin` : (cow.climateMode === 'temp_only' ? `Estimasi suhu tanpa RH · ${cow.climatePts}/70 poin` : '—'));
     addItem('Sumber postur', sourceText);
     addItem('Durasi hari ini (berdiri / berbaring)', `${NUM_ID.format(cow.standingHours)} jam / ${NUM_ID.format(cow.lyingHours)} jam`);
