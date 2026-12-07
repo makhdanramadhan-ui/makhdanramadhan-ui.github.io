@@ -758,7 +758,8 @@
       settleDur: 0.85,
       landDur: 0.28,
     };
-    const SKIP_EVENTS = ["pointerdown", "keydown", "scroll"];
+    const LOCK_EVENTS = ["keydown", "wheel", "touchmove"];
+    const blockInput = (event) => event.preventDefault();
     const intro = {
       active: false,
       t: 0,
@@ -869,11 +870,15 @@
       root.classList.add("hero-reveal");
     };
 
+    const releaseLock = () => {
+      for (const type of LOCK_EVENTS) window.removeEventListener(type, blockInput, { capture: true });
+      root.classList.remove("hero-lock");
+      document.dispatchEvent(new Event("hero-intro-done"));
+    };
+
     const finishIntro = () => {
-      if (!intro.active) return;
       intro.active = false;
       cancelAnimationFrame(intro.raf);
-      for (const type of SKIP_EVENTS) window.removeEventListener(type, finishIntro);
       for (const anim of intro.anims) anim.cancel();
       intro.zzz.remove();
       clawdQ.textContent = "?";
@@ -886,12 +891,12 @@
         item.pulse.style.removeProperty("opacity");
         item.pulse.style.removeProperty("transform");
       }
-      revealCopy();
       elapsed = intro.t;
       setState("stand");
       mascot.lastTransform = "";
       drawScene(elapsed, false);
       wake();
+      releaseLock();
     };
 
     const startIntro = () => {
@@ -941,7 +946,7 @@
       aimIntro();
       renderIntro(0);
       intro.anims.push(clawd.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: "ease-out", fill: "forwards" }));
-      for (const type of SKIP_EVENTS) window.addEventListener(type, finishIntro, { passive: true });
+      for (const type of LOCK_EVENTS) window.addEventListener(type, blockInput, { capture: true, passive: false });
       intro.raf = requestAnimationFrame(introFrame);
     };
 
@@ -1080,6 +1085,7 @@
         return;
       }
       root.classList.remove("hero-intro");
+      releaseLock();
       drawScene(0, true);
       if (heroTitle) heroTitle.addEventListener("animationend", remeasure, { once: true });
       wake();

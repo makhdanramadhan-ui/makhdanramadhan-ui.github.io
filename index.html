@@ -24,7 +24,7 @@
     <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="home.css">
-    <script>(function(d){d.classList.add("js");if(location.hash||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("hero-intro");setTimeout(function(){if(!d.dataset.introRun)d.classList.remove("hero-intro")},4000)})(document.documentElement);</script>
+    <script>(function(d){d.classList.add("js");if(location.hash||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("hero-intro","hero-lock");history.scrollRestoration="manual";setTimeout(function(){if(d.dataset.introRun)return;d.classList.remove("hero-intro","hero-lock");document.dispatchEvent(new Event("hero-intro-done"))},4000)})(document.documentElement);</script>
     <script src="site.js" defer></script>
     <script src="motion.js" defer></script>
     <script src="beam.js" defer></script>

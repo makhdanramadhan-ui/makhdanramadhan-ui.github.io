@@ -317,12 +317,19 @@
   opacity: 0;
 }
 
-.hero-intro .beam {
-  opacity: 0;
+.hero-lock {
+  overflow: hidden;
+  scrollbar-gutter: stable;
 }
 
-.hero-reveal .beam {
-  animation: intro-fade 1.2s var(--ease-out) 0.7s both;
+.hero-lock body {
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+}
+
+.hero-lock .beam {
+  opacity: 0;
 }
 
 .hero-intro .harness-node:not(.is-in) .harness-tile {
