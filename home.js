@@ -333,7 +333,6 @@
       path.dataset.id = el.dataset.id;
       svg.append(path);
       const pulseSpeed = 0.22 + (i % 3) * 0.05;
-      const pulseOffset = i * 0.17;
       const pulse = document.createElement("span");
       pulse.className = "harness-pulse";
       pulse.dataset.id = el.dataset.id;
@@ -346,7 +345,7 @@
         pulse,
         pulseAnim: null,
         pulseDur: Math.round(1000 / pulseSpeed),
-        pulseDelay: -Math.round((pulseOffset / pulseSpeed) * 1000),
+        pulseDelay: i * 220,
         col: Number(el.dataset.col),
         by: Number(el.dataset.y) / 100,
         phase: i * 1.17 + 0.4,
