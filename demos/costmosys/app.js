@@ -11,7 +11,6 @@
   const fmtDateWib = (d) => `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
   const fmtClock = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
   const fmtDateTime = (d) => `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}, ${pad(d.getHours())}.${pad(d.getMinutes())}.${pad(d.getSeconds())} WIB`;
-  const fmtShortDate = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
   const NUM_ID = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
   const fmtStampWib = (ts) => {
     const d = new Date(ts + 7 * 3600e3);
@@ -43,8 +42,6 @@
       dhtIdeal: pos * 3
     });
   }));
-  const SENSOR_NAMES = ['Titik 1 • Depan','Titik 2 • Depan','Titik 3 • Tengah','Titik 4 • Tengah','Titik 5 • Belakang','Titik 6 • Belakang'];
-  const DHT_NAMES = ['DHT 1 • Depan Kanan','DHT 2 • Depan Kiri','DHT 3 • Belakang Kanan','DHT 4 • Belakang Kiri'];
   const COLORS = ['#bd6b3a','#9b831e','#328b70','#4a86ae','#9272bd','#b96787'];
   const PAGE_TITLES = { dash: 'Overview', log: 'Riwayat sensor', event: 'Aktivitas sprinkler', herd: 'Aktivitas Sapi', admin: 'Dashboard Admin' };
 
@@ -94,9 +91,13 @@
   function activeMetric(r) { return state.settings.controlBasis === 'thi' ? r.thi : r.avgDs; }
   function statusFor(value, threshold, basis) {
     if (value == null) return { key: 'unknown', text: 'DATA BELUM TERSEDIA', cls: 'neutral', detail: 'Data belum tersedia.' };
-    if (value >= threshold) return { key: 'hot', text: basis === 'thi' ? 'THRESHOLD THI TERCAPAI' : 'THRESHOLD SUHU TERCAPAI', cls: 'bahaya' };
+    if (basis === 'thi') {
+      if (value >= threshold) return { key: 'hot', text: 'THRESHOLD THI TERCAPAI', cls: 'waspada' };
+      return { key: 'ok', text: 'DI BAWAH THRESHOLD THI', cls: 'normal' };
+    }
+    if (value >= threshold) return { key: 'hot', text: 'THRESHOLD SUHU TERCAPAI', cls: 'bahaya' };
     if (value >= threshold - 1) return { key: 'warn', text: 'MENDEKATI THRESHOLD', cls: 'waspada' };
-    return { key: 'ok', text: basis === 'thi' ? 'DI BAWAH THRESHOLD THI' : 'DI BAWAH THRESHOLD SUHU', cls: 'normal' };
+    return { key: 'ok', text: 'DI BAWAH RENTANG PENDEKATAN', cls: 'normal' };
   }
 
   function seedHistory() {
@@ -110,8 +111,7 @@
       const ds = [temp-0.6,temp-0.2,temp,temp+0.1,temp+0.3,temp+0.6].map(v=>+v.toFixed(1));
       const dht = [rh-3.8,rh-1.2,rh+0.4,rh+1.6].map(v=>+v.toFixed(1));
       const avgDs = avg(ds), avgRh = avg(dht), thi = thiOf(avgDs, avgRh);
-      const st = statusFor(avgDs, 30, 'temperature');
-      out.push({ time: t, ds, dht, avgDs, avgRh, thi, status: st.key === 'hot' ? 'Suhu: ≥ threshold' : st.key === 'warn' ? 'Suhu: mendekati threshold' : 'Suhu: < threshold', sprinkler: 'OFF' });
+      out.push({ time: t, ds, dht, avgDs, avgRh, thi, sprinkler: 'OFF' });
     }
     state.history = out;
   }
@@ -129,8 +129,8 @@
     ['connBadge','themeBtn','menuBtn','sideClose','sidebar','sideOverlay','pageBreadcrumb','clock','dateLine','greetingName',
      'sprinklerState','sprinklerText','sprinklerTimer','sprinklerReason','cyclePhase','cycleQuota','modeInfo',
      'btnAuto','btnManual','btnSprayOn','btnSprayOff',
-     'avgTemp','avgStatus','zoneTemp','zoneLo','zoneHi','zoneOkText','zoneWarnText','zoneHotText','zoneNote','minTemp','maxTemp','thresholdLabel','dsSummary','btnTemperatureDetails',
-     'avgHumidity','humidityStatus','minHumidity','maxHumidity','rhSummary','btnHumidityDetails','rulerRh',
+     'avgTemp','avgStatus','zoneTemp','zoneLo','zoneHi','zoneOkText','zoneWarnText','zoneHotText','zoneNote','minTemp','maxTemp','thresholdLabel',
+     'avgHumidity','humidityStatus','minHumidity','maxHumidity','rhSummary','rulerRh',
      'thiValue','thiStatus','thiThresholdLabel','thiSummary','rulerThi','thiInputTemp','thiInputRh',
      'condHeatPill','condHeatDetail','condPosturePill','condPostureDetail','condPersonPill','condPersonDetail','condSprayPill','condSprayDetail',
      'chart','chartMetric','showAvg','legend','chartEmpty','btnClearChart','thresholdKey',
@@ -142,7 +142,6 @@
      'cowStallGrid','cowStallEmpty','cowStallPill','cowStallBadges','cowStallPersonNote','cowStallDetail',
      'adminStatus','createUserForm','newUserName','newUserEmail','newUserPassword','btnCreateUser','userList','userCount',
      'currentAccountAvatar','currentAccountName','currentAccountRole','currentAccountEmail','currentAccountState',
-     'sensorDialog','btnCloseSensors','sensorSection','sensorTitle','updateAge','sensorGrid','noSensor','humidityGrid','humidityCount',
      'rightNode','leftNode'
     ].forEach(id => el[id] = $(id));
   }
@@ -257,8 +256,8 @@
         ? 'Mode manual: threshold tidak dipakai dan sprinkler hanya mengikuti tombol. Pembacaan sensor tetap tersedia.'
         : 'Indikator threshold suhu belum aktif. Pilih dasar Suhu lalu simpan untuk melihat indikator. Pembacaan sensor tetap tersedia.';
     ['ok','warn','hot'].forEach(name => box.querySelector('.zone-legend .zone-' + name).classList.toggle('active', zone === name));
-    mark.hidden = !zone;
-    if (zone) mark.style.left = at(avgDs) + '%';
+    mark.hidden = !(typeof avgDs === 'number' && Number.isFinite(avgDs));
+    if (!mark.hidden) mark.style.left = at(avgDs) + '%';
     el.zoneLo.textContent = String(lo);
     el.zoneHi.textContent = String(hi);
   }
@@ -281,49 +280,54 @@
     const basis = s.controlBasis;
     const metric = activeMetric(r);
     const st = statusFor(metric, threshold, basis);
-    const tempSt = thresholdActive('temperature') ? statusFor(r.avgDs, s.thresholdTemp, 'temperature') : { text: r.avgDs == null ? 'DATA BELUM TERSEDIA' : 'MONITORING SUHU', cls: 'neutral' };
+    const tempSt = r.avgDs == null
+      ? { text: 'DATA BELUM TERSEDIA', cls: 'neutral' }
+      : thresholdActive('temperature')
+        ? statusFor(r.avgDs, s.thresholdTemp, 'temperature')
+        : { text: 'TERPANTAU', cls: 'normal' };
 
     el.clock.textContent = fmtClock(state.now);
     el.dateLine.textContent = fmtDateWib(state.now);
 
-    // Temperature
+    const validDs = r.ds.filter(x => typeof x === 'number' && Number.isFinite(x));
     el.avgTemp.textContent = r.avgDs == null ? '—' : fmt1(r.avgDs);
     el.avgTemp.parentElement.classList.toggle('no-data', r.avgDs == null);
     el.avgStatus.textContent = tempSt.text;
     el.avgStatus.className = `status-pill ${tempSt.cls}`;
-    el.minTemp.textContent = r.avgDs == null ? '—' : fmt1(Math.min(...r.ds)) + ' °C';
-    el.maxTemp.textContent = r.avgDs == null ? '—' : fmt1(Math.max(...r.ds)) + ' °C';
+    el.minTemp.textContent = validDs.length ? fmt1(Math.min(...validDs)) + ' °C' : '—';
+    el.maxTemp.textContent = validDs.length ? fmt1(Math.max(...validDs)) + ' °C' : '—';
     el.thresholdLabel.textContent = fmt1(s.thresholdTemp) + ' °C';
-    el.dsSummary.textContent = `${r.ds.filter(Number.isFinite).length}/6 sensor valid`;
     placeZones(r.avgDs);
     el.thresholdLabel.closest('[data-threshold-basis]').hidden = !thresholdActive('temperature');
 
-    // Humidity
+    const validDht = r.dht.filter(x => typeof x === 'number' && Number.isFinite(x));
     el.avgHumidity.textContent = r.avgRh == null ? '—' : fmt1(r.avgRh);
     el.avgHumidity.parentElement.classList.toggle('no-data', r.avgRh == null);
-    el.humidityStatus.textContent = r.avgRh == null ? 'DATA BELUM TERSEDIA' : '4 TITIK TERPANTAU';
-    el.humidityStatus.className = `status-pill ${r.avgRh == null ? 'neutral' : 'neutral'}`;
-    el.minHumidity.textContent = r.avgRh == null ? '—' : fmt1(Math.min(...r.dht)) + ' %RH';
-    el.maxHumidity.textContent = r.avgRh == null ? '—' : fmt1(Math.max(...r.dht)) + ' %RH';
-    el.rhSummary.textContent = `${r.dht.filter(Number.isFinite).length}/4 sensor valid · input RH untuk THI`;
+    el.humidityStatus.textContent = r.avgRh == null ? 'DATA BELUM TERSEDIA' : 'TERPANTAU';
+    el.humidityStatus.className = `status-pill ${r.avgRh == null ? 'neutral' : 'normal'}`;
+    el.minHumidity.textContent = validDht.length ? fmt1(Math.min(...validDht)) + ' %RH' : '—';
+    el.maxHumidity.textContent = validDht.length ? fmt1(Math.max(...validDht)) + ' %RH' : '—';
+    if (el.rhSummary) el.rhSummary.textContent = 'input RH untuk THI';
     placeRuler('rulerRh', r.avgRh, 20, 100, null);
     const rhSpan = el.rulerRh.querySelector('.ruler-span');
-    if (rhSpan) { rhSpan.hidden = r.avgRh == null; if (r.avgRh != null) { const lo=20,hi=100,at=v=>clamp((v-lo)/(hi-lo)*100,0,100); rhSpan.style.left = at(Math.min(...r.dht))+'%'; rhSpan.style.width = Math.max(1.5, at(Math.max(...r.dht))-at(Math.min(...r.dht)))+'%'; } }
+    if (rhSpan) { rhSpan.hidden = !validDht.length; if (validDht.length) { const lo=20,hi=100,at=v=>clamp((v-lo)/(hi-lo)*100,0,100); rhSpan.style.left = at(Math.min(...validDht))+'%'; rhSpan.style.width = Math.max(1.5, at(Math.max(...validDht))-at(Math.min(...validDht)))+'%'; } }
 
-    // THI
     el.thiValue.textContent = r.thi == null ? '—' : fmt1(r.thi);
     el.thiValue.parentElement.classList.toggle('no-data', r.thi == null);
-    const thiSt = statusFor(r.thi, s.thresholdThi, 'thi');
-    el.thiStatus.textContent = thresholdActive('thi') ? thiSt.text : 'MONITORING THI';
-    el.thiStatus.className = `status-pill ${thresholdActive('thi') ? thiSt.cls : 'neutral'}`;
+    const thiSt = r.thi == null
+      ? { text: 'DATA BELUM TERSEDIA', cls: 'neutral' }
+      : thresholdActive('thi')
+        ? statusFor(r.thi, s.thresholdThi, 'thi')
+        : { text: 'TERPANTAU', cls: 'normal' };
+    el.thiStatus.textContent = thiSt.text;
+    el.thiStatus.className = `status-pill ${thiSt.cls}`;
     el.thiThresholdLabel.textContent = fmt1(s.thresholdThi) + ' THI';
     el.thiThresholdLabel.closest('[data-threshold-basis]').hidden = !thresholdActive('thi');
     el.thiInputTemp.textContent = r.avgDs == null ? '—' : fmt1(r.avgDs) + ' °C';
     el.thiInputRh.textContent = r.avgRh == null ? '—' : fmt1(r.avgRh) + ' %RH';
-    el.thiSummary.textContent = `Rata-rata 6 DS + RH rata-rata 4 DHT`;
+    el.thiSummary.textContent = 'THI agregat, bukan per titik';
     placeRuler('rulerThi', r.thi, 60, 95, thresholdActive('thi') ? s.thresholdThi : null);
 
-    // Sprinkler
     const ph = sprinklerPhase();
     el.sprinklerState.className = `sprinkler ${ph.cls}`;
     el.sprinklerText.textContent = ph.text;
@@ -338,7 +342,6 @@
     el.btnSprayOn.disabled = state.mode !== 'manual' || isSprinklerOn();
     el.btnSprayOff.disabled = state.mode !== 'manual' || !isSprinklerOn();
 
-    // Condition cards
     const heat = state.mode === 'manual' ? { text: 'MODE MANUAL', cls: 'neutral' } : st;
     el.condHeatPill.textContent = heat.text;
     el.condHeatPill.className = `status-pill ${heat.cls}`;
@@ -356,7 +359,6 @@
     el.condSprayPill.className = `status-pill ${ph.text === 'MENYALA' ? 'normal' : state.cycle.phase === 'cooldown' ? 'waspada' : 'neutral'}`;
     el.condSprayDetail.textContent = ph.reason;
 
-    // Node pills
     el.rightNode.textContent = 'ESP kanan · simulasi aktif';
     el.leftNode.textContent = 'ESP kiri · simulasi aktif';
     el.rightNode.classList.add('online');
@@ -461,11 +463,15 @@
   }
 
   function buildLogHead() {
-    let h = '<th>Waktu (WIB)</th>';
-    for (let i = 1; i <= 6; i++) h += `<th>DS${i} °C</th>`;
-    for (let i = 1; i <= 4; i++) h += `<th>DHT${i} %RH</th>`;
-    h += '<th>Rata² DS</th><th>Rata² RH</th><th>THI</th><th>Status dasar terpilih</th><th>Sprinkler</th>';
-    el.logHead.innerHTML = h;
+    el.logHead.innerHTML = '<th>Waktu (WIB)</th><th>Suhu rata-rata °C</th><th>Kelembapan rata-rata %RH</th><th>THI</th><th>Status dasar terpilih</th><th>Sprinkler</th>';
+  }
+
+  function logBasisStatus(r) {
+    const s = state.settings;
+    const val = activeMetric(r);
+    const label = s.controlBasis === 'thi' ? 'THI' : 'Suhu';
+    if (typeof val !== 'number' || !Number.isFinite(val)) return `${label}: TIDAK VALID`;
+    return `${label}: ${val >= activeThreshold() ? '≥ THRESHOLD' : '< THRESHOLD'}`;
   }
 
   function renderHistory() {
@@ -480,15 +486,13 @@
       const cls = st.key === 'hot' ? 'hot' : st.key === 'ok' ? 'cold' : '';
       return `<tr>
         <td>${fmtDateTime(r.time)}</td>
-        ${r.ds.map(v => `<td>${fmt1(v)}</td>`).join('')}
-        ${r.dht.map(v => `<td>${fmt1(v)}</td>`).join('')}
         <td><strong>${fmt1(r.avgDs)}</strong></td>
         <td>${fmt1(r.avgRh)}</td>
         <td>${fmt1(r.thi)}</td>
-        <td class="${cls}">${st.key === 'hot' ? (s.controlBasis === 'thi' ? 'THI: ≥ threshold' : 'Suhu: ≥ threshold') : st.key === 'warn' ? (s.controlBasis === 'thi' ? 'THI: mendekati threshold' : 'Suhu: mendekati threshold') : (s.controlBasis === 'thi' ? 'THI: < threshold' : 'Suhu: < threshold')}</td>
+        <td class="${cls}">${logBasisStatus(r)}</td>
         <td>${r.sprinkler}</td>
       </tr>`;
-    }).join('') || '<tr><td colspan="16" class="empty">Belum ada riwayat sensor.</td></tr>';
+    }).join('') || '<tr><td colspan="6" class="empty">Belum ada riwayat sensor.</td></tr>';
     el.logCount.textContent = `${show.length}/${state.history.length} baris`;
   }
 
@@ -826,11 +830,9 @@
 
   function addHistoryReading() {
     const r = readings();
-    const st = statusFor(activeMetric(r), activeThreshold(), state.settings.controlBasis);
     state.history.push({
       time: new Date(state.now.getTime()),
       ds: r.ds, dht: r.dht, avgDs: r.avgDs, avgRh: r.avgRh, thi: r.thi,
-      status: st.key === 'hot' ? (state.settings.controlBasis === 'thi' ? 'THI: ≥ threshold' : 'Suhu: ≥ threshold') : st.key === 'warn' ? (state.settings.controlBasis === 'thi' ? 'THI: mendekati threshold' : 'Suhu: mendekati threshold') : (state.settings.controlBasis === 'thi' ? 'THI: < threshold' : 'Suhu: < threshold'),
       sprinkler: isSprinklerOn() ? 'ON' : 'OFF',
     });
     if (state.history.length > 240) state.history = state.history.slice(-240);
@@ -898,29 +900,6 @@
     if (state.view === 'dash') drawChart();
   }
 
-  function renderSensorDialog(kind) {
-    const r = readings();
-    if (kind === 'temperature') {
-      el.sensorTitle.textContent = '6 titik suhu kandang';
-      el.sensorSection.hidden = false;
-      el.sensorDialog.querySelector('[data-sensor-panel="humidity"]').hidden = true;
-      el.noSensor.style.display = 'none';
-      el.sensorGrid.innerHTML = r.ds.map((v, i) => {
-        const temp = v == null ? '—' : fmt1(v) + '°C';
-        const st = statusFor(v, state.settings.thresholdTemp, 'temperature');
-        return `<div class="sensor"><div class="sensor-meta"><span>DS${i+1}</span><span>${i < 3 ? 'KANAN' : 'KIRI'}</span></div><div class="s-name">${SENSOR_NAMES[i]}</div><div class="s-temp" style="color:${st.key==='hot'?'var(--negative-txt)':st.key==='warn'?'var(--warning-txt)':'var(--positive-txt)'}">${temp}</div><div class="bar"><i style="width:${v==null?0:clamp((v-25)/(38-25)*100,4,100)}%;background:${st.key==='hot'?'var(--negative-txt)':st.key==='warn'?'var(--warning-txt)':'var(--positive-txt)'}"></i></div><div class="s-state ${st.key==='hot'?'hot':st.key==='warn'?'warn':st.key==='ok'?'ok':'off'}">${v==null?'BELUM TERBACA':st.text}</div></div>`;
-      }).join('');
-    } else {
-      el.sensorTitle.textContent = 'Udara di sekitar ternak';
-      el.sensorSection.hidden = true;
-      el.sensorDialog.querySelector('[data-sensor-panel="humidity"]').hidden = false;
-      el.humidityCount.textContent = `${r.dht.filter(Number.isFinite).length}/4 valid`;
-      el.humidityGrid.innerHTML = r.dht.map((v, i) => {
-        return `<div class="sensor humidity-sensor"><div class="sensor-meta"><span>DHT${i+1}</span><span>${i < 2 ? 'KANAN' : 'KIRI'}</span></div><div class="s-name">${DHT_NAMES[i]}</div><div class="s-temp">${v==null?'—':fmt1(v)+'%RH'}</div><div class="bar"><i style="width:${v==null?0:clamp((v-20)/80*100,4,100)}%"></i></div><div class="dht-companion hint">Suhu DHT: —</div><div class="s-state ${v==null?'off':'ok'}">${v==null?'BELUM TERBACA':'TERPANTAU'}</div></div>`;
-      }).join('');
-    }
-  }
-
   function wire() {
     el.themeBtn.addEventListener('click', e => switchTheme(e.currentTarget));
     el.menuBtn.addEventListener('click', () => el.sidebar.classList.contains('open') ? closeSidebar() : openSidebar());
@@ -946,11 +925,6 @@
     el.btnManual.addEventListener('click', () => { state.mode = 'manual'; addEvent('Mode operasi diubah ke Manual'); renderOverview(); drawChart(); });
     el.btnSprayOn.addEventListener('click', () => { if (state.mode !== 'manual') return; state.manualOn = true; addEvent('Sprinkler dinyalakan manual'); renderOverview(); if (state.view === 'event') renderEvents(); });
     el.btnSprayOff.addEventListener('click', () => { if (state.mode !== 'manual') return; const wasOn = state.manualOn; state.manualOn = false; if (wasOn) addEvent('Sprinkler dimatikan manual'); renderOverview(); if (state.view === 'event') renderEvents(); });
-
-    el.btnTemperatureDetails.addEventListener('click', () => { renderSensorDialog('temperature'); el.sensorDialog.showModal(); });
-    el.btnHumidityDetails.addEventListener('click', () => { renderSensorDialog('humidity'); el.sensorDialog.showModal(); });
-    el.btnCloseSensors.addEventListener('click', () => el.sensorDialog.close());
-    el.sensorDialog.addEventListener('click', (e) => { if (e.target === e.currentTarget) el.sensorDialog.close(); });
 
     el.basisTemperature.addEventListener('change', () => { if (el.basisTemperature.checked) { state.settings.controlBasis = 'temperature'; syncSettingsUI(); } });
     el.basisThi.addEventListener('change', () => { if (el.basisThi.checked) { state.settings.controlBasis = 'thi'; syncSettingsUI(); } });
@@ -978,11 +952,13 @@
     el.btnClearChart.addEventListener('click', () => { state.chartCleared = true; drawChart(); });
     el.filterSensor.addEventListener('change', renderHistory);
     el.btnExport.addEventListener('click', () => {
-      const header = ['WAKTU_WIB','DS1','DS2','DS3','DS4','DS5','DS6','DHT1','DHT2','DHT3','DHT4','RATA2_DS','RATA2_RH','THI','STATUS','SPRINKLER'];
-      const rows = state.history.map(r => [fmtDateTime(r.time), ...r.ds.map(v=>fmt1(v)), ...r.dht.map(v=>fmt1(v)), fmt1(r.avgDs), fmt1(r.avgRh), fmt1(r.thi), r.status, r.sprinkler]);
-      const csv = [header, ...rows].map(row => row.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      let csv = 'waktu_wib,suhu_rata_rata_c,kelembapan_rata_rata_rh,thi,status_dasar_terpilih,sprinkler\n';
+      state.history.forEach(r => {
+        const vals = [r.avgDs, r.avgRh, r.thi].map(v => typeof v === 'number' && Number.isFinite(v) ? v.toFixed(1) : '').join(',');
+        csv += `"${fmtDateTime(r.time)}",${vals},"${logBasisStatus(r)}",${r.sprinkler}\n`;
+      });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `costmosys-riwayat-sintetis-${fmtShortDate(state.now)}.csv`;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'costmosys-riwayat-sensor.csv';
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       addEvent('Export CSV riwayat sensor (simulasi lokal)'); renderEvents();
     });
@@ -990,7 +966,6 @@
     el.btnLogNow.addEventListener('click', () => { addHistoryReading(); renderHistory(); drawChart(); });
     el.btnClearEvents.addEventListener('click', () => { state.events = []; renderEvents(); });
 
-    // Admin
     el.createUserForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const name = el.newUserName.value.trim();
