@@ -317,6 +317,8 @@
     const svgNS = "http://www.w3.org/2000/svg";
     const mobileQuery = matchMedia("(max-width: 760px)");
     const textRange = document.createRange();
+    const root = document.documentElement;
+    const clawdQ = clawd.querySelector(".clawd-q");
 
     const mobileCoords = {
       opencode: [9, 24],
@@ -368,7 +370,7 @@
     });
 
     const stage = { width: 0, height: 0, maxPace: 14 };
-    const clawdBase = { x: 0, y: 0, valid: false };
+    const clawdBase = { x: 0, y: 0, w: 0, h: 0, valid: false };
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
 
     const mascot = {
@@ -476,6 +478,7 @@
     const heroBox = { left: 0, top: 0, width: 1, height: 1 };
 
     const triggerStartled = () => {
+      if (intro.active) return;
       if (!booted) boot();
       const now = performance.now();
       if (mascot.state === "startled" || now < mascot.startledUntil) return;
@@ -557,6 +560,8 @@
       mascot.x = Math.max(-stage.maxPace, Math.min(stage.maxPace, mascot.x));
       clawdBase.x = clawdRect.left + clawdRect.width / 2 - heroRect.left - mascot.x;
       clawdBase.y = clawdRect.top + clawdRect.height * 0.28 - heroRect.top - mascot.offsetY;
+      clawdBase.w = clawdRect.width;
+      clawdBase.h = clawdRect.height;
       clawdBase.valid = clawdRect.width > 0 && w > 0;
 
       const safeRight = Math.max(120, Math.min(titleLeft, leadLeft) - 44);
@@ -680,6 +685,24 @@
       return frames;
     };
 
+    const floatX = (item, t, scale) => Math.sin(t * item.speed + item.phase) * item.ampX * scale;
+    const floatY = (item, t, scale) => Math.cos(t * item.speed * 0.85 + item.phase) * item.ampY * scale;
+
+    const moveNode = (item, x, y) => {
+      item.curX = x;
+      item.curY = y;
+      const nextTransform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      if (nextTransform !== item.lastTransform) {
+        item.lastTransform = nextTransform;
+        item.el.style.transform = nextTransform;
+      }
+    };
+
+    const bendPoint = (item, cx, cy) => ({
+      x: item.curX + (cx - item.curX) * 0.52,
+      y: Math.min(item.curY, cy) - Math.max(14, Math.abs(cy - item.curY) * 0.14),
+    });
+
     const drawScene = (t, staticMode) => {
       if (!clawdBase.valid) return;
       const compact = mobileQuery.matches;
@@ -693,20 +716,14 @@
         const tugged = !staticMode && mascot.state === "tug" && mascot.tugItem === item;
         const tugPullX = tugged ? Math.sin(mascot.stateElapsed * 12) * 3.5 : 0;
         const tugPullY = tugged ? Math.cos(mascot.stateElapsed * 12) * 2.5 : 0;
-        const fx = staticMode ? 0 : Math.sin(t * item.speed + item.phase) * item.ampX * scale + (compact ? 0 : pointer.x * 5) + tugPullX;
-        const fy = staticMode ? 0 : Math.cos(t * item.speed * 0.85 + item.phase) * item.ampY * scale + (compact ? 0 : pointer.y * 4) + tugPullY;
-        item.curX = item.baseX + fx;
-        item.curY = item.baseY + fy;
-
-        const nextTransform = `translate3d(${item.curX.toFixed(1)}px, ${item.curY.toFixed(1)}px, 0)`;
-        if (nextTransform !== item.lastTransform) {
-          item.lastTransform = nextTransform;
-          item.el.style.transform = nextTransform;
-        }
+        const fx = staticMode ? 0 : floatX(item, t, scale) + (compact ? 0 : pointer.x * 5) + tugPullX;
+        const fy = staticMode ? 0 : floatY(item, t, scale) + (compact ? 0 : pointer.y * 4) + tugPullY;
+        moveNode(item, item.baseX + fx, item.baseY + fy);
 
         const wobble = tugged ? Math.sin(mascot.stateElapsed * 16) * 14 : 0;
-        const mx = item.curX + (cx - item.curX) * 0.52;
-        const my = Math.min(item.curY, cy) - Math.max(14, Math.abs(cy - item.curY) * 0.14) + wobble;
+        const bend = bendPoint(item, cx, cy);
+        const mx = bend.x;
+        const my = bend.y + wobble;
         const nextD = `M${item.curX.toFixed(1)} ${item.curY.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)}`;
         if (nextD !== item.lastD) {
           item.lastD = nextD;
@@ -728,6 +745,204 @@
           }
         }
       }
+    };
+
+    const INTRO = {
+      wake: 1.5,
+      popAt: 2.35,
+      popStep: 0.08,
+      popDur: 0.62,
+      cableAt: 2.75,
+      cableStep: 0.1,
+      cableDur: 0.62,
+      settleDur: 0.85,
+      landDur: 0.28,
+    };
+    const SKIP_EVENTS = ["pointerdown", "keydown", "scroll"];
+    const intro = {
+      active: false,
+      t: 0,
+      last: 0,
+      raf: 0,
+      x: 0,
+      y: 0,
+      scale: 1,
+      arc: 0,
+      settleAt: 0,
+      cues: [],
+      cue: 0,
+      anims: [],
+      zzz: null,
+    };
+
+    const clamp01 = (u) => Math.max(0, Math.min(1, u));
+    const easeOutCubic = (u) => 1 - (1 - u) ** 3;
+    const easeInOutCubic = (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
+    const bump = (t, at, duration) => {
+      const u = (t - at) / duration;
+      return u > 0 && u < 1 ? Math.sin(u * Math.PI) : 0;
+    };
+
+    const aimIntro = () => {
+      const heroTop = Math.max(0, hero.getBoundingClientRect().top);
+      const targetY = Math.min(stage.height, Math.max(320, window.innerHeight - heroTop)) * 0.46;
+      intro.scale = Math.max(1.6, Math.min(5, Math.min(132, stage.width * 0.24) / clawdBase.w));
+      intro.x = stage.width / 2 - clawdBase.x;
+      intro.y = targetY - clawdBase.y - clawdBase.h * 0.72 + clawdBase.h * 0.5 * intro.scale;
+      intro.arc = Math.min(90, 30 + Math.abs(intro.y) * 0.3);
+    };
+
+    const renderIntro = (t) => {
+      const settle = clamp01((t - intro.settleAt) / INTRO.settleDur);
+      const glide = easeInOutCubic(settle);
+      const scale = intro.scale + (1 - intro.scale) * glide;
+      const hop = bump(t, INTRO.wake + 0.62, 0.38);
+      const crouch =
+        bump(t, INTRO.wake + 0.48, 0.16) +
+        bump(t, INTRO.wake + 0.98, 0.18) +
+        bump(t, intro.settleAt + INTRO.settleDur, INTRO.landDur);
+      const sx = scale * (1 + crouch * 0.09);
+      const sy = scale * (1 - crouch * 0.11);
+      const x = intro.x * (1 - glide);
+      const y = intro.y * (1 - glide) - Math.sin(settle * Math.PI) * intro.arc - hop * clawdBase.h * scale * 0.42;
+      clawd.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+
+      const cx = clawdBase.x + x;
+      const cy = clawdBase.y + y - clawdBase.h * 0.72 * (sy - 1);
+      const floatScale = mobileQuery.matches ? 0.45 : 1;
+      for (const item of items) {
+        if (!item.visible) continue;
+        moveNode(item, item.baseX + floatX(item, t, floatScale), item.baseY + floatY(item, t, floatScale));
+        const grow = clamp01((t - item.cableAt) / INTRO.cableDur);
+        if (grow === 0) continue;
+        const bend = bendPoint(item, cx, cy);
+        const p = easeOutCubic(grow);
+        const q = 1 - p;
+        const tipX = q * q * cx + 2 * q * p * bend.x + p * p * item.curX;
+        const tipY = q * q * cy + 2 * q * p * bend.y + p * p * item.curY;
+        const ctrlX = cx + (bend.x - cx) * p;
+        const ctrlY = cy + (bend.y - cy) * p;
+        item.path.setAttribute(
+          "d",
+          `M${cx.toFixed(1)} ${cy.toFixed(1)}Q${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${tipX.toFixed(1)} ${tipY.toFixed(1)}`,
+        );
+        item.pulse.style.opacity = grow < 1 ? "1" : "0";
+        item.pulse.style.transform = `translate3d(${tipX.toFixed(1)}px, ${tipY.toFixed(1)}px, 0)`;
+      }
+    };
+
+    const introFrame = (now) => {
+      intro.raf = 0;
+      intro.t += intro.last ? Math.min(0.05, (now - intro.last) / 1000) : 0;
+      intro.last = now;
+      while (intro.active && intro.cue < intro.cues.length && intro.t >= intro.cues[intro.cue][0]) {
+        intro.cues[intro.cue][1]();
+        intro.cue += 1;
+      }
+      if (!intro.active) return;
+      renderIntro(intro.t);
+      intro.raf = requestAnimationFrame(introFrame);
+    };
+
+    const popNode = (item) => {
+      item.el.classList.add("is-in");
+      const tile = item.el.querySelector(".harness-tile");
+      intro.anims.push(
+        tile.animate(
+          [
+            { opacity: 0, transform: "scale(0.35) rotate(-18deg)", filter: "blur(6px)" },
+            { opacity: 1, transform: "scale(1.14) rotate(4deg)", filter: "blur(0px)", offset: 0.62 },
+            { opacity: 1, transform: "scale(1) rotate(0deg)", filter: "blur(0px)" },
+          ],
+          { duration: INTRO.popDur * 1000, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+        ),
+      );
+    };
+
+    const linkNode = (item) => {
+      item.path.classList.remove("is-active");
+      item.el.classList.add("is-linked");
+    };
+
+    const revealCopy = () => {
+      root.classList.remove("hero-intro");
+      root.classList.add("hero-reveal");
+    };
+
+    const finishIntro = () => {
+      if (!intro.active) return;
+      intro.active = false;
+      cancelAnimationFrame(intro.raf);
+      for (const type of SKIP_EVENTS) window.removeEventListener(type, finishIntro);
+      for (const anim of intro.anims) anim.cancel();
+      intro.zzz.remove();
+      clawdQ.textContent = "?";
+      clawd.classList.remove("is-sleeping", "is-drowsy", "is-blinking");
+      clawd.style.transformOrigin = "";
+      clawd.style.transform = "";
+      for (const item of items) {
+        item.el.classList.remove("is-in", "is-linked");
+        item.path.classList.remove("is-active");
+        item.pulse.style.removeProperty("opacity");
+        item.pulse.style.removeProperty("transform");
+      }
+      revealCopy();
+      elapsed = intro.t;
+      setState("stand");
+      mascot.lastTransform = "";
+      drawScene(elapsed, false);
+      wake();
+    };
+
+    const startIntro = () => {
+      intro.active = true;
+      const shown = items.filter((item) => item.visible);
+      for (const item of items) {
+        const slot = shown.indexOf(item);
+        const order = slot === -1 ? shown.length - 1 : slot;
+        item.popAt = INTRO.popAt + order * INTRO.popStep;
+        item.cableAt = INTRO.cableAt + order * INTRO.cableStep;
+      }
+      intro.settleAt = INTRO.cableAt + (shown.length - 1) * INTRO.cableStep + INTRO.cableDur + 0.3;
+      const wakeAt = INTRO.wake;
+      intro.cues = [
+        [wakeAt, () => {
+          clawd.classList.replace("is-sleeping", "is-drowsy");
+          intro.zzz.classList.add("is-fading");
+        }],
+        [wakeAt + 0.3, () => clawd.classList.replace("is-drowsy", "is-blinking")],
+        [wakeAt + 0.42, () => clawd.classList.remove("is-blinking", "is-sitting")],
+        [wakeAt + 0.56, () => clawd.classList.add("is-blinking")],
+        [wakeAt + 0.64, () => {
+          clawd.classList.remove("is-blinking");
+          clawdQ.textContent = "!";
+          clawd.classList.add("has-q");
+        }],
+        [wakeAt + 1.3, () => clawd.classList.replace("has-q", "is-look-left")],
+        ...shown.map((item) => [item.popAt, () => popNode(item)]),
+        ...shown.map((item) => [item.cableAt, () => item.path.classList.add("is-active")]),
+        ...shown.map((item) => [item.cableAt + INTRO.cableDur, () => linkNode(item)]),
+        [intro.settleAt - 0.1, () => clawd.classList.remove("is-look-left")],
+        [intro.settleAt, revealCopy],
+        [intro.settleAt + INTRO.settleDur + INTRO.landDur, finishIntro],
+      ].sort((a, b) => a[0] - b[0]);
+
+      intro.zzz = document.createElement("span");
+      intro.zzz.className = "clawd-zzz";
+      intro.zzz.setAttribute("aria-hidden", "true");
+      for (const letter of ["z", "z", "Z"]) {
+        const z = document.createElement("i");
+        z.textContent = letter;
+        intro.zzz.append(z);
+      }
+      clawd.append(intro.zzz);
+      clawd.classList.add("is-sleeping", "is-sitting");
+      clawd.style.transformOrigin = "50% 100%";
+      aimIntro();
+      renderIntro(0);
+      intro.anims.push(clawd.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: "ease-out", fill: "forwards" }));
+      for (const type of SKIP_EVENTS) window.addEventListener(type, finishIntro, { passive: true });
+      intro.raf = requestAnimationFrame(introFrame);
     };
 
     clawd.dataset.state = mascot.state;
@@ -808,7 +1023,7 @@
     };
 
     const wake = () => {
-      if (!booted) return;
+      if (!booted || intro.active) return;
       syncPulsePlayState();
       if (reduceMotion.matches) {
         stopLoop();
@@ -840,18 +1055,32 @@
       }
     };
 
+    const remeasure = () => {
+      if (!booted) return;
+      if (intro.active) clawd.style.transform = "none";
+      measure();
+      if (intro.active) {
+        aimIntro();
+        renderIntro(intro.t);
+        return;
+      }
+      drawScene(elapsed, reduceMotion.matches || isIdleState());
+    };
+
     const boot = () => {
       if (booted) return;
       booted = true;
+      const playIntro =
+        root.classList.contains("hero-intro") && !reduceMotion.matches && hero.getBoundingClientRect().bottom > 0;
       measure();
-      drawScene(0, true);
       harness.classList.add("is-ready");
-      const remeasure = () => {
-        if (!booted) return;
-        measure();
-        drawScene(elapsed, reduceMotion.matches || isIdleState());
-      };
       if (document.fonts?.ready) document.fonts.ready.then(remeasure);
+      if (playIntro) {
+        startIntro();
+        return;
+      }
+      root.classList.remove("hero-intro");
+      drawScene(0, true);
       if (heroTitle) heroTitle.addEventListener("animationend", remeasure, { once: true });
       wake();
     };
@@ -860,19 +1089,12 @@
     const onResize = () => {
       if (!booted) return;
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        measure();
-        drawScene(elapsed, reduceMotion.matches || isIdleState());
-      }, 60);
+      resizeTimer = setTimeout(remeasure, 60);
     };
 
     new ResizeObserver(onResize).observe(hero);
 
-    mobileQuery.addEventListener("change", () => {
-      if (!booted) return;
-      measure();
-      drawScene(elapsed, reduceMotion.matches || isIdleState());
-    });
+    mobileQuery.addEventListener("change", remeasure);
 
     reduceMotion.addEventListener("change", () => {
       if (!booted) return;
@@ -912,6 +1134,14 @@
     });
 
     const scheduleBoot = () => {
+      if (root.classList.contains("hero-intro")) {
+        root.dataset.introRun = "1";
+        const fontsReady = document.fonts?.ready ?? Promise.resolve();
+        Promise.race([fontsReady, new Promise((resolve) => setTimeout(resolve, 450))]).then(() =>
+          requestAnimationFrame(boot),
+        );
+        return;
+      }
       const deferBoot = () => {
         if ("requestIdleCallback" in window) {
           requestIdleCallback(boot, { timeout: 600 });
