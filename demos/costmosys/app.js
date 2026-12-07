@@ -42,7 +42,6 @@
       dhtIdeal: pos * 3
     });
   }));
-  const COLORS = ['#bd6b3a','#9b831e','#328b70','#4a86ae','#9272bd','#b96787'];
   const PAGE_TITLES = { dash: 'Overview', log: 'Riwayat sensor', event: 'Aktivitas sprinkler', herd: 'Aktivitas Sapi', admin: 'Dashboard Admin' };
 
   const DEFAULTS = {
@@ -111,7 +110,7 @@
       const ds = [temp-0.6,temp-0.2,temp,temp+0.1,temp+0.3,temp+0.6].map(v=>+v.toFixed(1));
       const dht = [rh-3.8,rh-1.2,rh+0.4,rh+1.6].map(v=>+v.toFixed(1));
       const avgDs = avg(ds), avgRh = avg(dht), thi = thiOf(avgDs, avgRh);
-      out.push({ time: t, ds, dht, avgDs, avgRh, thi, sprinkler: 'OFF' });
+      out.push({ time: t, avgDs, avgRh, thi, sprinkler: 'OFF' });
     }
     state.history = out;
   }
@@ -133,7 +132,7 @@
      'avgHumidity','humidityStatus','minHumidity','maxHumidity','rhSummary','rulerRh',
      'thiValue','thiStatus','thiThresholdLabel','thiSummary','rulerThi','thiInputTemp','thiInputRh',
      'condHeatPill','condHeatDetail','condPosturePill','condPostureDetail','condPersonPill','condPersonDetail','condSprayPill','condSprayDetail',
-     'chart','chartMetric','showAvg','legend','chartEmpty','btnClearChart','thresholdKey',
+     'chart','chartMetric','legend','chartEmpty','btnClearChart','thresholdKey',
      'inThreshold','rangeThreshold','inMaxDur','inCooldown','inMaxCycles','btnSaveCfg','settingsStatus',
      'basisTemperature','basisThi','srcThreshold','srcSchedule','schedGroup','schedList','btnAddSched','scheduleTitle','schedHint','controlBasisHint','thresholdInputLabel',
      'logHead','logBody','logCount','btnLogNow','btnExport','btnClearLog','filterSensor',
@@ -365,19 +364,13 @@
     el.leftNode.classList.add('online');
   }
 
-  function renderLegend(metric, showAvg) {
-    let items = [];
-    if (metric === 'temperature') {
-      items = ['DS1','DS2','DS3','DS4','DS5','DS6'].map((l,i)=>({l,c:COLORS[i]}));
-      if (showAvg) items.push({l:'Rata-rata',c:getComputedStyle(document.documentElement).getPropertyValue('--txt').trim() || '#1d2531'});
-    } else if (metric === 'humidity') {
-      items = ['DHT1','DHT2','DHT3','DHT4'].map((l,i)=>({l,c:COLORS[i]}));
-      if (showAvg) items.push({l:'Rata-rata',c:getComputedStyle(document.documentElement).getPropertyValue('--txt').trim() || '#1d2531'});
-    } else {
-      items = [{l:'THI',c:getComputedStyle(document.documentElement).getPropertyValue('--green').trim() || '#328b70'}];
-      if (showAvg) items.push({l:'Rata-rata',c:getComputedStyle(document.documentElement).getPropertyValue('--txt').trim() || '#1d2531'});
-    }
-    el.legend.innerHTML = items.map(it => `<span><i class="swatch" style="background:${it.c}"></i>${it.l}</span>`).join('');
+  function renderLegend(metric) {
+    const style = getComputedStyle(document.documentElement);
+    const label = metric === 'humidity' ? 'Kelembapan rata-rata' : metric === 'thi' ? 'THI agregat' : 'Suhu rata-rata';
+    const color = metric === 'thi'
+      ? (style.getPropertyValue('--green').trim() || '#328b70')
+      : (style.getPropertyValue('--txt').trim() || '#1d2531');
+    el.legend.innerHTML = `<span><i class="swatch" style="background:${color}"></i> ${label}</span>`;
   }
 
   function drawChart() {
@@ -385,13 +378,12 @@
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const metric = el.chartMetric.value;
-    const showAvg = el.showAvg.checked;
     const s = state.settings;
     const data = state.history.slice(-120);
     const hasData = data.length > 0 && !state.chartCleared;
     el.chartEmpty.style.display = hasData ? 'none' : '';
     canvas.style.visibility = hasData ? 'visible' : 'hidden';
-    renderLegend(metric, showAvg);
+    renderLegend(metric);
     if (!hasData) { ctx.clearRect(0,0,canvas.width,canvas.height); return; }
 
     const dpr = Math.max(1, window.devicePixelRatio || 1);
@@ -410,18 +402,15 @@
     const textC = style.getPropertyValue('--muted').trim() || '#565e6c';
     const txt = style.getPropertyValue('--txt').trim() || '#1d2531';
 
-    let series = [], yMin, yMax, thresholdVal = null;
+    let series, yMin, yMax, thresholdVal = null;
     if (metric === 'temperature') {
-      series = [0,1,2,3,4,5].map(i => ({ color: COLORS[i], values: data.map(r => r.ds[i]), width: 1.8 }));
-      if (showAvg) series.push({ color: txt, values: data.map(r => r.avgDs), width: 2.4, dash: [6,4] });
+      series = [{ color: txt, values: data.map(r => r.avgDs), width: 2.5 }];
       yMin = 24; yMax = 38; thresholdVal = thresholdActive('temperature') ? s.thresholdTemp : null;
     } else if (metric === 'humidity') {
-      series = [0,1,2,3].map(i => ({ color: COLORS[i], values: data.map(r => r.dht[i]), width: 1.8 }));
-      if (showAvg) series.push({ color: txt, values: data.map(r => r.avgRh), width: 2.4, dash: [6,4] });
+      series = [{ color: txt, values: data.map(r => r.avgRh), width: 2.5 }];
       yMin = 20; yMax = 100;
     } else {
-      series = [{ color: style.getPropertyValue('--green').trim() || '#328b70', values: data.map(r => r.thi), width: 2.4 }];
-      if (showAvg) series.push({ color: txt, values: data.map(r => r.thi), width: 2, dash: [6,4] });
+      series = [{ color: style.getPropertyValue('--green').trim() || '#328b70', values: data.map(r => r.thi), width: 2.5 }];
       yMin = 60; yMax = 95; thresholdVal = thresholdActive('thi') ? s.thresholdThi : null;
     }
     const yFor = v => padT + H - ((v - yMin) / (yMax - yMin)) * H;
@@ -832,7 +821,7 @@
     const r = readings();
     state.history.push({
       time: new Date(state.now.getTime()),
-      ds: r.ds, dht: r.dht, avgDs: r.avgDs, avgRh: r.avgRh, thi: r.thi,
+      avgDs: r.avgDs, avgRh: r.avgRh, thi: r.thi,
       sprinkler: isSprinklerOn() ? 'ON' : 'OFF',
     });
     if (state.history.length > 240) state.history = state.history.slice(-240);
@@ -948,7 +937,6 @@
     });
 
     el.chartMetric.addEventListener('change', drawChart);
-    el.showAvg.addEventListener('change', drawChart);
     el.btnClearChart.addEventListener('click', () => { state.chartCleared = true; drawChart(); });
     el.filterSensor.addEventListener('change', renderHistory);
     el.btnExport.addEventListener('click', () => {
