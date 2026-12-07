@@ -332,7 +332,6 @@
       path.setAttribute("class", "harness-link");
       path.dataset.id = el.dataset.id;
       svg.append(path);
-      const pulseSpeed = 0.22 + (i % 3) * 0.05;
       const pulse = document.createElement("span");
       pulse.className = "harness-pulse";
       pulse.dataset.id = el.dataset.id;
@@ -344,8 +343,6 @@
         path,
         pulse,
         pulseAnim: null,
-        pulseDur: Math.round(1000 / pulseSpeed),
-        pulseDelay: i * 220,
         col: Number(el.dataset.col),
         by: Number(el.dataset.y) / 100,
         phase: i * 1.17 + 0.4,
@@ -666,6 +663,9 @@
       }
     };
 
+    const PULSE_MS = 3000;
+    const PULSE_TRAVEL = 0.8;
+
     const buildPulseKeyframes = (x0, y0, mx, my, cx, cy, alpha) => {
       const steps = 8;
       const frames = [];
@@ -678,9 +678,10 @@
         frames.push({
           transform: `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`,
           opacity: op,
-          offset: k / steps,
+          offset: (k / steps) * PULSE_TRAVEL,
         });
       }
+      frames.push({ ...frames[steps], offset: 1 });
       return frames;
     };
 
@@ -732,11 +733,12 @@
             const frames = buildPulseKeyframes(item.curX, item.curY, mx, my, cx, cy, alpha);
             if (!item.pulseAnim) {
               item.pulseAnim = item.pulse.animate(frames, {
-                duration: item.pulseDur,
-                delay: item.pulseDelay,
+                duration: PULSE_MS,
                 iterations: Infinity,
                 easing: "linear",
               });
+              const lead = items.find((other) => other !== item && other.pulseAnim)?.pulseAnim;
+              if (lead) item.pulseAnim.currentTime = lead.currentTime;
               if (!onScreen || document.hidden) item.pulseAnim.pause();
             } else {
               item.pulseAnim.effect.setKeyframes(frames);
