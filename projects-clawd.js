@@ -18,8 +18,10 @@
 
   const clawd = document.createElement("span");
   clawd.className = "clawd drop-clawd";
-  clawd.setAttribute("aria-hidden", "true");
-  clawd.innerHTML = `<svg class="clawd-svg" viewBox="0 0 22 16" shape-rendering="crispEdges">
+  clawd.setAttribute("role", "button");
+  clawd.setAttribute("tabindex", "0");
+  clawd.setAttribute("aria-label", "Clawd");
+  clawd.innerHTML = `<span class="drop-clawd-q" aria-hidden="true"></span><svg class="clawd-svg" viewBox="0 0 22 16" shape-rendering="crispEdges" aria-hidden="true">
     <g class="clawd-legs">
       <rect class="clawd-leg clawd-leg-a" x="4" y="12" width="2" height="4"/>
       <rect class="clawd-leg clawd-leg-b" x="7" y="12" width="2" height="4"/>
@@ -37,7 +39,9 @@
     </g>
   </svg>`;
 
-  const state = { x: 0, walking: false, timer: 0, parked: false, visible: true };
+  const state = { x: 0, walking: false, timer: 0, ticker: 0, stride: null, parked: false, visible: true, ready: false, flipping: false };
+  const bubble = clawd.querySelector(".drop-clawd-q");
+  const REACTIONS = ["!", "?", "hai!", "hehe"];
 
   const random = (min, max) => min + Math.random() * (max - min);
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -128,31 +132,37 @@
 
   const walk = () => {
     const limit = maxX();
-    const target = random(0, limit);
+    const step = Math.random() < 0.7 ? random(30, 110) : random(150, 320);
+    const ahead = Math.random() < 0.5 ? -step : step;
+    const turned = state.x + ahead < 0 || state.x + ahead > limit ? -ahead : ahead;
+    const target = Math.min(Math.max(0, state.x + turned), limit);
     const distance = Math.abs(target - state.x);
-    if (distance < 30) {
+    if (distance < 24) {
       rest(200, 400);
       return;
     }
     const left = target < state.x;
     pose(left ? "is-look-left" : "is-look-right", left ? "is-turn-left" : "is-turn-right", "is-step-a");
-    const stepper = setInterval(() => {
+    state.ticker = setInterval(() => {
       clawd.classList.toggle("is-step-a");
       clawd.classList.toggle("is-step-b");
     }, STEP_MS);
     state.walking = true;
-    const stride = clawd.animate(
+    state.stride = clawd.animate(
       [{ transform: `translateX(${state.x.toFixed(1)}px)` }, { transform: `translateX(${target.toFixed(1)}px)` }],
       { duration: (distance / WALK_SPEED) * 1000, easing: "linear" },
     );
-    stride.finished.then(() => {
-      clearInterval(stepper);
-      state.walking = false;
-      place(target);
-      stride.cancel();
-      pose();
-      rest();
-    });
+    state.stride.finished.then(
+      () => {
+        clearInterval(state.ticker);
+        state.stride = null;
+        state.walking = false;
+        place(target);
+        pose();
+        rest();
+      },
+      () => {},
+    );
   };
 
   const note = () => {
@@ -167,9 +177,9 @@
   const vibe = () => {
     pose("is-vibing", ...(Math.random() < 0.5 ? ["is-sitting"] : []));
     note();
-    const notes = setInterval(note, 700);
+    state.ticker = setInterval(note, 700);
     later(() => {
-      clearInterval(notes);
+      clearInterval(state.ticker);
       pose();
       rest();
     }, random(3200, 5200));
@@ -218,8 +228,63 @@
     next();
   };
 
+  const stopMood = () => {
+    clearTimeout(state.timer);
+    clearInterval(state.ticker);
+    if (state.stride) {
+      const x = new DOMMatrix(getComputedStyle(clawd).transform).e;
+      state.stride.cancel();
+      state.stride = null;
+      place(x);
+    }
+    state.walking = false;
+    pose();
+  };
+
+  let bubbleTimer = 0;
+  const react = () => {
+    bubble.textContent = REACTIONS[Math.floor(Math.random() * REACTIONS.length)];
+    clawd.classList.add("has-q");
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => clawd.classList.remove("has-q"), 1300);
+  };
+
+  const poke = () => {
+    if (!state.ready || state.flipping) return;
+    if (reduceMotion) {
+      react();
+      return;
+    }
+    stopMood();
+    state.flipping = true;
+    const x = `${state.x.toFixed(1)}px`;
+    const flip = clawd.animate(
+      [
+        { transform: `translate(${x}, 0)`, easing: "cubic-bezier(0.2, 0.7, 0.4, 1)" },
+        { transform: `translate(${x}, -30px) rotate(-180deg)`, offset: 0.45, easing: "cubic-bezier(0.6, 0, 0.8, 0.4)" },
+        { transform: `translate(${x}, 0) rotate(-360deg)`, offset: 0.8 },
+        { transform: `translate(${x}, 2px) rotate(-360deg) scale(1.14, 0.84)`, offset: 0.9 },
+        { transform: `translate(${x}, 0) rotate(-360deg)` },
+      ],
+      { duration: 720 },
+    );
+    flip.finished.then(() => {
+      state.flipping = false;
+      react();
+      rest(1300, 2000);
+    });
+  };
+
+  clawd.addEventListener("click", poke);
+  clawd.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    poke();
+  });
+
   const settle = (x) => {
     place(x);
+    state.ready = true;
     new ResizeObserver(() => {
       if (!state.walking) place(state.x);
     }).observe(box);
