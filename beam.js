@@ -761,6 +761,7 @@ void main() {
     const animating = !reduceMotion && !frozen;
     if (animating) clock += dt * look.speed;
     const introducing = introTime < SETTLE_SECONDS && !document.documentElement.classList.contains("hero-lock");
+    if (introducing && introTime === 0) document.dispatchEvent(new Event("beam-fall"));
     if (introducing) introTime = Math.min(SETTLE_SECONDS, introTime + dt);
     const lensMoving = followPointer(dt);
     if (render() && (animating || introducing || lensMoving)) frame = requestAnimationFrame(tick);
