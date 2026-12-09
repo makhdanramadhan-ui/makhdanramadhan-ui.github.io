@@ -11,7 +11,7 @@
   <script>
   try { document.documentElement.dataset.theme = localStorage.getItem('scs_theme') === 'dark' ? 'dark' : 'light'; } catch {}
   </script>
-  <link rel="stylesheet" href="./style.css?v=7" />
+  <link rel="stylesheet" href="./style.css?v=8" />
 </head>
 <body>
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -139,7 +139,7 @@
       </section>
 
       <section class="grid insights-grid" data-page="dash" aria-label="Tren sensor">
-        <article class="card chart-card"><div class="card-head"><div><h2 id="chartTitle">Tren sensor</h2><p id="chartHint" class="hint">Satu jam terakhir. Celah pada garis berarti data tidak tersedia.</p></div><span class="subtle-tag">1 JAM</span></div><div class="chart-toolbar"><select id="chartMetric" aria-label="Jenis grafik"><option value="temperature">Suhu rata-rata (°C)</option><option value="humidity">Kelembapan rata-rata (%RH)</option><option value="thi">THI agregat</option></select></div><div class="legend" id="legend"></div><div class="chart-frame"><canvas id="chart" height="220" role="img" aria-label="Grafik tren sensor satu jam terakhir. Nilai terbaru tersedia di kartu sensor."></canvas><div id="chartEmpty" class="chart-empty" role="status"><b>Belum ada data sensor</b><span>Grafik muncul setelah pembacaan diterima.</span></div></div><div class="chart-bottom"><span class="hint">Sumber: simulasi browser.</span><button id="btnClearChart" class="btn small">Bersihkan grafik</button></div><div class="chart-explainer"><span id="thresholdKey" class="threshold-key" aria-hidden="true"></span><p>Garis putus-putus menandai threshold pada dasar kontrol yang tersimpan. Data yang hilang tidak dianggap nol.</p></div></article>
+        <article class="card chart-card"><div class="card-head"><div><h2 id="chartTitle">Tren sensor</h2><p id="chartHint" class="hint">1 jam terakhir, waktu WIB. Celah pada garis berarti data tidak tersedia.</p></div><span id="chartRangeTag" class="subtle-tag">1 JAM</span></div><div class="chart-toolbar"><select id="chartMetric" aria-label="Jenis grafik"><option value="temperature">Suhu rata-rata (°C)</option><option value="humidity">Kelembapan rata-rata (%RH)</option><option value="thi">THI agregat</option></select><label class="chart-range" for="chartHours">Rentang <input id="chartHours" type="number" min="1" max="24" step="1" value="1" inputmode="numeric"> jam terakhir</label></div><div class="legend" id="legend"></div><div class="chart-frame"><canvas id="chart" height="220" role="img" aria-label="Grafik tren sensor 1 jam terakhir, waktu WIB. Nilai terbaru tersedia di kartu sensor."></canvas><div id="chartEmpty" class="chart-empty" role="status"><b>Belum ada data sensor</b><span>Grafik muncul setelah pembacaan diterima.</span></div></div><div class="chart-bottom"><button id="btnClearChart" class="btn small">Bersihkan grafik</button></div><div class="chart-explainer"><span id="thresholdKey" class="threshold-key" aria-hidden="true"></span><p>Garis putus-putus menandai threshold pada dasar kontrol yang tersimpan. Data yang hilang tidak dianggap nol.</p></div></article>
       </section>
 
       <section class="settings-section" data-page="dash" aria-label="Konfigurasi sprinkler">
@@ -271,6 +271,6 @@
 <div id="autoSetupOverlay" class="auto-setup-overlay" hidden><div id="autoSetupBox" class="auto-setup-box" role="dialog" aria-modal="true" aria-labelledby="controlTitle" aria-describedby="controlHint"></div></div>
 
 <script src="./herd.js?v=2"></script>
-<script src="./app.js?v=7"></script>
+<script src="./app.js?v=8"></script>
 </body>
 </html>

@@ -83,6 +83,7 @@
     ],
     newRole: 'user',
     chartCleared: false,
+    chartHours: 1,
     selectedStallId: null,
   };
 
@@ -111,11 +112,12 @@
   function seedHistory() {
     const base = new Date(state.now.getTime());
     const out = [];
-    for (let i = 119; i >= 0; i--) {
+    for (let i = 2879; i >= 0; i--) {
       const t = new Date(base.getTime() - i * 30000);
-      const drift = Math.sin(i / 9) * 0.25;
-      const temp = clamp(29.1 + drift, 28.4, 29.8);
-      const rh = clamp(64.6 + Math.cos(i / 8) * 1.8, 60.2, 68.5);
+      const diurnal = dayCycle(t) - dayCycle(base);
+      const drift = Math.sin(i / 9) * 0.25 + diurnal;
+      const temp = clamp(29.1 + drift, 25.5, 33.5);
+      const rh = clamp(64.6 + Math.cos(i / 8) * 1.8 - diurnal * 2.4, 52, 78);
       const ds = [temp-0.6,temp-0.2,temp,temp+0.1,temp+0.3,temp+0.6].map(v=>+v.toFixed(1));
       const dht = [rh-3.8,rh-1.2,rh+0.4,rh+1.6].map(v=>+v.toFixed(1));
       const avgDs = avg(ds), avgRh = avg(dht), thi = thiOf(avgDs, avgRh);
@@ -123,6 +125,7 @@
     }
     state.history = out;
   }
+  function dayCycle(t) { return 2.2 * Math.sin((t.getHours() + t.getMinutes() / 60 - 8) / 24 * 2 * Math.PI); }
   function seedEvents() {
     const base = new Date(state.now.getTime());
     state.events = [
@@ -142,7 +145,7 @@
      'thiValue','thiStatus','thiThresholdLabel','thiSummary','rulerThi','thiInputTemp','thiInputRh',
      'condSynthetic','condLevelPill','condLevelValue','condLevelBounds','condLevelBehavior','condLevelPersonPill','condLevelPerson',
      'condHeatPill','condHeatDetail','condPosturePill','condPostureDetail','condPersonPill','condPersonDetail','condSprayPill','condSprayDetail',
-     'chart','chartMetric','legend','chartEmpty','btnClearChart','thresholdKey',
+     'chart','chartMetric','chartHours','chartRangeTag','chartHint','legend','chartEmpty','btnClearChart','thresholdKey',
      'inThreshold','rangeThreshold','inMaxDur','inCooldown','inMaxCycles','btnSaveCfg','settingsStatus',
      'controlHint','btnAutoSetupCancel','autoSetupOverlay','autoSetupBox',
      'basisTemperature','basisThi','srcThreshold','srcSchedule','schedGroup','schedList','btnAddSched','scheduleTitle','schedHint','controlBasisHint','thresholdInputLabel',
@@ -370,13 +373,27 @@
     el.legend.innerHTML = `<span><i class="swatch" style="background:${color}"></i> ${label}</span>`;
   }
 
+  function syncChartRange() {
+    const h = state.chartHours;
+    el.chartRangeTag.textContent = `${h} JAM`;
+    el.chartHint.textContent = `${h} jam terakhir, waktu WIB. Celah pada garis berarti data tidak tersedia.`;
+    el.chart.setAttribute('aria-label', `Grafik tren sensor ${h} jam terakhir, waktu WIB. Nilai terbaru tersedia di kartu sensor.`);
+  }
+
+  function chartTickMinutes(spanMin, width) {
+    const maxTicks = Math.max(2, Math.floor(width / 72));
+    return [5, 10, 15, 30, 60, 120, 180, 240, 360].find(m => spanMin / m <= maxTicks) || 360;
+  }
+
   function drawChart() {
     const canvas = el.chart;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const metric = el.chartMetric.value;
     const s = state.settings;
-    const data = state.history.slice(-120);
+    const end = state.now.getTime();
+    const start = end - state.chartHours * 3600000;
+    const data = state.history.filter(r => r.time.getTime() >= start);
     const hasData = data.length > 0 && !state.chartCleared;
     el.chartEmpty.style.display = hasData ? 'none' : '';
     canvas.style.visibility = hasData ? 'visible' : 'hidden';
@@ -411,7 +428,7 @@
       yMin = 60; yMax = 95; thresholdVal = thresholdActive('thi') ? s.thresholdThi : null;
     }
     const yFor = v => padT + H - ((v - yMin) / (yMax - yMin)) * H;
-    const xFor = i => padL + (i / Math.max(1, data.length - 1)) * W;
+    const xFor = t => padL + ((t - start) / (end - start)) * W;
 
     ctx.strokeStyle = gridC; ctx.lineWidth = 1;
     for (let g = 0; g <= 4; g++) {
@@ -431,21 +448,32 @@
     series.forEach(ser => {
       ctx.save(); ctx.strokeStyle = ser.color; ctx.lineWidth = ser.width || 1.8; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       if (ser.dash) ctx.setLineDash(ser.dash);
-      let started = false;
+      ctx.beginPath();
+      let started = false, previous = null;
       ser.values.forEach((v, i) => {
+        const t = data[i].time.getTime();
+        if (previous !== null && t - previous > 90000) started = false;
+        previous = t;
         if (v == null || Number.isNaN(v)) { started = false; return; }
-        const x = xFor(i), y = yFor(clamp(v, yMin, yMax));
-        if (!started) { ctx.beginPath(); ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+        const x = xFor(t), y = yFor(clamp(v, yMin, yMax));
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
       });
       ctx.stroke(); ctx.restore();
     });
 
-    ctx.fillStyle = textC; ctx.font = '12px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    const labelEvery = Math.max(1, Math.floor(data.length / 6));
-    data.forEach((r, i) => {
-      if (i % labelEvery !== 0 && i !== data.length - 1) return;
-      ctx.fillText(`${pad(r.time.getHours())}:${pad(r.time.getMinutes())}`, xFor(i), padT + H + 8);
-    });
+    ctx.fillStyle = textC; ctx.strokeStyle = gridC; ctx.lineWidth = 1;
+    ctx.font = '12px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const stepMs = chartTickMinutes(state.chartHours * 60, W) * 60000;
+    const midnight = new Date(end); midnight.setHours(0, 0, 0, 0);
+    for (let tick = midnight.getTime() + Math.ceil((start - midnight.getTime()) / stepMs) * stepMs; tick <= end; tick += stepMs) {
+      const x = xFor(tick);
+      ctx.beginPath(); ctx.moveTo(x, padT + H); ctx.lineTo(x, padT + H + 4); ctx.stroke();
+      if (x - padL < 18 || padL + W - x < 18) continue;
+      const t = new Date(tick);
+      ctx.fillText(`${pad(t.getHours())}:${pad(t.getMinutes())}`, x, padT + H + 8);
+    }
+    ctx.textAlign = 'right'; ctx.font = '600 11px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('WIB', padL - 8, padT + H + 9);
   }
 
   function buildLogHead() {
@@ -987,7 +1015,7 @@
       avgDs: r.avgDs, avgRh: r.avgRh, thi: r.thi,
       sprinkler: isSprinklerOn() ? 'ON' : 'OFF',
     });
-    if (state.history.length > 240) state.history = state.history.slice(-240);
+    if (state.history.length > 2880) state.history = state.history.slice(-2880);
   }
 
   function startSpray(reason) {
@@ -1116,6 +1144,16 @@
     });
 
     el.chartMetric.addEventListener('change', drawChart);
+    el.chartHours.addEventListener('input', () => {
+      const h = Number(el.chartHours.value);
+      if (!Number.isInteger(h) || h < 1 || h > 24) return;
+      state.chartHours = h; syncChartRange(); drawChart();
+    });
+    el.chartHours.addEventListener('change', () => {
+      const h = Number(el.chartHours.value);
+      state.chartHours = Number.isFinite(h) && el.chartHours.value !== '' ? clamp(Math.round(h), 1, 24) : state.chartHours;
+      el.chartHours.value = state.chartHours; syncChartRange(); drawChart();
+    });
     el.btnClearChart.addEventListener('click', () => { state.chartCleared = true; drawChart(); });
     el.filterSensor.addEventListener('change', renderHistory);
     el.btnExport.addEventListener('click', () => {
@@ -1174,6 +1212,7 @@
     buildLogHead();
     seedHistory();
     seedEvents();
+    syncChartRange();
     wire();
     switchView('dash');
     renderAll();
