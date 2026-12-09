@@ -84,6 +84,8 @@
     newRole: 'user',
     chartCleared: false,
     chartHours: 1,
+    chartPlot: null,
+    chartPointerX: null,
     selectedStallId: null,
   };
 
@@ -146,6 +148,7 @@
      'condSynthetic','condLevelPill','condLevelValue','condLevelBounds','condLevelBehavior','condLevelPersonPill','condLevelPerson',
      'condHeatPill','condHeatDetail','condPosturePill','condPostureDetail','condPersonPill','condPersonDetail','condSprayPill','condSprayDetail',
      'chart','chartMetric','chartHours','btnChartHoursUp','btnChartHoursDown','chartRangeTag','chartHint','legend','chartEmpty','btnClearChart','thresholdKey',
+     'chartTip','chartCursor','chartDot',
      'inThreshold','rangeThreshold','inMaxDur','inCooldown','inMaxCycles','btnSaveCfg','settingsStatus',
      'controlHint','btnAutoSetupCancel','autoSetupOverlay','autoSetupBox',
      'basisTemperature','basisThi','srcThreshold','srcSchedule','schedGroup','schedList','btnAddSched','scheduleTitle','schedHint','controlBasisHint','thresholdInputLabel',
@@ -407,7 +410,7 @@
     el.chartEmpty.style.display = hasData ? 'none' : '';
     canvas.style.visibility = hasData ? 'visible' : 'hidden';
     renderLegend(metric);
-    if (!hasData) { ctx.clearRect(0,0,canvas.width,canvas.height); return; }
+    if (!hasData) { ctx.clearRect(0,0,canvas.width,canvas.height); state.chartPlot = null; showChartTip(); return; }
 
     const dpr = Math.max(1, window.devicePixelRatio || 1);
     const cssW = canvas.clientWidth || 900;
@@ -483,6 +486,49 @@
     }
     ctx.textAlign = 'right'; ctx.font = '600 11px "Segoe UI", system-ui, sans-serif';
     ctx.fillText('WIB', padL - 8, padT + H + 9);
+    const unit = metric === 'thi' ? '' : metric === 'humidity' ? ' %RH' : ' °C';
+    state.chartPlot = {
+      points: data.map((r, i) => ({ t: r.time.getTime(), value: series[0].values[i] })),
+      xFor, yFor: v => yFor(clamp(v, yMin, yMax)), top: padT, bottom: padT + H, color: series[0].color,
+      label: v => `${metric === 'thi' ? 'THI ' : ''}${v.toFixed(1)}${unit}`,
+    };
+    showChartTip();
+  }
+
+  function nearestChartPoint(x) {
+    let best = null, gap = 28;
+    state.chartPlot.points.forEach(p => {
+      if (typeof p.value !== 'number' || !Number.isFinite(p.value)) return;
+      const dx = Math.abs(state.chartPlot.xFor(p.t) - x);
+      if (dx <= gap) { gap = dx; best = p; }
+    });
+    return best;
+  }
+
+  function showChartTip() {
+    const plot = state.chartPlot;
+    const point = plot && state.chartPointerX !== null ? nearestChartPoint(state.chartPointerX) : null;
+    el.chartTip.hidden = el.chartCursor.hidden = el.chartDot.hidden = !point;
+    if (!point) return;
+    const c = el.chart, ox = c.offsetLeft + c.clientLeft, oy = c.offsetTop + c.clientTop;
+    const x = plot.xFor(point.t), y = plot.yFor(point.value), t = new Date(point.t);
+    el.chartTip.querySelector('b').textContent = plot.label(point.value);
+    el.chartTip.querySelector('span').textContent = `${pad(t.getHours())}:${pad(t.getMinutes())} WIB`;
+    Object.assign(el.chartCursor.style, { left: `${ox + x}px`, top: `${oy + plot.top}px`, height: `${plot.bottom - plot.top}px` });
+    Object.assign(el.chartDot.style, { left: `${ox + x}px`, top: `${oy + y}px`, color: plot.color });
+    const w = el.chartTip.offsetWidth, h = el.chartTip.offsetHeight;
+    el.chartTip.style.left = `${ox + clamp(x - w / 2, 4, c.clientWidth - w - 4)}px`;
+    el.chartTip.style.top = `${oy + (y - h - 14 >= 4 ? y - h - 14 : y + 14)}px`;
+  }
+
+  function trackChartPointer(e) {
+    state.chartPointerX = e.clientX - el.chart.getBoundingClientRect().left - el.chart.clientLeft;
+    showChartTip();
+  }
+
+  function hideChartTip() {
+    state.chartPointerX = null;
+    showChartTip();
   }
 
   function buildLogHead() {
@@ -1165,6 +1211,10 @@
     el.btnChartHoursUp.addEventListener('click', () => setChartHours(state.chartHours + 1));
     el.btnChartHoursDown.addEventListener('click', () => setChartHours(state.chartHours - 1));
     el.btnClearChart.addEventListener('click', () => { state.chartCleared = true; drawChart(); });
+    el.chart.addEventListener('pointermove', trackChartPointer);
+    el.chart.addEventListener('pointerdown', trackChartPointer);
+    el.chart.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideChartTip(); });
+    document.addEventListener('pointerdown', e => { if (e.target !== el.chart) hideChartTip(); });
     el.filterSensor.addEventListener('change', renderHistory);
     el.btnExport.addEventListener('click', () => {
       let csv = 'waktu_wib,suhu_rata_rata_c,kelembapan_rata_rata_rh,thi,status_dasar_terpilih,sprinkler\n';
