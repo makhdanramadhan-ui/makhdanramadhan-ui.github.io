@@ -402,7 +402,7 @@
 
     const dpr = Math.max(1, window.devicePixelRatio || 1);
     const cssW = canvas.clientWidth || 900;
-    const cssH = parseInt(canvas.getAttribute('height'), 10) || 220;
+    const cssH = canvas.clientHeight || 280;
     canvas.width = Math.floor(cssW * dpr);
     canvas.height = Math.floor(cssH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
