@@ -69,6 +69,7 @@
     settings: { ...DEFAULTS },
     mode: 'auto',
     manualOn: false,
+    autoSetup: null,
     cycle: { phase: 'idle', remainSec: 0, cooldownRemainSec: 0, today: 0 },
     ds: [28.6, 29.0, 29.2, 29.3, 29.5, 29.8],
     dht: [60.8, 63.2, 66.2, 68.2],
@@ -143,6 +144,7 @@
      'condHeatPill','condHeatDetail','condPosturePill','condPostureDetail','condPersonPill','condPersonDetail','condSprayPill','condSprayDetail',
      'chart','chartMetric','legend','chartEmpty','btnClearChart','thresholdKey',
      'inThreshold','rangeThreshold','inMaxDur','inCooldown','inMaxCycles','btnSaveCfg','settingsStatus',
+     'controlHint','btnAutoSetupCancel','autoSetupOverlay','autoSetupBox',
      'basisTemperature','basisThi','srcThreshold','srcSchedule','schedGroup','schedList','btnAddSched','scheduleTitle','schedHint','controlBasisHint','thresholdInputLabel',
      'logHead','logBody','logCount','btnLogNow','btnExport','btnClearLog','filterSensor',
      'eventList','btnClearEvents',
@@ -349,6 +351,7 @@
     el.btnManual.classList.toggle('active', state.mode === 'manual');
     el.btnSprayOn.disabled = state.mode !== 'manual' || isSprinklerOn();
     el.btnSprayOff.disabled = state.mode !== 'manual' || !isSprinklerOn();
+    syncControlLock();
 
     renderConditions(r, ph);
 
@@ -941,6 +944,37 @@
     el.controlBasisHint.textContent = 'Hanya profil terpilih yang mengendalikan relay. Suhu dan THI tersimpan terpisah.';
   }
 
+  function syncControlLock() {
+    const open = !!state.autoSetup;
+    const locked = state.mode !== 'auto' && !open;
+    document.querySelectorAll('.control-card input, .control-card button:not(#btnAutoSetupCancel)').forEach(n => { n.disabled = locked; });
+    el.btnAutoSetupCancel.hidden = !open;
+    el.btnSaveCfg.textContent = locked ? 'Pengaturan terkunci' : open ? 'Terapkan dan aktifkan otomatis' : 'Simpan pengaturan';
+    el.controlHint.textContent = open ? 'Atur threshold dan jadwal dulu. Mode otomatis aktif setelah pengaturan diterapkan.' : locked ? 'Mode manual aktif. Memilih Otomatis membuka pengaturan ini untuk diatur dan diterapkan lebih dulu.' : 'Perubahan berlaku setelah disimpan.';
+  }
+
+  function openAutoSetup() {
+    state.autoSetup = { settings: { ...state.settings }, returnFocus: document.activeElement };
+    syncSettingsUI();
+    el.settingsStatus.textContent = '';
+    el.autoSetupBox.append(document.querySelector('.control-card'));
+    el.autoSetupOverlay.hidden = false;
+    syncControlLock();
+    el.autoSetupBox.querySelector('input:checked')?.focus();
+  }
+
+  function closeAutoSetup(applied = false) {
+    const setup = state.autoSetup;
+    if (!setup) return;
+    state.autoSetup = null;
+    if (!applied) { state.settings = setup.settings; el.settingsStatus.textContent = ''; }
+    el.autoSetupOverlay.hidden = true;
+    document.querySelector('.settings-section').append(document.querySelector('.control-card'));
+    syncSettingsUI();
+    syncControlLock();
+    if (setup.returnFocus?.isConnected) setup.returnFocus.focus();
+  }
+
   function addEvent(msg) {
     state.events.push({ t: new Date(state.now.getTime()), msg });
     if (state.events.length > 50) state.events = state.events.slice(-50);
@@ -1032,14 +1066,23 @@
           document.querySelector(`.cow-stall-card[data-stall-id="${returnId}"]`)?.focus();
           return;
         }
+        if (state.autoSetup) { closeAutoSetup(); return; }
         closeSidebar();
+      }
+      if (e.key === 'Tab' && state.autoSetup) {
+        const focusable = [...el.autoSetupBox.querySelectorAll('button:not(:disabled), input:not(:disabled)')].filter(n => n.getClientRects().length);
+        const first = focusable[0], last = focusable.at(-1);
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
     });
 
     $$('.side-link[data-page]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.page)));
     $$('[data-goto]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.goto)));
 
-    el.btnAuto.addEventListener('click', () => { state.mode = 'auto'; addEvent('Mode operasi diubah ke Otomatis'); renderOverview(); drawChart(); });
+    el.btnAuto.addEventListener('click', () => { if (state.mode !== 'auto') openAutoSetup(); });
+    el.btnAutoSetupCancel.addEventListener('click', () => closeAutoSetup());
+    el.autoSetupOverlay.addEventListener('pointerdown', e => { if (e.target === el.autoSetupOverlay) closeAutoSetup(); });
     el.btnManual.addEventListener('click', () => { state.mode = 'manual'; addEvent('Mode operasi diubah ke Manual'); renderOverview(); drawChart(); });
     el.btnSprayOn.addEventListener('click', () => { if (state.mode !== 'manual') return; state.manualOn = true; addEvent('Sprinkler dinyalakan manual'); renderOverview(); if (state.view === 'event') renderEvents(); });
     el.btnSprayOff.addEventListener('click', () => { if (state.mode !== 'manual') return; const wasOn = state.manualOn; state.manualOn = false; if (wasOn) addEvent('Sprinkler dimatikan manual'); renderOverview(); if (state.view === 'event') renderEvents(); });
@@ -1059,8 +1102,15 @@
       state.settings.maxDurMin = clamp(Number(el.inMaxDur.value) || 10, 0.016666666666666666, 180);
       state.settings.cooldownMin = clamp(Number(el.inCooldown.value) || 120, 0, 1440);
       state.settings.maxCycles = clamp(Math.round(Number(el.inMaxCycles.value) || 3), 1, 100);
+      const activating = !!state.autoSetup;
       el.settingsStatus.textContent = 'Pengaturan disimpan (simulasi lokal).';
       addEvent(`Pengaturan disimpan: basis ${basis === 'thi' ? 'THI' : 'Suhu DS'}, threshold ${fmt1(thresh)} ${basis === 'thi' ? 'THI' : '°C'}, durasi ${state.settings.maxDurMin} mnt, cooldown ${state.settings.cooldownMin} mnt, maks ${state.settings.maxCycles}/hari`);
+      if (activating) {
+        state.mode = 'auto';
+        addEvent('Mode operasi diubah ke Otomatis');
+        el.settingsStatus.textContent = 'Pengaturan diterapkan dan mode otomatis aktif (simulasi lokal).';
+        closeAutoSetup(true);
+      }
       renderOverview(); drawChart();
       if (state.view === 'event') renderEvents();
     });
