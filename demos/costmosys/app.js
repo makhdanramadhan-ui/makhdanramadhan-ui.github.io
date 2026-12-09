@@ -390,7 +390,7 @@
   }
 
   function chartTickMinutes(spanMin, width) {
-    const maxTicks = Math.max(2, Math.floor(width / 72));
+    const maxTicks = Math.max(2, Math.floor(width / 50));
     return [5, 10, 15, 30, 60, 120, 180, 240, 360].find(m => spanMin / m <= maxTicks) || 360;
   }
 
