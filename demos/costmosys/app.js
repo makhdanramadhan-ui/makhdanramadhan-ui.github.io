@@ -145,7 +145,7 @@
      'thiValue','thiStatus','thiThresholdLabel','thiSummary','rulerThi','thiInputTemp','thiInputRh',
      'condSynthetic','condLevelPill','condLevelValue','condLevelBounds','condLevelBehavior','condLevelPersonPill','condLevelPerson',
      'condHeatPill','condHeatDetail','condPosturePill','condPostureDetail','condPersonPill','condPersonDetail','condSprayPill','condSprayDetail',
-     'chart','chartMetric','chartHours','chartRangeTag','chartHint','legend','chartEmpty','btnClearChart','thresholdKey',
+     'chart','chartMetric','chartHours','btnChartHoursUp','btnChartHoursDown','chartRangeTag','chartHint','legend','chartEmpty','btnClearChart','thresholdKey',
      'inThreshold','rangeThreshold','inMaxDur','inCooldown','inMaxCycles','btnSaveCfg','settingsStatus',
      'controlHint','btnAutoSetupCancel','autoSetupOverlay','autoSetupBox',
      'basisTemperature','basisThi','srcThreshold','srcSchedule','schedGroup','schedList','btnAddSched','scheduleTitle','schedHint','controlBasisHint','thresholdInputLabel',
@@ -378,6 +378,15 @@
     el.chartRangeTag.textContent = `${h} JAM`;
     el.chartHint.textContent = `${h} jam terakhir, waktu WIB. Celah pada garis berarti data tidak tersedia.`;
     el.chart.setAttribute('aria-label', `Grafik tren sensor ${h} jam terakhir, waktu WIB. Nilai terbaru tersedia di kartu sensor.`);
+    el.btnChartHoursUp.disabled = h >= 24;
+    el.btnChartHoursDown.disabled = h <= 1;
+  }
+
+  function setChartHours(h) {
+    state.chartHours = clamp(Math.round(h), 1, 24);
+    el.chartHours.value = state.chartHours;
+    syncChartRange();
+    drawChart();
   }
 
   function chartTickMinutes(spanMin, width) {
@@ -1151,9 +1160,10 @@
     });
     el.chartHours.addEventListener('change', () => {
       const h = Number(el.chartHours.value);
-      state.chartHours = Number.isFinite(h) && el.chartHours.value !== '' ? clamp(Math.round(h), 1, 24) : state.chartHours;
-      el.chartHours.value = state.chartHours; syncChartRange(); drawChart();
+      setChartHours(Number.isFinite(h) && el.chartHours.value !== '' ? h : state.chartHours);
     });
+    el.btnChartHoursUp.addEventListener('click', () => setChartHours(state.chartHours + 1));
+    el.btnChartHoursDown.addEventListener('click', () => setChartHours(state.chartHours - 1));
     el.btnClearChart.addEventListener('click', () => { state.chartCleared = true; drawChart(); });
     el.filterSensor.addEventListener('change', renderHistory);
     el.btnExport.addEventListener('click', () => {
