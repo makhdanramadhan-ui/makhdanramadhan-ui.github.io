@@ -1224,12 +1224,32 @@
         timer = setInterval(() => show(current + 1), SLIDE_INTERVAL);
       };
 
-      showcase.addEventListener("showcase:change", sync);
-      document.addEventListener("visibilitychange", sync);
-      reduceMotion.addEventListener("change", () => {
+      const restart = () => {
         stop();
         sync();
-      });
+      };
+
+      const addNavButton = (direction, label, path) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `panel-media-nav is-${direction}`;
+        button.setAttribute("aria-label", label);
+        button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+        button.addEventListener("click", () => {
+          show(current + (direction === "prev" ? -1 : 1));
+          restart();
+        });
+        rotator.append(button);
+      };
+
+      if (slides.length > 1) {
+        addNavButton("prev", "Previous image", "m15 18-6-6 6-6");
+        addNavButton("next", "Next image", "m9 18 6-6-6-6");
+      }
+
+      showcase.addEventListener("showcase:change", sync);
+      document.addEventListener("visibilitychange", sync);
+      reduceMotion.addEventListener("change", restart);
       show(0);
       sync();
     }
