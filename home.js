@@ -1,5 +1,6 @@
 (() => {
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const SLIDE_INTERVAL = 3000;
 
   function whenVisible(element, onChange, rootMargin = "0px") {
     if (!("IntersectionObserver" in window)) {
@@ -14,14 +15,18 @@
     if (!showcase) return;
     const tabs = [...showcase.querySelectorAll('[role="tab"]')];
     const panels = tabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls")));
-    const interval = 7000;
+    const panelInterval = (panel) => Math.max(7000, panel.querySelectorAll("[data-slide-name]").length * SLIDE_INTERVAL);
+    let interval = panelInterval(panels[0]);
     let index = 0;
     let timer = 0;
     let autoplay = !reduceMotion.matches;
     let onScreen = false;
     let hovered = false;
 
-    showcase.style.setProperty("--showcase-interval", `${interval}ms`);
+    const applyInterval = () => {
+      interval = panelInterval(panels[index]);
+      showcase.style.setProperty("--showcase-interval", `${interval}ms`);
+    };
 
     const select = (next, focus) => {
       index = (next + tabs.length) % tabs.length;
@@ -32,6 +37,7 @@
         panels[i].hidden = !active;
       });
       if (focus) tabs[index].focus();
+      applyInterval();
       showcase.dispatchEvent(new CustomEvent("showcase:change", { detail: { panel: panels[index] } }));
       restartProgress();
     };
@@ -1166,70 +1172,67 @@
     scheduleBoot();
   }
 
-  function startPanelRotator({ panelId, rotatorSel, slideAttr, labelSel, countSel, statePrefix }) {
+  function startPanelRotators() {
     const showcase = document.querySelector("[data-showcase]");
-    const panel = document.getElementById(panelId);
-    const rotator = panel?.querySelector(rotatorSel);
-    if (!showcase || !panel || !rotator) return;
+    if (!showcase) return;
 
-    const slides = [...rotator.querySelectorAll(`img[data-${slideAttr}]`)];
-    const label = rotator.querySelector(labelSel);
-    const count = rotator.querySelector(countSel);
-    if (slides.length < 2) return;
+    for (const rotator of showcase.querySelectorAll("[data-rotator]")) {
+      const panel = rotator.closest(".project-panel");
+      const slides = [...rotator.querySelectorAll("img[data-slide-name]")];
+      const label = rotator.querySelector("[data-rotator-label]");
+      const count = rotator.querySelector("[data-rotator-count]");
+      let current = 0;
+      let timer = 0;
+      let preloaded = false;
 
-    const dataAttr = slideAttr.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-    let current = 0;
-    let timer = 0;
-    let preloaded = false;
+      const show = (next) => {
+        current = (next + slides.length) % slides.length;
+        slides.forEach((img, i) => {
+          const active = i === current;
+          img.classList.toggle("is-active", active);
+          img.setAttribute("aria-hidden", String(!active));
+        });
+        const activeImg = slides[current];
+        rotator.style.setProperty("--media-bg", `url("${activeImg.getAttribute("src")}")`);
+        label.textContent = activeImg.dataset.slideName;
+        count.textContent = `${current + 1} / ${slides.length}`;
+      };
 
-    const show = (next) => {
-      current = (next + slides.length) % slides.length;
-      slides.forEach((img, i) => {
-        const active = i === current;
-        img.classList.toggle("is-active", active);
-        img.setAttribute("aria-hidden", String(!active));
-      });
-      const activeImg = slides[current];
-      const name = activeImg.dataset[dataAttr] || "";
-      if (label) label.textContent = name;
-      if (count) count.textContent = `${current + 1} / ${slides.length}`;
-      panel.dataset[`${statePrefix}Index`] = String(current);
-      panel.dataset[`${statePrefix}Project`] = name;
-    };
+      const preloadAll = () => {
+        if (preloaded) return;
+        preloaded = true;
+        for (const img of slides) {
+          img.loading = "eager";
+          if (img.decode) img.decode().catch(() => {});
+        }
+      };
 
-    const preloadAll = () => {
-      if (preloaded) return;
-      preloaded = true;
-      for (const img of slides) {
-        img.loading = "eager";
-        if (img.decode) img.decode().catch(() => {});
-      }
-    };
+      const stop = () => {
+        clearInterval(timer);
+        timer = 0;
+      };
 
-    const stop = () => {
-      clearInterval(timer);
-      timer = 0;
-      panel.dataset[`${statePrefix}Running`] = "false";
-    };
+      const sync = () => {
+        const active = !panel.hidden && !document.hidden;
+        if (!active) {
+          stop();
+          show(0);
+          return;
+        }
+        preloadAll();
+        if (reduceMotion.matches || slides.length < 2 || timer) return;
+        timer = setInterval(() => show(current + 1), SLIDE_INTERVAL);
+      };
 
-    const sync = () => {
-      const active = !panel.hidden && !document.hidden;
-      if (active) preloadAll();
-      if (!active || reduceMotion.matches) {
+      showcase.addEventListener("showcase:change", sync);
+      document.addEventListener("visibilitychange", sync);
+      reduceMotion.addEventListener("change", () => {
         stop();
-        if (reduceMotion.matches) show(0);
-        return;
-      }
-      if (timer) return;
-      panel.dataset[`${statePrefix}Running`] = "true";
-      timer = setInterval(() => show(current + 1), 2000);
-    };
-
-    showcase.addEventListener("showcase:change", sync);
-    document.addEventListener("visibilitychange", sync);
-    reduceMotion.addEventListener("change", sync);
-    show(0);
-    sync();
+        sync();
+      });
+      show(0);
+      sync();
+    }
   }
 
   startHeroClawd();
@@ -1258,22 +1261,7 @@
 
   startShowcase();
   startViewportAnimations();
-  startPanelRotator({
-    panelId: "panel-plc",
-    rotatorSel: "[data-plc-rotator]",
-    slideAttr: "plc-name",
-    labelSel: "[data-plc-label]",
-    countSel: "[data-plc-count]",
-    statePrefix: "plc",
-  });
-  startPanelRotator({
-    panelId: "panel-digital-logic",
-    rotatorSel: "[data-rotator]",
-    slideAttr: "slide-name",
-    labelSel: "[data-rotator-label]",
-    countSel: "[data-rotator-count]",
-    statePrefix: "rotator",
-  });
+  startPanelRotators();
   startNetwork();
   startAgentLog();
   startMarquee();
