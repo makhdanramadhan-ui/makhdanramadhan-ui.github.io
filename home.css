@@ -1563,6 +1563,10 @@
   --stack-offset: 48px;
 }
 
+.stack-card:nth-child(5) {
+  --stack-offset: 64px;
+}
+
 .stack-card-top {
   position: absolute;
   top: 18px;
