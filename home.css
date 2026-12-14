@@ -829,8 +829,8 @@
   top: 50%;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 1px solid rgb(255 255 255 / 0.16);
   border-radius: 999px;
@@ -2103,6 +2103,13 @@
   .window-title span,
   .window-link {
     font-size: 0;
+  }
+
+  .window-link {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    margin: -10px -10px -10px 0;
   }
 
   .window-link svg {

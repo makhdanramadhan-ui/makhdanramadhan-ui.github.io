@@ -674,7 +674,7 @@
               <h3>Ngebisnisyuk!</h3>
               <p class="subtitle">Business Planning Platform</p>
               <p class="meta"><b>Team of 2</b> · backend, data and deployment · <a href="https://ngebisnisyuk.vercel.app/" target="_blank" rel="noopener" style="color:var(--link)">Link: live site</a> · Web · AI · Next.js · Supabase · Vercel</p>
-              <p class="lede">I led the backend, data and deployment (authentication, the OpenStreetMap data pipeline, opportunity scoring, and the APIs) for a live site that helps people in Indonesia plan a new small business. The user picks a business type and a location; the site counts competitors and nearby customer sources within 0.5, 1 or 2 km, scores the opportunity from 0 to 100, simulates break-even, lists the permits the business needs, and produces a business plan report that can be downloaded as a PDF.</p>
+              <p class="lede">I led the backend, data and deployment (authentication, the OpenStreetMap data pipeline, opportunity scoring, and the APIs) for a live site that helps people in Indonesia plan a new small business across both offline locations and online marketplaces. For offline plans, users choose from 32 business categories across six sectors and pick a location to map competitors and demand sources within 0.5, 1 or 2 km and compute a 0 to 100 opportunity score. For online plans, users compare Shopee and Tokopedia competitor store links, prices, and unit costs. Both flows include break-even simulation, permit checklists, AI advisor explanations, and downloadable PDF business plan reports.</p>
             </div>
             <div class="study-visual">
               <figure class="figure">
@@ -715,14 +715,15 @@
               <div class="detail detail-grid">
                 <div>
                   <h4>Problem</h4>
-                  <p>Many new small businesses in Indonesia open in a spot chosen by feel, next to too many similar shops or far from customers, without knowing when the capital will pay back or which permits are needed.</p>
+                  <p>Many new small businesses in Indonesia launch without checking local competition, marketplace pricing, break-even timelines, or required permits, either picking a physical spot by feel or entering an online niche blind to competitor prices and costs.</p>
                   <h4>Personal contribution</h4>
                   <p>In our two-person team, I was primarily responsible for the backend. I set up Supabase for authentication and data storage, built the location analysis and break-even APIs, and deployed the app to Vercel. I also added frontend animations and refined the interface. I used AI coding tools for parts of the implementation and reviewed every change.</p>
                   <h4>What I built</h4>
                   <ul>
                     <li>Sign-up and sign-in with email and password or Google OAuth through Supabase Auth.</li>
-                    <li>Map data from OpenStreetMap through the Overpass API, rotating across three servers, cached for seven days in Postgres, with saved snapshots of demo locations as the last fallback. Points outside Indonesia are rejected.</li>
+                    <li>Offline location analysis covering 32 business categories across six sectors (culinary, retail, services, health/beauty/sports, automotive, and education/housing/entertainment), fetching OpenStreetMap data through the Overpass API with three-server rotation, a seven-day Postgres cache, and saved demo-location snapshots as fallback. Points outside Indonesia are rejected.</li>
                     <li>The opportunity score as a pure module with Vitest tests, plus a calibration script that sets the per-category baseline from reference locations.</li>
+                    <li>Online marketplace planning for Shopee and Tokopedia with competitor store links (direct or marketplace search links, with editable store URLs), price comparisons, and unit-cost inputs (COGS, packing, and ad spend).</li>
                     <li>A break-even API that returns profit per unit, monthly net profit, months to break even and the sales needed to break even.</li>
                     <li>A permit checklist per business type, compiled from official government sources.</li>
                     <li>An AI advisor that receives only the computed numbers as JSON and explains them. Groq answers first, Gemini is the fallback, and the report still shows without narration if both fail. Each answer is checked against a Zod schema, and usage is limited per hour by a salted SHA-256 hash of the IP.</li>
@@ -1007,11 +1008,11 @@
         </div>
       </section>
 
-      <section class="tier" data-tier aria-labelledby="t2">
+      <section class="tier" id="hardware-projects" data-tier aria-labelledby="t2">
         <div class="wrap">
           <div class="section-heading" data-reveal>
-            <h2 id="t2">Hardware prototypes</h2>
-            <p>Three group projects from Semester 4.</p>
+            <h2 id="t2">Hardware Projects</h2>
+            <p>Embedded and IoT group projects built with ESP32, sensors, and web dashboards.</p>
           </div>
 
           <article class="proto" id="scafi" data-areas="embedded software" data-reveal data-spotlight>
