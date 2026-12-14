@@ -329,6 +329,7 @@ code {
   font-weight: 600;
   line-height: 1.02;
   letter-spacing: -0.05em;
+  overflow-wrap: break-word;
 }
 
 .proto h3,
@@ -337,6 +338,7 @@ code {
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.045em;
+  overflow-wrap: break-word;
 }
 
 .subtitle {
@@ -579,7 +581,7 @@ code {
   align-items: center;
   gap: 10px;
   width: fit-content;
-  height: 40px;
+  min-height: 44px;
   margin-top: 22px;
   padding: 0 18px 0 14px;
   border: 1px solid var(--border-strong);
@@ -714,8 +716,8 @@ code {
 .detail .links a {
   display: inline-flex;
   align-items: center;
-  height: 34px;
-  padding: 0 14px;
+  min-height: 44px;
+  padding: 0 16px;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
   background: rgb(255 255 255 / 0.04);
@@ -993,6 +995,7 @@ code {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 44px;
   margin-top: 10px;
   padding: 9px 14px;
   border: 1px solid rgb(255 255 255 / 0.18);
@@ -1361,8 +1364,8 @@ dialog.lightbox::backdrop {
 
 .lightbox-zoom,
 .lightbox-close {
-  height: 36px;
-  padding: 0 14px;
+  min-height: 44px;
+  padding: 0 16px;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
   background: var(--glass-bg);
@@ -1451,6 +1454,10 @@ dialog.lightbox::backdrop {
 }
 
 @media (max-width: 900px) {
+  .chip {
+    min-height: 44px;
+  }
+
   .study,
   .proto,
   .proto:nth-of-type(even),

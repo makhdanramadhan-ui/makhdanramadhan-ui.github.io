@@ -933,6 +933,13 @@
   transition: background-color 0.16s, border-color 0.16s;
 }
 
+@media (pointer: coarse), (max-width: 760px) {
+  .panel-links a {
+    min-height: 44px;
+    padding: 0 16px;
+  }
+}
+
 .panel-links a:first-child {
   border-color: transparent;
   background: var(--action);
