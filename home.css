@@ -964,6 +964,123 @@
   margin-inline: auto;
 }
 
+.agents-repo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px 28px;
+  width: 100%;
+  margin-top: 36px;
+  padding: 22px 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-tile);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  color: var(--text);
+  text-align: left;
+  text-decoration: none;
+  transition: border-color 0.2s, background-color 0.2s, transform 0.2s var(--ease-out);
+}
+
+.agents-repo:hover {
+  border-color: rgb(255 255 255 / 0.24);
+  background-color: rgb(255 255 255 / 0.04);
+}
+
+.agents-repo:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+
+.agents-repo-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.agents-repo-label {
+  color: var(--mint);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.agents-repo-title {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.agents-repo-copy {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.agents-repo-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.agents-repo-stats span {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.agents-repo-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 17px;
+  border-radius: 999px;
+  background: var(--action);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.16s;
+}
+
+.agents-repo:hover .agents-repo-cta {
+  background: #fff;
+}
+
+.agents-repo-cta svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s var(--ease-out);
+}
+
+.agents-repo:hover .agents-repo-cta svg {
+  transform: translate(2px, -2px);
+}
+
+@media (max-width: 760px) {
+  .agents-repo {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+  }
+
+  .agents-repo-cta {
+    justify-self: start;
+  }
+}
+
 .network {
   position: relative;
   width: min(100% - 2 * var(--gutter), var(--page));
