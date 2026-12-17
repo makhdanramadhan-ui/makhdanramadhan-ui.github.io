@@ -765,6 +765,14 @@ body.has-sheet {
   opacity: 1;
 }
 
+[data-spotlight="light"]::before {
+  background: radial-gradient(380px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.12) 45%, transparent 70%);
+}
+
+[data-spotlight="light"]::after {
+  background: radial-gradient(260px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(255 255 255 / 0.95), transparent 70%) border-box;
+}
+
 .cursor-aura {
   position: fixed;
   z-index: -1;
@@ -773,7 +781,7 @@ body.has-sheet {
   width: 360px;
   height: 360px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 138 46 / 0.34), rgb(255 118 38 / 0.12) 55%, transparent);
+  background: radial-gradient(closest-side, rgb(236 220 255 / 0.26), rgb(186 150 250 / 0.09) 55%, transparent);
   opacity: 0;
   transition: opacity 0.35s var(--ease-out);
   pointer-events: none;

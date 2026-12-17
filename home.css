@@ -1934,6 +1934,14 @@
   animation-play-state: paused;
 }
 
+.closing-glow::before {
+  z-index: 1;
+}
+
+.closing-glow::after {
+  content: none;
+}
+
 .closing-glow.is-inview i {
   animation-play-state: running;
 }

@@ -67,7 +67,7 @@
       "pointermove",
       (event) => {
         aura.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
-        aura.classList.add("is-visible");
+        aura.classList.toggle("is-visible", !event.target.closest("[data-aura-off], [data-spotlight]"));
       },
       { passive: true },
     );

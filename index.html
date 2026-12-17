@@ -35,7 +35,7 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="site-header">
+    <header class="site-header" data-aura-off>
       <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">MA</span><span class="brand-name">Muhamad Akhdan Ramadhan</span></a>
       <nav class="nav-track" aria-label="Main navigation">
         <a href="#work">Work</a>
@@ -82,7 +82,7 @@
     </div>
 
     <main id="main" tabindex="-1">
-      <section class="hero" id="top" aria-labelledby="hero-title">
+      <section class="hero" id="top" aria-labelledby="hero-title" data-aura-off>
         <div class="beam" aria-hidden="true" data-surface=".showcase .window" data-source=".site-header .btn-light" data-avoid=".hero-badge, .hero-title > *, .hero-lead, .hero-actions" data-beam-x="0.78">
           <canvas class="beam-canvas"></canvas>
         </div>
@@ -633,7 +633,7 @@
             </div>
           </article>
 
-          <article class="bento-card is-pastel" style="--card:var(--lilac)" data-reveal data-spotlight>
+          <article class="bento-card is-pastel" style="--card:var(--lilac)" data-reveal data-spotlight="light">
             <svg class="bento-glyph" viewBox="0 0 96 96" aria-hidden="true"><rect x="26" y="26" width="44" height="44" rx="6"/><path d="M38 12v14m20-14v14M38 70v14m20-14v14M12 38h14m-14 20h14m44-20h14m-14 20h14"/><circle cx="48" cy="48" r="7"/></svg>
             <div class="bento-copy">
               <p class="eyebrow">Coursework &amp; practice</p>
@@ -645,7 +645,7 @@
             </div>
           </article>
 
-          <article class="bento-card is-pastel" style="--card:var(--mint)" data-reveal data-spotlight>
+          <article class="bento-card is-pastel" style="--card:var(--mint)" data-reveal data-spotlight="light">
             <svg class="bento-glyph" viewBox="0 0 96 96" aria-hidden="true"><path d="M14 30h20v36H14zM62 30h20v36H62z"/><path d="M34 40h28M34 56h28"/><circle cx="24" cy="48" r="4"/><circle cx="72" cy="48" r="4"/></svg>
             <div class="bento-copy">
               <p class="eyebrow">Studied in coursework</p>
@@ -657,7 +657,7 @@
             </div>
           </article>
 
-          <article class="bento-card is-pastel" style="--card:var(--amber)" data-reveal data-spotlight>
+          <article class="bento-card is-pastel" style="--card:var(--amber)" data-reveal data-spotlight="light">
             <svg class="bento-glyph" viewBox="0 0 96 96" aria-hidden="true"><path d="M14 80h68"/><path d="M22 72V50m16 22V34m16 38V44m16 28V22"/></svg>
             <div class="bento-copy">
               <p class="eyebrow">Coursework &amp; practice</p>
@@ -701,25 +701,25 @@
         </header>
 
         <ol class="stack-cards">
-          <li class="stack-card" style="--card:var(--lilac)">
+          <li class="stack-card" data-spotlight="light" style="--card:var(--lilac)">
             <div class="stack-card-top"><span class="stack-tag">IPB University</span><span class="stack-count">01 / 06</span></div>
             <svg class="stack-glyph" viewBox="0 0 96 96" aria-hidden="true"><path d="M8 38 48 18l40 20-40 20z"/><path d="M24 46v20c8 8 40 8 48 0V46M88 38v22"/></svg>
             <h3>IPB University <span>Sekolah Vokasi</span></h3>
             <p><strong>Teknologi Rekayasa Komputer</strong><br>Computer Engineering Technology, applied bachelor’s program (D4)<br><strong>2024 – 2028 (Expected)</strong> / Semester 5 / Angkatan 61</p>
           </li>
-          <li class="stack-card" style="--card:var(--mint)">
+          <li class="stack-card" data-spotlight="light" style="--card:var(--mint)">
             <div class="stack-card-top"><span class="stack-tag">Program focus</span><span class="stack-count">02 / 06</span></div>
             <svg class="stack-glyph" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="20" r="8"/><circle cx="20" cy="72" r="8"/><circle cx="76" cy="72" r="8"/><path d="M44 27 24 64m28-37 20 37M28 72h40"/></svg>
             <h3>Networks, IoT, and intelligent systems</h3>
             <p>The program spans computer networks, sensor-based IoT, and intelligent systems and automation. <a href="https://sv.ipb.ac.id/teknologi-rekayasa-komputer/" target="_blank" rel="noopener">Official program description</a></p>
           </li>
-          <li class="stack-card" style="--card:var(--coral)">
+          <li class="stack-card" data-spotlight="light" style="--card:var(--coral)">
             <div class="stack-card-top"><span class="stack-tag">High school</span><span class="stack-count">03 / 06</span></div>
             <svg class="stack-glyph" viewBox="0 0 96 96" aria-hidden="true"><path d="M12 84h72M20 84V40h56v44M14 40 48 16l34 24"/><path d="M40 84V64h16v20M30 52h8m20 0h8"/></svg>
             <h3>SMA Negeri 1 Tanjung <span>Brebes, Jawa Tengah</span></h3>
             <p><strong>Senior high school</strong><br>2021 – 2024</p>
           </li>
-          <li class="stack-card" style="--card:var(--amber)">
+          <li class="stack-card" data-spotlight="light" style="--card:var(--amber)">
             <div class="stack-card-top"><span class="stack-tag">Cisco Networking Academy</span><span class="stack-count">04 / 06</span></div>
             <svg class="stack-glyph" viewBox="0 0 96 96" aria-hidden="true"><rect x="14" y="30" width="68" height="36" rx="6"/><path d="M28 48h4m10 0h4m10 0h4m10 0h4"/></svg>
             <h3>CCNA: Introduction to Networks</h3>
@@ -728,7 +728,7 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
             </a>
           </li>
-          <li class="stack-card" style="--card:var(--sky)">
+          <li class="stack-card" data-spotlight="light" style="--card:var(--sky)">
             <div class="stack-card-top"><span class="stack-tag">Cisco Networking Academy</span><span class="stack-count">05 / 06</span></div>
             <svg class="stack-glyph" viewBox="0 0 96 96" aria-hidden="true"><path d="M48 12v72M12 48h72"/><path d="m36 24 12-12 12 12M36 72l12 12 12-12M24 36 12 48l12 12m48-24 12 12-12 12"/></svg>
             <h3>CCNA: Switching, Routing, and Wireless Essentials</h3>
@@ -737,7 +737,7 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
             </a>
           </li>
-          <li class="stack-card" style="--card:var(--lilac)">
+          <li class="stack-card" data-spotlight="light" style="--card:var(--lilac)">
             <div class="stack-card-top"><span class="stack-tag">Cisco Networking Academy</span><span class="stack-count">06 / 06</span></div>
             <svg class="stack-glyph" viewBox="0 0 96 96" aria-hidden="true"><rect x="14" y="14" width="68" height="20" rx="4"/><rect x="14" y="62" width="68" height="20" rx="4"/><path d="M30 34v28m36-28v28M30 48h36M24 24h4m-4 48h4"/></svg>
             <h3>CCNP Enterprise: Core Networking</h3>
@@ -755,35 +755,35 @@
           <p>Email, WhatsApp, GitHub, LinkedIn, or the one-page CV.</p>
         </header>
         <div class="contact-grid">
-          <a class="contact-card" style="--card:var(--lilac)" href="mailto:akhdanrama@gmail.com" data-reveal>
+          <a data-spotlight="light" class="contact-card" style="--card:var(--lilac)" href="mailto:akhdanrama@gmail.com" data-reveal>
             <span class="contact-chip">Email</span>
             <svg class="contact-glyph" viewBox="0 0 96 96" aria-hidden="true"><rect x="12" y="22" width="72" height="52" rx="8"/><path d="m16 28 32 24 32-24"/></svg>
             <span class="contact-name">Email</span>
             <span class="contact-value">akhdanrama@gmail.com</span>
             <span class="contact-action">Write an email<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
           </a>
-          <a class="contact-card" style="--card:var(--mint); --reveal-delay:1" href="https://wa.me/6287899694581" target="_blank" rel="noopener" data-reveal>
+          <a data-spotlight="light" class="contact-card" style="--card:var(--mint); --reveal-delay:1" href="https://wa.me/6287899694581" target="_blank" rel="noopener" data-reveal>
             <span class="contact-chip">WhatsApp</span>
             <svg class="contact-glyph" viewBox="0 0 96 96" aria-hidden="true"><path d="m14 82 5-18A34 34 0 1 1 32 77z"/><path d="M36 34c1 12 11 22 24 26l5-5-8-4-4 3c-4-2-7-5-9-9l3-4-4-8z"/></svg>
             <span class="contact-name">WhatsApp</span>
             <span class="contact-value">+62 878-9969-4581</span>
             <span class="contact-action">Open chat<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
           </a>
-          <a class="contact-card" style="--card:var(--amber)" href="https://github.com/makhdanramadhan-ui" target="_blank" rel="noopener" data-reveal>
+          <a data-spotlight="light" class="contact-card" style="--card:var(--amber)" href="https://github.com/makhdanramadhan-ui" target="_blank" rel="noopener" data-reveal>
             <span class="contact-chip">GitHub</span>
             <svg class="contact-glyph" viewBox="0 0 96 96" aria-hidden="true"><path d="m34 30-18 18 18 18m28-36 18 18-18 18M54 22 42 74"/></svg>
             <span class="contact-name">GitHub</span>
             <span class="contact-value">makhdanramadhan-ui</span>
             <span class="contact-action">View repositories<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
           </a>
-          <a class="contact-card is-wide" style="--card:var(--sky)" href="https://www.linkedin.com/in/muhamad-akhdan-ramadhan-4517bb314/" target="_blank" rel="noopener" data-reveal>
+          <a data-spotlight="light" class="contact-card is-wide" style="--card:var(--sky)" href="https://www.linkedin.com/in/muhamad-akhdan-ramadhan-4517bb314/" target="_blank" rel="noopener" data-reveal>
             <span class="contact-chip">LinkedIn</span>
             <svg class="contact-glyph" viewBox="0 0 96 96" aria-hidden="true"><rect x="14" y="14" width="68" height="68" rx="12"/><path d="M32 42v24M32 30v1M44 66V42m0 10c0-6 4-10 10-10s10 4 10 10v14"/></svg>
             <span class="contact-name">LinkedIn</span>
             <span class="contact-value">Muhamad Akhdan Ramadhan</span>
             <span class="contact-action">Connect<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
           </a>
-          <a class="contact-card is-wide" style="--card:var(--coral)" href="M-Akhdan-Ramadhan-CV.pdf" download="Muhamad-Akhdan-Ramadhan-CV.pdf" data-reveal>
+          <a data-spotlight="light" class="contact-card is-wide" style="--card:var(--coral)" href="M-Akhdan-Ramadhan-CV.pdf" download="Muhamad-Akhdan-Ramadhan-CV.pdf" data-reveal>
             <span class="contact-chip">PDF</span>
             <svg class="contact-glyph" viewBox="0 0 96 96" aria-hidden="true"><path d="M26 10h30l18 18v58H26z"/><path d="M56 10v18h18M38 50h22M38 62h22M38 74h14"/></svg>
             <span class="contact-name">Curriculum vitae</span>
@@ -807,7 +807,7 @@
             </a>
           </div>
         </div>
-        <div class="closing-glow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="closing-glow" aria-hidden="true" data-spotlight="light"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </section>
     </main>
 
