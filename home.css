@@ -1380,6 +1380,10 @@
   animation-play-state: running;
 }
 
+.tool-marquee:hover .tool-row {
+  animation-play-state: paused;
+}
+
 .tool-row.is-reverse {
   animation-direction: reverse;
   animation-duration: 42s;
@@ -1388,6 +1392,7 @@
 .tool-row span {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   height: 44px;
   padding: 0 18px;
   border: 1px solid var(--border-strong);
@@ -1397,6 +1402,12 @@
   font-size: 15px;
   font-weight: 500;
   white-space: nowrap;
+}
+
+.tool-row img {
+  width: 20px;
+  height: 20px;
+  flex: none;
 }
 
 .agent-log {

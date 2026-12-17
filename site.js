@@ -58,6 +58,22 @@
     );
   }
 
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const aura = document.createElement("div");
+    aura.className = "cursor-aura";
+    aura.setAttribute("aria-hidden", "true");
+    document.body.append(aura);
+    document.addEventListener(
+      "pointermove",
+      (event) => {
+        aura.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
+        aura.classList.add("is-visible");
+      },
+      { passive: true },
+    );
+    document.documentElement.addEventListener("pointerleave", () => aura.classList.remove("is-visible"));
+  }
+
   const revealables = document.querySelectorAll("[data-reveal]");
   if (!("IntersectionObserver" in window)) {
     for (const element of revealables) element.classList.add("is-revealed");
